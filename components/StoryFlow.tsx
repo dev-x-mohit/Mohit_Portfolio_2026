@@ -24,7 +24,7 @@ const storyChapters = [
     {
         title: "The Evolution",
         subtitle: "Freelance, Open Source & MCA",
-        description: "Currently pursuing an MCA in Cloud Computing at JECRC University, Jaipur. Building open-source tools like OptiKit (published on NPM), engineering high-performance SaaS solutions, and crafting cinematic user interfaces as a Freelance Developer.",
+        description: "Currently pursuing an MCA in Cloud Computing (AWS) at JECRC University, Jaipur (2026 Batch). Building open-source tools like OptiKit (published on NPM), engineering high-performance SaaS solutions, and crafting cinematic user interfaces as a Freelance Developer.",
         year: "2026 - Ongoing",
         color: "#A8791D" // gold-dark
     }

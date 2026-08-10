@@ -59,7 +59,7 @@ const About = () => {
                         </h2>
                         
                         <p className="text-text-secondary text-sm sm:text-base leading-relaxed mb-6 md:mb-8 max-w-xl font-sans">
-                            I am a BCA graduate currently pursuing an MCA in Cloud Computing at JECRC University, Jaipur. 
+                            I am a BCA graduate currently pursuing an MCA in Cloud Computing (AWS) at JECRC University, Jaipur (2026 Batch). 
                             After 4 impactful months at Fudode, I am now engineering high-performance SaaS solutions, contributing to open-source, and crafting cinematic user interfaces as a Freelance Developer. Creator of <span className="text-foreground font-medium">OptiKit</span> — an open-source utility library published on NPM.
                         </p>
 

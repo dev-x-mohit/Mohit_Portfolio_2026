@@ -50,13 +50,13 @@ export const timelineData: TimelineItem[] = [
         date: 'May 2026 - Present',
         title: 'Freelance Developer & MCA',
         subtitle: 'JECRC University & Various Clients',
-        description: 'Currently pursuing an MCA in Cloud Computing at JECRC University, Jaipur. After an impactful stint at Fudode, I am now engineering high-performance SaaS solutions and cinematic UIs as a Freelance Developer.',
+        description: 'Currently pursuing an MCA in Cloud Computing (AWS) at JECRC University, Jaipur (2026 Batch). After an impactful stint at Fudode, I am now engineering high-performance SaaS solutions and cinematic UIs as a Freelance Developer.',
         icon: <Briefcase width={16} height={16} />,
         color: 'text-[var(--gold-primary)]',
         borderColor: 'border-[var(--border)]',
         bgColor: 'bg-[var(--gold-primary)]',
         details: [
-            { label: 'Education', value: 'MCA Cloud Computing' },
+            { label: 'Education', value: 'MCA Cloud Computing (AWS)' },
             { label: 'Role', value: 'Freelance Developer' }
         ]
     }
