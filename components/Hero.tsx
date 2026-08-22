@@ -2,12 +2,14 @@
 import { ArrowRight } from 'iconoir-react';
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { useSmoothScroll } from './SmoothScroll';
 // ──────────────────────────────────────────────────────────────
 // MAIN HERO COMPONENT
 // ──────────────────────────────────────────────────────────────
 
 const Hero = () => {
     const [mounted, setMounted] = useState(false);
+    const { scrollTo } = useSmoothScroll();
 
     // Mouse tracking for subtle text parallax
     const mouseX = useMotionValue(0);
@@ -113,26 +115,7 @@ const Hero = () => {
                         <h2 className="text-sm sm:text-base text-text-secondary leading-relaxed font-sans text-center max-w-2xl" >
                             Building modern SaaS products, open-source tools,<br className="hidden sm:block" /> and high-performance web experiences.
                         </h2>
-
-                        {/* Credibility Row */}
-                        {/* <div className="flex items-center flex-wrap justify-center gap-2 sm:gap-3 text-[9px] sm:text-[10px] md:text-xs font-mono font-bold tracking-wider text-foreground/80 uppercase px-6 py-2.5 card-metallic">
-                            <span>Freelance Developer</span>
-                            <span className="text-[var(--gold-primary)]">•</span>
-                            <span>MCA Student @ JECRC</span>
-                            <span className="text-[var(--gold-primary)]">•</span>
-                            <span>Ex-Fudode</span>
-                        </div> */}
                     </motion.div>
-
-                    {/* Availability Tag */}
-                    {/* <motion.div variants={itemVariants} className="flex items-center justify-center mt-0 z-10">
-                        <div className="flex items-center gap-2 px-4 py-2 card-metallic border-[var(--gold-primary)]/50">
-                            <span className="w-2 h-2 bg-[var(--gold-primary)] animate-pulse" style={{ boxShadow: '0 0 10px var(--gold-primary)' }} />
-                            <span className="text-[9px] sm:text-[10px] md:text-xs font-mono font-bold tracking-wider text-[var(--gold-primary)] uppercase">
-                                Available for Internships & Freelance Projects
-                            </span>
-                        </div>
-                    </motion.div> */}
 
                     {/* ─── Actions ─── */}
                     <motion.div
@@ -140,7 +123,7 @@ const Hero = () => {
                         className="flex flex-col sm:flex-row items-center justify-center gap-5 mt-0 pointer-events-auto"
                     >
                         <button
-                            onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
+                            onClick={() => scrollTo('#projects', { offset: -30, duration: 1.2 })}
                             className="group btn-metallic px-8 py-4 flex items-center justify-center gap-3 text-xs"
                         >
                             <span className="relative z-10 flex items-center gap-2 font-bold tracking-widest">
@@ -149,7 +132,7 @@ const Hero = () => {
                         </button>
 
                         <button
-                            onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+                            onClick={() => scrollTo('#contact', { offset: -30, duration: 1.2 })}
                             className="group btn-secondary flex items-center justify-center gap-3 px-8 py-4 text-xs"
                         >
                             GET IN TOUCH
@@ -157,6 +140,7 @@ const Hero = () => {
                         </button>
                     </motion.div>
                 </motion.div>
+
 
                 {/* ─── Scroll Down Indicator ─── */}
                 <motion.div

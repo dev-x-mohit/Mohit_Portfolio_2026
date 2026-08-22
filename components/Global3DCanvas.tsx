@@ -16,122 +16,197 @@ const BackgroundScene = () => {
     const { viewport } = useThree();
 
     const activeSectionRef = useRef(0);
+    const scrollYRef = useRef(0);
+    const smoothScrollYRef = useRef(0);
+    const anchorsRef = useRef<number[]>([0, 800, 1800, 3000, 4500]);
 
     useEffect(() => {
-        const handleScroll = () => {
-            const sections = ['home', 'about', 'tech', 'projects', 'contact'];
-            const wh = window.innerHeight;
-            
-            let minDistance = Infinity;
-            let closestIndex = 0;
+        const sections = ['home', 'about', 'tech', 'projects', 'contact'];
 
+        const updateBounds = () => {
+            const wh = window.innerHeight;
+            const newAnchors: number[] = [];
+            
             sections.forEach((id, index) => {
                 const el = document.getElementById(id);
                 if (el) {
-                    const rect = el.getBoundingClientRect();
-                    // Calculate distance from screen center to element center
-                    const elCenter = rect.top + rect.height / 2;
-                    const screenCenter = wh / 2;
-                    const dist = Math.abs(elCenter - screenCenter);
-                    
-                    if (dist < minDistance) {
-                        minDistance = dist;
-                        closestIndex = index;
+                    const top = el.offsetTop;
+                    const height = el.offsetHeight;
+                    if (index === 0) {
+                        newAnchors.push(0);
+                    } else if (index === 1) {
+                        // About center anchor point
+                        newAnchors.push(top + height * 0.35 - wh * 0.3);
+                    } else if (index === 2) {
+                        // Tech scroll anchor point
+                        newAnchors.push(top + height * 0.35 - wh * 0.3);
+                    } else if (index === 3) {
+                        // Projects deck anchor point
+                        newAnchors.push(top + height * 0.25 - wh * 0.2);
+                    } else {
+                        // Contact anchor point
+                        newAnchors.push(top + height * 0.4 - wh * 0.3);
                     }
+                } else {
+                    newAnchors.push(index * 1000);
                 }
             });
-            activeSectionRef.current = closestIndex;
+
+            // Ensure strictly ascending anchor points to prevent division by zero
+            for (let i = 1; i < newAnchors.length; i++) {
+                if (newAnchors[i] <= newAnchors[i - 1]) {
+                    newAnchors[i] = newAnchors[i - 1] + 600;
+                }
+            }
+            anchorsRef.current = newAnchors;
         };
-        
+
+        const handleScroll = () => {
+            scrollYRef.current = window.scrollY || document.documentElement.scrollTop;
+        };
+
+        updateBounds();
+        handleScroll();
+
         window.addEventListener('scroll', handleScroll, { passive: true });
-        handleScroll(); // init
-        return () => window.removeEventListener('scroll', handleScroll);
+        window.addEventListener('resize', updateBounds);
+
+        // Small timeout to recalculate after dynamic fonts and layout settle
+        const timer = setTimeout(updateBounds, 500);
+
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+            window.removeEventListener('resize', updateBounds);
+            clearTimeout(timer);
+        };
     }, []);
 
     // Animation loop
     useFrame((state, delta) => {
         const t = state.clock.elapsedTime;
 
-        // Aggressive Mouse Parallax
+        // Smooth continuous scroll interpolation (avoids discrete jumps)
+        smoothScrollYRef.current = THREE.MathUtils.damp(
+            smoothScrollYRef.current,
+            scrollYRef.current,
+            8,
+            delta
+        );
+        const currentScroll = smoothScrollYRef.current;
+
+        // Mouse Parallax with gentle damp
         const mouseRotX = (state.pointer.y * Math.PI) / 6;
         const mouseRotY = (state.pointer.x * Math.PI) / 6;
         const mousePosX = state.pointer.x * 0.8;
         const mousePosY = state.pointer.y * 0.8;
 
-        // Determine Target Positions Based on Active Section
-        let targetX = 0;
-        let targetY = 0;
-        let targetGroupScale = 1;
-        let targetCoreScale = 1.2;
-        let targetRingScale = 3.0;
-        let targetSpread = 3.5;
-        let targetRingRotX = 0;
-
         const isDesktop = viewport.width > 5;
         const rightOffset = isDesktop ? viewport.width * 0.25 : 0;
         const leftOffset = isDesktop ? -viewport.width * 0.25 : 0;
 
-        const activeIndex = activeSectionRef.current;
+        // Section Keyframe definitions
+        const keyframes = [
+            {
+                // 0: Hero Section (Centered Halo)
+                x: 0,
+                y: 0,
+                groupScale: 1.0,
+                coreScale: 1.3,
+                ringScale: 3.8,
+                spread: 4.5,
+                ringRotX: 0,
+            },
+            {
+                // 1: About Section (Continuous glide to Left behind portrait)
+                x: leftOffset,
+                y: 0,
+                groupScale: 1.0,
+                coreScale: 1.4,
+                ringScale: 3.2,
+                spread: 4.0,
+                ringRotX: 0.2,
+            },
+            {
+                // 2: Tech Tree (Center & align with core stack)
+                x: 0,
+                y: viewport.height * -0.15,
+                groupScale: 0.5,
+                coreScale: 1.0,
+                ringScale: 2.5,
+                spread: 3.0,
+                ringRotX: 0,
+            },
+            {
+                // 3: Projects Section (Right offset disk)
+                x: rightOffset,
+                y: viewport.height * 0.1,
+                groupScale: 0.8,
+                coreScale: 1.0,
+                ringScale: 2.5,
+                spread: 4.0,
+                ringRotX: Math.PI / 2.2,
+            },
+            {
+                // 4: Contact Section (Centered massive core)
+                x: 0,
+                y: 0,
+                groupScale: 1.0,
+                coreScale: 3.5,
+                ringScale: 1.0,
+                spread: 2.0,
+                ringRotX: 0,
+            },
+        ];
 
-        if (activeIndex === 0) {
-            // Hero Section (Centered Halo)
-            targetX = 0;
-            targetY = 0;
-            targetGroupScale = 1;
-            targetCoreScale = 1.3;
-            targetRingScale = 3.8;
-            targetSpread = 4.5;
-            targetRingRotX = 0;
-        } else if (activeIndex === 1) {
-            // About Section (Behind Image on the Left)
-            targetX = leftOffset;
-            targetY = 0; 
-            targetGroupScale = 1;
-            targetCoreScale = 1.4; 
-            targetRingScale = 3.2;
-            targetSpread = 4.0; 
-            targetRingRotX = 0.2; 
-        } else if (activeIndex === 2) {
-            // Tech Scroll Section (Behind Core Stack)
-            targetX = 0;
-            targetY = viewport.height * -0.15; // Moved further down to align with the SVG core
-            targetGroupScale = 0.5; // Make the entire group smaller
-            targetCoreScale = 1.0; 
-            targetRingScale = 2.5; 
-            targetSpread = 3.0; 
-            targetRingRotX = 0;
-        } else if (activeIndex === 3) {
-            // Projects Section
-            targetX = rightOffset;
-            targetY = viewport.height * 0.1;
-            targetGroupScale = 0.8;
-            targetCoreScale = 1.0;
-            targetRingScale = 2.5;
-            targetSpread = 4.0;
-            targetRingRotX = Math.PI / 2.2; // Flatten to 90 deg disk
-        } else if (activeIndex === 4) {
-            // Contact Section
-            targetX = 0;
-            targetY = 0;
-            targetGroupScale = 1;
-            targetCoreScale = 3.5; // Massive core
-            targetRingScale = 1.0; // Shrink ring to a tight belt
-            targetSpread = 2.0; // Orbit tight
-            targetRingRotX = 0;
+        // Continuous piecewise spline interpolation across section anchors
+        const anchors = anchorsRef.current;
+        let segmentIndex = 0;
+        let segmentT = 0;
+
+        if (currentScroll <= anchors[0]) {
+            segmentIndex = 0;
+            segmentT = 0;
+        } else if (currentScroll >= anchors[anchors.length - 1]) {
+            segmentIndex = anchors.length - 2;
+            segmentT = 1;
+        } else {
+            for (let i = 0; i < anchors.length - 1; i++) {
+                if (currentScroll >= anchors[i] && currentScroll <= anchors[i + 1]) {
+                    segmentIndex = i;
+                    const span = anchors[i + 1] - anchors[i];
+                    const rawT = span > 0 ? (currentScroll - anchors[i]) / span : 0;
+                    // Smoothstep cubic easing for continuous, velvet glide
+                    segmentT = THREE.MathUtils.smoothstep(rawT, 0, 1);
+                    break;
+                }
+            }
         }
+
+        const kA = keyframes[segmentIndex];
+        const kB = keyframes[segmentIndex + 1];
+
+        // Continuously interpolated parameters
+        const targetX = THREE.MathUtils.lerp(kA.x, kB.x, segmentT);
+        const targetY = THREE.MathUtils.lerp(kA.y, kB.y, segmentT);
+        const targetGroupScale = THREE.MathUtils.lerp(kA.groupScale, kB.groupScale, segmentT);
+        const targetCoreScale = THREE.MathUtils.lerp(kA.coreScale, kB.coreScale, segmentT);
+        const targetRingScale = THREE.MathUtils.lerp(kA.ringScale, kB.ringScale, segmentT);
+        const targetSpread = THREE.MathUtils.lerp(kA.spread, kB.spread, segmentT);
+        const targetRingRotX = THREE.MathUtils.lerp(kA.ringRotX, kB.ringRotX, segmentT);
 
         if (sceneGroupRef.current) {
-            sceneGroupRef.current.rotation.x = THREE.MathUtils.lerp(sceneGroupRef.current.rotation.x, mouseRotX, 0.08);
-            sceneGroupRef.current.rotation.y = THREE.MathUtils.lerp(sceneGroupRef.current.rotation.y, mouseRotY, 0.08);
+            sceneGroupRef.current.rotation.x = THREE.MathUtils.lerp(sceneGroupRef.current.rotation.x, mouseRotX, 0.06);
+            sceneGroupRef.current.rotation.y = THREE.MathUtils.lerp(sceneGroupRef.current.rotation.y, mouseRotY, 0.06);
 
-            // Smooth Interpolation for Section Transitions + Mouse Parallax
+            // Smooth continuous position tracking
             sceneGroupRef.current.position.x = THREE.MathUtils.lerp(sceneGroupRef.current.position.x, targetX + mousePosX, 0.08);
             sceneGroupRef.current.position.y = THREE.MathUtils.lerp(sceneGroupRef.current.position.y, targetY + mousePosY, 0.08);
-            sceneGroupRef.current.scale.setScalar(THREE.MathUtils.lerp(sceneGroupRef.current.scale.x, targetGroupScale, 0.05));
+            sceneGroupRef.current.scale.setScalar(THREE.MathUtils.lerp(sceneGroupRef.current.scale.x, targetGroupScale, 0.06));
             
-            // Continuous scroll rotation effect
-            sceneGroupRef.current.rotation.z = THREE.MathUtils.lerp(sceneGroupRef.current.rotation.z, window.scrollY * 0.001, 0.1);
+            // Continuous rotational flow
+            sceneGroupRef.current.rotation.z = THREE.MathUtils.lerp(sceneGroupRef.current.rotation.z, currentScroll * 0.0008, 0.08);
         }
+
 
         if (coreRef.current) {
             coreRef.current.scale.setScalar(THREE.MathUtils.lerp(coreRef.current.scale.x, targetCoreScale ?? 1.2, 0.03));

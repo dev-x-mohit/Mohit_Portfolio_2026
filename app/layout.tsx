@@ -66,6 +66,7 @@ export const metadata: Metadata = {
 import Navbar from "@/components/Navbar";
 import { GlobalProvider } from "@/context/GlobalContext";
 import SmoothScroll from "@/components/SmoothScroll";
+import ScrollProgressHUD from "@/components/ScrollProgressHUD";
 import Footer from "@/components/Footer";
 
 import Script from "next/script";
@@ -120,6 +121,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <SmoothScroll>
+          <ScrollProgressHUD />
           <Navbar />
           <GlobalProvider>
             {children}
@@ -132,3 +134,4 @@ export default function RootLayout({
     </html>
   );
 }
+

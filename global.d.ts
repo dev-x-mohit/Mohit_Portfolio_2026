@@ -3,3 +3,6 @@ declare namespace JSX {
     'lord-icon': any;
   }
 }
+
+declare module 'ua-parser-js';
+
