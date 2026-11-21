@@ -48,30 +48,8 @@ export default function About() {
         >
             <div className="w-full max-w-7xl mx-auto z-10 relative flex flex-col lg:flex-row items-center justify-end">
 
-                {/* Left empty spacer on desktop so the 3D globe is completely unobstructed */}
+                {/* Left empty spacer on desktop so the 3D globe on the left is completely unobstructed */}
                 <div className="hidden lg:block lg:w-5/12 xl:w-2/5 shrink-0 pointer-events-none" />
-
-                {/* Telemetry Laser Beam: Projects from the Left Globe into the Right-Aligned Card */}
-                <div className="hidden lg:flex absolute left-[22%] xl:left-[26%] top-1/2 -translate-y-1/2 items-center pointer-events-none z-20">
-                    {/* Origin Reticle Pulse at Jaipur point on the globe */}
-                    <div className="relative flex items-center justify-center">
-                        <div className="w-10 h-10 rounded-full border border-accent/50 animate-ping absolute" />
-                        <div className="w-5 h-5 rounded-full border border-accent bg-accent/30 flex items-center justify-center">
-                            <span className="w-2 h-2 rounded-full bg-accent" />
-                        </div>
-                    </div>
-
-                    {/* Animated Laser Beam toward the Card */}
-                    <div className="relative w-28 xl:w-40 h-[2px] bg-gradient-to-r from-accent via-accent/80 to-accent">
-                        {/* Traveling Photon Pulse */}
-                        <div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white shadow-[0_0_12px_#ff3d8b] animate-[ping_1.5s_cubic-bezier(0,0,0.2,1)_infinite]" />
-
-                        {/* Coordinate Callout Tag */}
-                        <div className="absolute -top-7 left-1/2 -translate-x-1/2 font-mono text-[9px] text-accent tracking-widest uppercase bg-surface/90 px-2.5 py-0.5 rounded border border-accent/40 whitespace-nowrap shadow-sm">
-                            JAIPUR HUB: 26.9°N, 75.8°E ──►
-                        </div>
-                    </div>
-                </div>
 
                 {/* Right-Aligned Dossier Card */}
                 <div className="w-full lg:w-7/12 xl:w-3/5 ml-auto">
@@ -95,12 +73,15 @@ export default function About() {
 
                     {/* Main Dossier Card Body */}
                     <motion.div
+                        id="about-dossier-card"
                         initial={{ opacity: 0, scale: 0.96, x: 20 }}
                         whileInView={{ opacity: 1, scale: 1, x: 0 }}
                         viewport={{ once: true, margin: "-60px" }}
                         transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
                         className="p-6 sm:p-9 lg:p-11 rounded-xl border border-line bg-surface/95 backdrop-blur-md relative shadow-2xl"
                     >
+                        {/* Telemetry Ingestion Node: Visual Docking Port on Left Edge */}
+                        <div className="hidden lg:block absolute -left-1.5 top-12 w-3 h-3 rounded-full bg-accent animate-pulse shadow-[0_0_10px_var(--accent)]" />
                         {/* Top HUD Bar */}
                         <div className="flex items-center justify-between pb-5 mb-6 border-b border-line/60 font-mono text-[11px] text-muted flex-wrap gap-3">
                             <div className="flex items-center gap-2 text-fg font-semibold">

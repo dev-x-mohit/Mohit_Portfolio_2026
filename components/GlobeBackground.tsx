@@ -329,28 +329,24 @@ export default function GlobeBackground() {
       ring.lookAt(home.clone().multiplyScalar(2));
       globe.add(ring);
 
-      // 4b. Jaipur Telemetry Laser Beam targeting the right-aligned About dossier card
-      const beamPts: THREE.Vector3[] = [];
-      const beamSegs = 30;
-      for (let i = 0; i <= beamSegs; i++) {
-        const bt = i / beamSegs;
-        beamPts.push(
-          home.clone().multiplyScalar(1.0 + bt * 0.45).add(new THREE.Vector3(bt * 4.2, bt * 0.25, bt * 0.4))
-        );
-      }
-      const jaipurBeamGeo = new THREE.BufferGeometry().setFromPoints(beamPts);
-      const jaipurBeamMat = new THREE.LineDashedMaterial({
-        color: 0xff3d8b,
-        dashSize: 0.25,
-        gapSize: 0.15,
-        transparent: true,
-        opacity: 0,
-      });
-      reg(accMats, jaipurBeamMat);
-      reg(blendMats, jaipurBeamMat);
-      const jaipurBeam = new THREE.Line(jaipurBeamGeo, jaipurBeamMat);
-      jaipurBeam.computeLineDistances();
-      globe.add(jaipurBeam);
+      // 4b. Dynamic Telemetry Laser Beam targeting the right-aligned About dossier card
+      const beamSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      beamSvg.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;opacity:0;transition:opacity 0.25s ease;');
+      beamSvg.innerHTML = `
+        <defs>
+          <linearGradient id="beamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="var(--accent)" stop-opacity="1" />
+            <stop offset="60%" stop-color="var(--accent)" stop-opacity="0.75" />
+            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.95" />
+          </linearGradient>
+        </defs>
+        <line id="beamLineGlow" x1="0" y1="0" x2="0" y2="0" stroke="var(--accent)" stroke-width="4" stroke-opacity="0.3" />
+        <line id="beamLine" x1="0" y1="0" x2="0" y2="0" stroke="url(#beamGrad)" stroke-width="1.5" stroke-dasharray="5 3" />
+        <circle id="beamReticlePulse" cx="0" cy="0" r="16" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 3" />
+        <circle id="beamReticleCenter" cx="0" cy="0" r="4.5" fill="var(--accent)" />
+        <circle id="beamPhoton" cx="0" cy="0" r="3" fill="#ffffff" />
+      `;
+      labelsEl?.appendChild(beamSvg);
 
       // 5. Dual 3D satellites with rich solar cell panels, dish, and torch-light scan beam
       const edgeL = reg(inkMats, new THREE.LineBasicMaterial());
@@ -639,9 +635,9 @@ export default function GlobeBackground() {
         about: {
           x: -3.0, // globe on LEFT on desktop
           y: 0.0,
-          scale: 1.52,
+          scale: 1.5,
           dist: 13.8,
-          tiltX: 0.44,
+          tiltX: 0.47, // Exact Jaipur latitude in radians (26.9°N)
           targetJaipur: 1.0, // lock onto Jaipur meridian
           reg: 1.0, // India dots turn accent
           indiaTag: 1.0, // "INDIA 21N 79E" tag appears
@@ -822,9 +818,8 @@ export default function GlobeBackground() {
         let d = (homeAngle - spin) % (Math.PI * 2);
         d = ((d + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
 
-        globe.rotation.y = spin + (d - 0.28) * cur.targetJaipur + sx * 0.5;
-        globe.rotation.x = cur.tiltX + sy * 0.3;
-        jaipurBeamMat.opacity = Math.max(0, (cur.targetJaipur - 0.2) / 0.8) * 0.85;
+        globe.rotation.y = spin + d * cur.targetJaipur + sx * 0.4 * (1 - cur.targetJaipur * 0.6);
+        globe.rotation.x = cur.tiltX + sy * 0.25 * (1 - cur.targetJaipur * 0.6);
 
         // World position: on mobile, center above text; on desktop, position per section
         world.position.x = wide ? cur.x : 0;
@@ -935,6 +930,65 @@ export default function GlobeBackground() {
           ).toFixed(1)}px)`;
         }
 
+        // Dynamic Telemetry Laser Beam targeting the About card
+        const aboutCard = document.getElementById('about-dossier-card');
+        const beamLine = beamSvg.querySelector('#beamLine') as SVGLineElement | null;
+        const beamLineGlow = beamSvg.querySelector('#beamLineGlow') as SVGLineElement | null;
+        const beamReticlePulse = beamSvg.querySelector('#beamReticlePulse') as SVGCircleElement | null;
+        const beamReticleCenter = beamSvg.querySelector('#beamReticleCenter') as SVGCircleElement | null;
+        const beamPhoton = beamSvg.querySelector('#beamPhoton') as SVGCircleElement | null;
+
+        if (aboutCard && cur.targetJaipur > 0.15 && wide) {
+          const cardRect = aboutCard.getBoundingClientRect();
+          if (cardRect.top < window.innerHeight && cardRect.bottom > 0) {
+            cp.copy(home);
+            globe.localToWorld(cp);
+            cp.project(camera);
+            const jx = (cp.x * 0.5 + 0.5) * window.innerWidth;
+            const jy = (-cp.y * 0.5 + 0.5) * window.innerHeight;
+
+            const tx = cardRect.left;
+            const ty = cardRect.top + 48; // align with the docking node port
+
+            const beamAlpha = Math.min(1, Math.max(0, (cur.targetJaipur - 0.2) / 0.7));
+            beamSvg.style.opacity = String(beamAlpha);
+
+            if (beamLine && beamLineGlow) {
+              beamLine.setAttribute('x1', jx.toFixed(1));
+              beamLine.setAttribute('y1', jy.toFixed(1));
+              beamLine.setAttribute('x2', tx.toFixed(1));
+              beamLine.setAttribute('y2', ty.toFixed(1));
+
+              beamLineGlow.setAttribute('x1', jx.toFixed(1));
+              beamLineGlow.setAttribute('y1', jy.toFixed(1));
+              beamLineGlow.setAttribute('x2', tx.toFixed(1));
+              beamLineGlow.setAttribute('y2', ty.toFixed(1));
+            }
+
+            if (beamReticlePulse && beamReticleCenter) {
+              beamReticlePulse.setAttribute('cx', jx.toFixed(1));
+              beamReticlePulse.setAttribute('cy', jy.toFixed(1));
+              const rPulse = 14 + Math.sin(t * 5) * 4;
+              beamReticlePulse.setAttribute('r', rPulse.toFixed(1));
+
+              beamReticleCenter.setAttribute('cx', jx.toFixed(1));
+              beamReticleCenter.setAttribute('cy', jy.toFixed(1));
+            }
+
+            if (beamPhoton) {
+              const progress = (t * 0.9) % 1;
+              const px = jx + (tx - jx) * progress;
+              const py = jy + (ty - jy) * progress;
+              beamPhoton.setAttribute('cx', px.toFixed(1));
+              beamPhoton.setAttribute('cy', py.toFixed(1));
+            }
+          } else {
+            beamSvg.style.opacity = '0';
+          }
+        } else {
+          beamSvg.style.opacity = '0';
+        }
+
         // Live HUD: Jaipur time & rotation
         if (Math.floor(t) !== lastS) {
           lastS = Math.floor(t);
@@ -974,8 +1028,6 @@ export default function GlobeBackground() {
         dot.dispose();
         gtexMagenta.dispose();
         gtexCyan.dispose();
-        jaipurBeamGeo.dispose();
-        jaipurBeamMat.dispose();
       };
     };
 
