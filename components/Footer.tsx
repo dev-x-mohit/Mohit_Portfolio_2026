@@ -2,6 +2,7 @@
 import React from 'react';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
+import Logo from '@/components/Logo';
 
 const Footer = () => {
     const pathname = usePathname();
@@ -23,8 +24,9 @@ const Footer = () => {
                     transition={{ duration: 0.5 }}
                     className="mb-4 md:mb-0"
                 >
-                    <p className="text-sm font-medium">
-                        &copy; {currentYear} Mohit. All rights reserved.
+                    <p className="text-sm font-medium flex items-center gap-2.5">
+                        <Logo className="w-5 h-5" withGlow={false} />
+                        <span>&copy; {currentYear} Mohit Lakhara. All rights reserved.</span>
                     </p>
                 </motion.div>
 

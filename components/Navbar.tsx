@@ -19,6 +19,7 @@ import {
 import { useTheme } from '@/hooks/use-theme';
 import { useSmoothScroll } from '@/components/SmoothScroll';
 import { cn } from '@/lib/utils';
+import Logo from '@/components/Logo';
 
 interface NavLinkItem {
     name: string;
@@ -79,24 +80,18 @@ export default function Navbar() {
                 {/* Outer Glow & Gradient Rim Frame */}
                 <div className="relative rounded-full p-[1px] bg-gradient-to-r from-line/80 via-accent/50 to-line/80 shadow-[0_8px_30px_-6px_rgba(255,61,139,0.22)] backdrop-blur-2xl">
                     <nav className={cn(
-                        "flex items-center gap-1.5 px-3 py-1.5 rounded-full",
+                        "flex items-center gap-1.5 pl-2.5 pr-1.5 py-1.5 rounded-full",
                         "bg-surface/90 backdrop-blur-xl transition-colors",
                         scrolled ? "bg-surface/95" : "bg-surface/85"
                     )}>
-                        {/* Brand Logo & Telemetry Status Beacon */}
+                        {/* Brand Unique Sexy Logo Only */}
                         <Link
                             href="/"
                             onClick={(e) => handleNavClick(e, navLinks[0])}
-                            className="flex items-center gap-2 pl-2 pr-3 py-1 mr-1 border-r border-line/60 group"
+                            className="flex items-center justify-center pl-1 pr-2.5 py-0.5 mr-1 border-r border-line/60 group"
                             aria-label="Mohit Lakhara - Home"
                         >
-                            <span className="w-2 h-2 rounded-full bg-accent animate-pulse shadow-[0_0_8px_var(--accent)]" />
-                            <span className="font-mono text-xs font-bold tracking-widest uppercase text-fg group-hover:text-accent transition-colors">
-                                MOHIT
-                            </span>
-                            <span className="font-mono text-[9px] uppercase tracking-wider text-accent font-semibold px-1.5 py-0.5 rounded bg-accent/10 border border-accent/25">
-                                DEV
-                            </span>
+                            <Logo className="w-8 h-8" />
                         </Link>
 
                         {/* Navigation Links with Active Sliding Spring Pill */}
@@ -165,14 +160,22 @@ export default function Navbar() {
                             </button>
                         )}
 
-                        {/* Quick CTA Action Button */}
+                        {/* Quick CTA Action Button with right curvature concentric to navbar */}
                         <Link
                             href="/contact"
                             onClick={(e) => handleNavClick(e, navLinks[3])}
-                            className="btn-primary ml-1 px-3.5 py-1.5 text-[11px] rounded-full shadow-[0_0_10px_rgba(255,61,139,0.35)]"
+                            className={cn(
+                                "relative inline-flex items-center gap-1.5 pl-3.5 pr-4 py-1.5 ml-0.5",
+                                "rounded-l-lg rounded-r-full",
+                                "bg-accent hover:bg-accent/90 text-white font-mono text-[11px] font-bold tracking-wider uppercase",
+                                "border border-accent/80 shadow-[0_0_12px_rgba(255,61,139,0.35)] hover:shadow-[0_0_20px_rgba(255,61,139,0.65)]",
+                                "transition-all duration-200 cursor-pointer group shrink-0 overflow-hidden"
+                            )}
                         >
-                            <span>LET’S TALK</span>
-                            <ArrowUpRight className="w-3 h-3" />
+                            <span className="relative z-10">LET’S TALK</span>
+                            <ArrowUpRight className="relative z-10 w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                            {/* Subtle inner gloss highlight along the curved right border */}
+                            <div className="absolute inset-y-0 right-0 w-3.5 rounded-r-full bg-gradient-to-l from-white/25 to-transparent pointer-events-none" />
                         </Link>
                     </nav>
                 </div>
@@ -180,20 +183,14 @@ export default function Navbar() {
 
             {/* ── Mobile Top Cyber Bar ──────────────────────────────────── */}
             <div className="fixed top-3 inset-x-4 z-50 md:hidden flex items-center justify-between pointer-events-none">
-                {/* Mobile Brand Pill */}
+                {/* Mobile Brand Pill: Logo Only */}
                 <div className="pointer-events-auto p-[1px] rounded-full bg-gradient-to-r from-line/80 via-accent/40 to-line/80 shadow-lg">
                     <Link
                         href="/"
-                        className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface/95 backdrop-blur-xl border border-line/40 text-fg"
+                        className="flex items-center justify-center p-1.5 rounded-full bg-surface/95 backdrop-blur-xl border border-line/40 text-fg group"
                         aria-label="Mohit Lakhara Home"
                     >
-                        <span className="w-2 h-2 rounded-full bg-accent animate-pulse shadow-[0_0_6px_var(--accent)]" />
-                        <span className="font-mono text-xs font-bold tracking-widest uppercase">
-                            MOHIT
-                        </span>
-                        <span className="font-mono text-[9px] uppercase tracking-wider text-accent font-semibold px-1 py-0.2 rounded bg-accent/10 border border-accent/25">
-                            DEV
-                        </span>
+                        <Logo className="w-7 h-7" />
                     </Link>
                 </div>
 
@@ -247,7 +244,7 @@ export default function Navbar() {
                         {/* Top System Status Ribbon */}
                         <div className="w-full flex items-center justify-between border-b border-line/60 pb-4 font-mono text-[10px] text-muted">
                             <div className="flex items-center gap-2 text-fg">
-                                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                                <Logo className="w-5 h-5" withGlow={false} />
                                 <span>NAVIGATION // JAIPUR (IST)</span>
                             </div>
                             <span className="text-accent font-bold">100% ONLINE</span>
