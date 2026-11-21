@@ -331,20 +331,38 @@ export default function GlobeBackground() {
 
       // 4b. Dynamic Telemetry Laser Beam targeting the right-aligned About dossier card
       const beamSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      beamSvg.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;opacity:0;transition:opacity 0.25s ease;');
+      beamSvg.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;opacity:0;transition:opacity 0.3s ease;');
       beamSvg.innerHTML = `
         <defs>
           <linearGradient id="beamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stop-color="var(--accent)" stop-opacity="1" />
-            <stop offset="60%" stop-color="var(--accent)" stop-opacity="0.75" />
-            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.95" />
+            <stop offset="60%" stop-color="var(--accent)" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="1" />
           </linearGradient>
+          <filter id="beamLaserGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
-        <line id="beamLineGlow" x1="0" y1="0" x2="0" y2="0" stroke="var(--accent)" stroke-width="4" stroke-opacity="0.3" />
-        <line id="beamLine" x1="0" y1="0" x2="0" y2="0" stroke="url(#beamGrad)" stroke-width="1.5" stroke-dasharray="5 3" />
-        <circle id="beamReticlePulse" cx="0" cy="0" r="16" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 3" />
-        <circle id="beamReticleCenter" cx="0" cy="0" r="4.5" fill="var(--accent)" />
-        <circle id="beamPhoton" cx="0" cy="0" r="3" fill="#ffffff" />
+        <line id="beamLineGlow" x1="0" y1="0" x2="0" y2="0" stroke="var(--accent)" stroke-width="5" stroke-opacity="0.4" filter="url(#beamLaserGlow)" />
+        <line id="beamLine" x1="0" y1="0" x2="0" y2="0" stroke="url(#beamGrad)" stroke-width="1.8" stroke-dasharray="6 3" />
+        <g id="beamReticleGroup">
+          <circle id="beamReticleOuter" cx="0" cy="0" r="16" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3" />
+          <line id="beamCrossLeft" x1="-22" y1="0" x2="-8" y2="0" stroke="var(--accent)" stroke-width="1.2" />
+          <line id="beamCrossRight" x1="8" y1="0" x2="22" y2="0" stroke="var(--accent)" stroke-width="1.2" />
+          <line id="beamCrossTop" x1="0" y1="-22" x2="0" y2="-8" stroke="var(--accent)" stroke-width="1.2" />
+          <line id="beamCrossBottom" x1="0" y1="8" x2="0" y2="22" stroke="var(--accent)" stroke-width="1.2" />
+          <circle id="beamReticleCenter" cx="0" cy="0" r="4.5" fill="var(--accent)" />
+        </g>
+        <circle id="beamPhoton" cx="0" cy="0" r="3.5" fill="#ffffff" filter="url(#beamLaserGlow)" />
+        <circle id="beamImpactFlare" cx="0" cy="0" r="7" fill="var(--accent)" fill-opacity="0.8" filter="url(#beamLaserGlow)" />
+        <g id="beamTagGroup">
+          <rect id="beamTagBg" x="0" y="0" width="190" height="20" rx="3" fill="var(--surface)" stroke="var(--accent)" stroke-width="1" />
+          <text id="beamTagText" x="95" y="13" fill="var(--accent)" font-family="var(--font-mono), monospace" font-size="9" font-weight="700" letter-spacing="0.12em" text-anchor="middle">JAIPUR 26.9°N · TARGET LOCKED</text>
+        </g>
       `;
       labelsEl?.appendChild(beamSvg);
 
@@ -771,6 +789,7 @@ export default function GlobeBackground() {
       let spin = 0;
       let lastS = -1;
       let timeStr = '--:--';
+      let lastAligned = false;
 
       const onVisibilityChange = () => {
         running = !document.hidden;
@@ -930,13 +949,26 @@ export default function GlobeBackground() {
           ).toFixed(1)}px)`;
         }
 
+        // Check and dispatch alignment state
+        const isAligned = cur.targetJaipur >= 0.78 && wide;
+        if (isAligned !== lastAligned) {
+          lastAligned = isAligned;
+          window.dispatchEvent(new CustomEvent('jaipur-aligned', { detail: { aligned: isAligned } }));
+          if (isAligned) {
+            document.documentElement.dataset.jaipurAligned = 'true';
+          } else {
+            delete document.documentElement.dataset.jaipurAligned;
+          }
+        }
+
         // Dynamic Telemetry Laser Beam targeting the About card
         const aboutCard = document.getElementById('about-dossier-card');
         const beamLine = beamSvg.querySelector('#beamLine') as SVGLineElement | null;
         const beamLineGlow = beamSvg.querySelector('#beamLineGlow') as SVGLineElement | null;
-        const beamReticlePulse = beamSvg.querySelector('#beamReticlePulse') as SVGCircleElement | null;
-        const beamReticleCenter = beamSvg.querySelector('#beamReticleCenter') as SVGCircleElement | null;
         const beamPhoton = beamSvg.querySelector('#beamPhoton') as SVGCircleElement | null;
+        const impactFlare = beamSvg.querySelector('#beamImpactFlare') as SVGCircleElement | null;
+        const reticleGroup = beamSvg.querySelector('#beamReticleGroup') as SVGGElement | null;
+        const tagGroup = beamSvg.querySelector('#beamTagGroup') as SVGGElement | null;
 
         if (aboutCard && cur.targetJaipur > 0.15 && wide) {
           const cardRect = aboutCard.getBoundingClientRect();
@@ -950,7 +982,7 @@ export default function GlobeBackground() {
             const tx = cardRect.left;
             const ty = cardRect.top + 48; // align with the docking node port
 
-            const beamAlpha = Math.min(1, Math.max(0, (cur.targetJaipur - 0.2) / 0.7));
+            const beamAlpha = isAligned ? 1.0 : Math.min(0.4, (cur.targetJaipur - 0.2) / 0.7);
             beamSvg.style.opacity = String(beamAlpha);
 
             if (beamLine && beamLineGlow) {
@@ -965,22 +997,43 @@ export default function GlobeBackground() {
               beamLineGlow.setAttribute('y2', ty.toFixed(1));
             }
 
-            if (beamReticlePulse && beamReticleCenter) {
-              beamReticlePulse.setAttribute('cx', jx.toFixed(1));
-              beamReticlePulse.setAttribute('cy', jy.toFixed(1));
-              const rPulse = 14 + Math.sin(t * 5) * 4;
-              beamReticlePulse.setAttribute('r', rPulse.toFixed(1));
-
-              beamReticleCenter.setAttribute('cx', jx.toFixed(1));
-              beamReticleCenter.setAttribute('cy', jy.toFixed(1));
+            if (reticleGroup) {
+              reticleGroup.setAttribute('transform', `translate(${jx.toFixed(1)}, ${jy.toFixed(1)})`);
+              const outerCircle = reticleGroup.querySelector('#beamReticleOuter') as SVGCircleElement | null;
+              if (outerCircle) {
+                const r = isAligned ? (15 + Math.sin(t * 6) * 2) : (24 + Math.sin(t * 3) * 3);
+                outerCircle.setAttribute('r', r.toFixed(1));
+              }
             }
 
             if (beamPhoton) {
-              const progress = (t * 0.9) % 1;
+              const progress = (t * 1.3) % 1;
               const px = jx + (tx - jx) * progress;
               const py = jy + (ty - jy) * progress;
               beamPhoton.setAttribute('cx', px.toFixed(1));
               beamPhoton.setAttribute('cy', py.toFixed(1));
+              beamPhoton.style.opacity = isAligned ? '1' : '0';
+            }
+
+            if (impactFlare) {
+              impactFlare.setAttribute('cx', tx.toFixed(1));
+              impactFlare.setAttribute('cy', ty.toFixed(1));
+              const flareR = isAligned ? (6 + Math.sin(t * 8) * 3) : 0;
+              impactFlare.setAttribute('r', flareR.toFixed(1));
+              impactFlare.style.opacity = isAligned ? '1' : '0';
+            }
+
+            if (tagGroup) {
+              const midX = (jx + tx) * 0.5 - 95;
+              const midY = (jy + ty) * 0.5 - 14;
+              tagGroup.setAttribute('transform', `translate(${midX.toFixed(1)}, ${midY.toFixed(1)})`);
+              const tagText = tagGroup.querySelector('#beamTagText') as SVGTextElement | null;
+              if (tagText) {
+                tagText.textContent = isAligned
+                  ? 'JAIPUR 26.9°N · TARGET LOCKED ──►'
+                  : 'ACQUIRING JAIPUR MERIDIAN...';
+              }
+              tagGroup.style.opacity = isAligned ? '1' : '0.6';
             }
           } else {
             beamSvg.style.opacity = '0';
