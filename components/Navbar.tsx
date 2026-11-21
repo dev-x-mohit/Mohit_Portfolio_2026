@@ -8,7 +8,6 @@ import {
     Home,
     User,
     Folder,
-    ChatBubble,
     SunLight,
     HalfMoon,
     Menu,
@@ -33,7 +32,6 @@ const navLinks: NavLinkItem[] = [
     { name: 'Home', num: '01', href: '/', sectionId: '#home', icon: Home },
     { name: 'About', num: '02', href: '/about', sectionId: '#about', icon: User },
     { name: 'Work', num: '03', href: '/projects', sectionId: '#projects', icon: Folder },
-    { name: 'Contact', num: '04', href: '/contact', sectionId: '#contact', icon: ChatBubble },
 ];
 
 export default function Navbar() {
@@ -60,6 +58,16 @@ export default function Navbar() {
             e.preventDefault();
             setIsOpen(false);
             scrollTo(link.sectionId, { offset: -30, duration: 1.2 });
+        } else {
+            setIsOpen(false);
+        }
+    };
+
+    const handleContactClick = (e: React.MouseEvent) => {
+        if (pathname === '/') {
+            e.preventDefault();
+            setIsOpen(false);
+            scrollTo('#contact', { offset: -30, duration: 1.2 });
         } else {
             setIsOpen(false);
         }
@@ -163,7 +171,7 @@ export default function Navbar() {
                         {/* Quick CTA Action Button with right curvature concentric to navbar */}
                         <Link
                             href="/contact"
-                            onClick={(e) => handleNavClick(e, navLinks[3])}
+                            onClick={handleContactClick}
                             className={cn(
                                 "relative inline-flex items-center gap-1.5 pl-3.5 pr-4 py-1.5 ml-0.5",
                                 "rounded-l-lg rounded-r-full",
@@ -308,7 +316,7 @@ export default function Navbar() {
                         <div className="w-full pt-4 border-t border-line/60 flex flex-col gap-3 font-mono">
                             <Link
                                 href="/contact"
-                                onClick={(e) => handleNavClick(e, navLinks[3])}
+                                onClick={handleContactClick}
                                 className="btn-primary w-full py-3.5 text-xs flex items-center justify-center gap-2 rounded-xl shadow-lg"
                             >
                                 <span>START A PROJECT</span>
