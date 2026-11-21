@@ -542,8 +542,12 @@ export default function GlobeBackground() {
         };
 
         const p = isDark ? PD : PL;
-        scene.background.set(p.bg);
-        scene.fog.color.set(p.bg);
+        if (scene.background && scene.background instanceof THREE.Color) {
+          scene.background.set(p.bg);
+        }
+        if (scene.fog) {
+          scene.fog.color.set(p.bg);
+        }
         globeMat.color.set(p.globe);
 
         inkMats.forEach((m) => m.color.set(p.ink));

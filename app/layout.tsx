@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
 import { Space_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -7,11 +6,8 @@ import Navbar from "@/components/Navbar";
 import { GlobalProvider } from "@/context/GlobalContext";
 import SmoothScroll from "@/components/SmoothScroll";
 import Footer from "@/components/Footer";
+import GlobeWrapper from "@/components/GlobeWrapper";
 import Script from "next/script";
-
-const GlobeBackground = dynamic(() => import("@/components/GlobeBackground"), {
-  ssr: false,
-});
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -127,7 +123,7 @@ export default function RootLayout({
         />
 
         {/* Global 3D Wireframe Globe Background mounted once */}
-        <GlobeBackground />
+        <GlobeWrapper />
 
         <SmoothScroll>
           <Navbar />
