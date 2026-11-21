@@ -69,7 +69,7 @@ export default function Hero() {
                     >
                         <button
                             onClick={() => scrollTo('#projects', { offset: -30, duration: 1.2 })}
-                            className="btn-outline flex items-center gap-2"
+                            className="btn-primary flex items-center gap-2"
                             aria-label="Explore Projects"
                         >
                             <span>EXPLORE PROJECTS</span>
@@ -78,10 +78,11 @@ export default function Hero() {
 
                         <button
                             onClick={() => scrollTo('#contact', { offset: -30, duration: 1.2 })}
-                            className="btn-outline"
-                            aria-label="Get in Touch"
+                            className="btn-outline flex items-center gap-2"
+                            aria-label="Contact Mohit"
                         >
-                            GET IN TOUCH
+                            <span>CONTACT ME</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                     </motion.div>
                 </motion.div>

@@ -28,11 +28,11 @@ export default function ContactCTA() {
                 <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 font-mono text-xs uppercase tracking-wider">
                     <a
                         href="mailto:mohitlakhara78500@gmail.com"
-                        className="btn-outline flex items-center gap-2"
+                        className="btn-primary flex items-center gap-2"
                         aria-label="Send email to mohitlakhara78500@gmail.com"
                     >
                         <span>mohitlakhara78500@gmail.com</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 text-accent" />
+                        <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
 
                     <a

@@ -271,19 +271,22 @@ export default function GlobeBackground() {
         lbls.push({ d, pos });
       }
 
-      function ringMesh(r0: number, r1: number) {
+      function ringMesh(r0: number, r1: number, colHex?: number) {
         const m = new THREE.MeshBasicMaterial({
           transparent: true,
           opacity: 0,
           side: THREE.DoubleSide,
           depthWrite: false,
+          color: colHex !== undefined ? colHex : 0xff3d8b,
         });
-        reg(accMats, m);
+        if (colHex === undefined) reg(accMats, m);
         reg(blendMats, m);
         return new THREE.Mesh(new THREE.RingGeometry(r0, r1, 40), m);
       }
 
-      cities.forEach((c) => {
+      const cityColors = [0x38bdf8, 0xa78bfa, 0x34d399, 0xf43f5e, 0x60a5fa];
+
+      cities.forEach((c, idx) => {
         const b = ll(c[1], c[2], R * 1.004);
         const mid = home
           .clone()
@@ -303,7 +306,7 @@ export default function GlobeBackground() {
         globe.add(pts([b], 0.22, 'acc'));
         addLabel(c[0], b);
 
-        const cr = ringMesh(0.14, 0.18);
+        const cr = ringMesh(0.14, 0.18, cityColors[idx % cityColors.length]);
         cr.position.copy(b.clone().multiplyScalar(1.004));
         cr.lookAt(b.clone().multiplyScalar(2));
         globe.add(cr);
@@ -398,26 +401,31 @@ export default function GlobeBackground() {
       }
 
       const sats: SatItem[] = [];
-      const satConfigs: [number, number, number, number, 'acc' | 'ink'][] = [
-        [1.55, 0.75, 0.25, 0.32, 'acc'],
-        [1.85, -0.5, 0.7, -0.22, 'ink'],
+      const satConfigs: [number, number, number, number, 'acc' | 'ink', number][] = [
+        [1.55, 0.75, 0.25, 0.32, 'acc', 0xff3d8b],
+        [1.85, -0.5, 0.7, -0.22, 'ink', 0x00e5ff],
       ];
 
-      // Soft landing glow texture on globe
-      const gc = document.createElement('canvas');
-      gc.width = gc.height = 128;
-      const gx = gc.getContext('2d');
-      if (gx) {
-        const gg = gx.createRadialGradient(64, 64, 0, 64, 64, 64);
-        gg.addColorStop(0, 'rgba(255, 61, 139, 0.7)');
-        gg.addColorStop(0.4, 'rgba(139, 92, 246, 0.3)');
-        gg.addColorStop(1, 'rgba(255, 61, 139, 0)');
-        gx.fillStyle = gg;
-        gx.fillRect(0, 0, 128, 128);
+      // Soft landing glow textures on globe: Sat 1 (Magenta/Violet) & Sat 2 (Electric Cyan/Sapphire)
+      function makeGlowTexture(c1: string, c2: string) {
+        const gc = document.createElement('canvas');
+        gc.width = gc.height = 128;
+        const gx = gc.getContext('2d');
+        if (gx) {
+          const gg = gx.createRadialGradient(64, 64, 0, 64, 64, 64);
+          gg.addColorStop(0, c1);
+          gg.addColorStop(0.4, c2);
+          gg.addColorStop(1, 'rgba(0,0,0,0)');
+          gx.fillStyle = gg;
+          gx.fillRect(0, 0, 128, 128);
+        }
+        return new THREE.CanvasTexture(gc);
       }
-      const gtex = new THREE.CanvasTexture(gc);
 
-      satConfigs.forEach((o) => {
+      const gtexMagenta = makeGlowTexture('rgba(255, 61, 139, 0.75)', 'rgba(139, 92, 246, 0.35)');
+      const gtexCyan = makeGlowTexture('rgba(0, 229, 255, 0.75)', 'rgba(56, 189, 248, 0.35)');
+
+      satConfigs.forEach((o, satIdx) => {
         const grp = new THREE.Group();
         grp.rotation.set(o[1], 0, o[2]);
         const r = R * o[0];
@@ -449,7 +457,7 @@ export default function GlobeBackground() {
         const bm = new THREE.Group();
         bm.position.set(-0.4, 0, 0);
 
-        const bu = { c: { value: new THREE.Color(0xff3d8b) }, h: { value: L } };
+        const bu = { c: { value: new THREE.Color(o[5]) }, h: { value: L } };
         beamU.push(bu);
 
         const cm = new THREE.ShaderMaterial({
@@ -469,8 +477,8 @@ export default function GlobeBackground() {
             varying float t;
             uniform vec3 c;
             void main() {
-              // Rich dual gradient: hot magenta core with violet tint
-              vec3 glowCol = mix(c, vec3(0.55, 0.36, 0.96), t * 0.4);
+              // Rich dual gradient: core color with subtle complementary tint
+              vec3 glowCol = mix(c, vec3(0.55, 0.36, 0.96), t * 0.35);
               gl_FragColor = vec4(glowCol, mix(0.04, 0.45, t * t));
             }
           `,
@@ -501,11 +509,10 @@ export default function GlobeBackground() {
         s.add(bm);
 
         const glMat = new THREE.MeshBasicMaterial({
-          map: gtex,
+          map: satIdx === 0 ? gtexMagenta : gtexCyan,
           transparent: true,
           depthWrite: false,
         });
-        reg(accMats, glMat);
         reg(blendMats, glMat);
         const glMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), glMat);
         world.add(glMesh);
@@ -562,7 +569,10 @@ export default function GlobeBackground() {
         rimU.s.value = p.rim;
         grat.material.opacity = p.grat;
 
-        beamU.forEach((u) => u.c.value.set(p.acc));
+        beamU.forEach((u, i) => {
+          if (i === 0) u.c.value.set(p.acc);
+          else u.c.value.set(isDark ? 0x00e5ff : 0x0284c7);
+        });
         blendMats.forEach((m) => {
           m.blending = p.add ? THREE.AdditiveBlending : THREE.NormalBlending;
           m.needsUpdate = true;
@@ -938,7 +948,8 @@ export default function GlobeBackground() {
         lg.dispose();
         (landPoints.material as THREE.Material).dispose();
         dot.dispose();
-        gtex.dispose();
+        gtexMagenta.dispose();
+        gtexCyan.dispose();
       };
     };
 
