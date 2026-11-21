@@ -1,86 +1,112 @@
 'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'iconoir-react';
 
-const About = () => {
+export default function About() {
     return (
         <section
             id="about"
-            className="relative w-full min-h-screen bg-transparent text-foreground overflow-hidden flex items-center justify-center py-20 px-4 md:px-8"
+            className="relative w-full min-h-screen bg-transparent text-fg flex items-center justify-center py-24 px-6 md:px-12 lg:px-20"
         >
-            {/* Subtle Ambient Glow */}
-            <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[30vw] h-[50vh] bg-[var(--gold-primary)]/5 blur-[120px] rounded-full pointer-events-none" />
-            
-            <div className="w-full max-w-7xl z-10 relative">
-                <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
-                    
-                    {/* Left: Animated Image Display */}
-                    <motion.div 
-                        initial={{ opacity: 0, scale: 0.9 }}
+            <div className="w-full max-w-7xl mx-auto z-10 relative">
+                <div className="flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16">
+
+                    {/* Left: Compact Portrait Outline & Section Label */}
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
                         whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true, margin: "-100px" }}
-                        className="w-full lg:w-1/2 flex justify-center relative order-1 lg:order-1"
+                        viewport={{ once: true, margin: "-80px" }}
+                        transition={{ duration: 0.6 }}
+                        className="w-full lg:w-1/3 flex flex-col items-center lg:items-start"
                     >
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-[radial-gradient(circle_at_center,rgba(225,193,122,0.1)_0%,transparent_70%)] pointer-events-none blur-3xl" />
-                        
-                        <div className="relative flex items-center justify-center group w-full">
-                            <div className="relative z-10 w-full max-w-[280px] sm:max-w-[400px] md:max-w-[500px] lg:max-w-[550px] xl:max-w-[650px] aspect-square -scale-x-100 mx-auto">
+                        {/* Portrait Frame: Sized small, flat 1px border, no heavy glowing blur */}
+                        <div className="relative w-36 h-36 sm:w-44 sm:h-44 rounded-full border border-line bg-surface flex items-center justify-center p-3 mb-6">
+                            <div className="relative w-full h-full overflow-hidden rounded-full">
                                 <Image
                                     src="/mohitlakhara-side-outline.png"
-                                    alt="Mohit Lakhara"
+                                    alt="Mohit Lakhara portrait"
                                     fill
-                                    className="object-contain drop-shadow-[0_0_30px_rgba(225,193,122,0.2)] transition-transform duration-700 group-hover:scale-105"
-                                    priority
+                                    sizes="176px"
+                                    className="object-contain -scale-x-100"
+                                    loading="lazy"
                                 />
                             </div>
                         </div>
+
+                        <span className="font-mono text-xs font-semibold tracking-widest text-accent uppercase mb-2">
+                            02 / ABOUT
+                        </span>
+                        <span className="font-mono text-[10px] text-muted uppercase tracking-wider">
+                            Engineering & Architecture
+                        </span>
                     </motion.div>
 
-                    {/* Right: Intro Summary */}
-                    <motion.div 
-                        initial={{ opacity: 0, x: 30 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, margin: "-100px" }}
-                        className="w-full lg:w-1/2 flex flex-col items-start text-left order-2 lg:order-2"
+                    {/* Right: Story (3 lines max) & Stats Row */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: "-80px" }}
+                        transition={{ duration: 0.6, delay: 0.1 }}
+                        className="w-full lg:w-2/3 flex flex-col items-start text-left"
                     >
-                        <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-[var(--gold-primary)]/20 bg-background/50 mb-6 backdrop-blur-md">
-                            <span className="w-2 h-2 rounded-none bg-[var(--gold-light)] animate-pulse shadow-[0_0_8px_var(--gold-light)]" />
-                            <span className="text-[9px] sm:text-[10px] font-mono tracking-widest uppercase text-text-secondary">System Online</span>
-                        </div>
-
-                        <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold font-display tracking-tight mb-4 md:mb-6">
-                            Bridging the gap between <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--gold-dark)] to-[var(--gold-light)] italic pr-2 pb-1">
-                                design & engineering.
-                            </span>
+                        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-bold font-display tracking-tight mb-6 text-fg">
+                            Bridging design &amp; <em className="font-serif italic font-normal text-accent lowercase">engineering.</em>
                         </h2>
-                        
-                        <p className="text-text-secondary text-sm sm:text-base leading-relaxed mb-6 md:mb-8 max-w-xl font-sans">
-                            I am a BCA graduate currently pursuing an MCA in Cloud Computing (AWS) at JECRC University, Jaipur (2026 Batch). 
-                            After 4 impactful months at Fudode, I am now engineering high-performance SaaS solutions, contributing to open-source, and crafting cinematic user interfaces as a Freelance Developer. Creator of <span className="text-foreground font-medium">OptiKit</span> — an open-source utility library published on NPM.
-                        </p>
 
-                        <div className="flex flex-wrap gap-2 mb-8 md:mb-10">
-                            {['MERN Stack', 'Next.js', 'React Native', 'TypeScript', 'Tailwind'].map((tech) => (
-                                <span key={tech} className="px-3 py-1.5 md:px-4 md:py-2 bg-background border border-[var(--gold-primary)]/20 text-[9px] sm:text-[10px] md:text-xs font-mono text-text-primary hover:border-[var(--gold-primary)] hover:bg-[var(--gold-primary)]/5 transition-colors cursor-default">
-                                    {tech}
-                                </span>
-                            ))}
+                        {/* 3 lines max copy */}
+                        <div className="space-y-3 text-muted text-base sm:text-lg leading-relaxed max-w-2xl font-sans mb-8">
+                            <p>
+                                BCA graduate, pursuing MCA in Cloud Computing (AWS) at JECRC University, Jaipur (2026 batch).
+                            </p>
+                            <p>
+                                4 months at Fudode, now freelancing as a full-stack developer.
+                            </p>
+                            <p>
+                                Creator of <span className="text-fg font-medium">OptiKit</span>, an open-source utility library on NPM.
+                            </p>
                         </div>
 
+                        {/* Stats Row with placeholders marked TODO */}
+                        <div className="grid grid-cols-3 gap-3 sm:gap-6 w-full max-w-xl mb-8 border-y border-line py-5">
+                            <div className="flex flex-col">
+                                <span className="font-mono text-base sm:text-2xl font-bold text-fg">
+                                    [TODO: NPM Downloads]
+                                </span>
+                                <span className="font-mono text-[10px] sm:text-xs text-muted uppercase tracking-wider mt-1">
+                                    NPM Downloads
+                                </span>
+                            </div>
+
+                            <div className="flex flex-col border-l border-line pl-3 sm:pl-6">
+                                <span className="font-mono text-base sm:text-2xl font-bold text-fg">
+                                    [TODO: GitHub Contributions]
+                                </span>
+                                <span className="font-mono text-[10px] sm:text-xs text-muted uppercase tracking-wider mt-1">
+                                    GitHub Contributions
+                                </span>
+                            </div>
+
+                            <div className="flex flex-col border-l border-line pl-3 sm:pl-6">
+                                <span className="font-mono text-base sm:text-2xl font-bold text-fg">
+                                    [TODO: Projects Shipped]
+                                </span>
+                                <span className="font-mono text-[10px] sm:text-xs text-muted uppercase tracking-wider mt-1">
+                                    Projects Shipped
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Read Full Story Button */}
                         <Link
                             href="/about"
-                            className="group btn-metallic inline-flex items-center justify-center gap-3 sm:gap-4 px-6 py-3 sm:px-8 sm:py-4 text-[9px] sm:text-[10px] md:text-xs"
+                            className="btn-outline flex items-center gap-2"
                         >
-                            <span className="relative z-10 flex items-center gap-3 transition-colors">
-                                READ MY FULL STORY 
-                                <div className="w-5 h-5 flex items-center justify-center bg-background/10 rounded-none group-hover:bg-white/20 transition-colors">
-                                    <ArrowRight width={14} height={14} />
-                                </div>
-                            </span>
+                            <span>READ FULL STORY</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
                     </motion.div>
 
@@ -88,6 +114,4 @@ const About = () => {
             </div>
         </section>
     );
-};
-
-export default About;
+}
