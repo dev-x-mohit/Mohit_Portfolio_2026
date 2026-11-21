@@ -329,6 +329,29 @@ export default function GlobeBackground() {
       ring.lookAt(home.clone().multiplyScalar(2));
       globe.add(ring);
 
+      // 4b. Jaipur Telemetry Laser Beam targeting the right-aligned About dossier card
+      const beamPts: THREE.Vector3[] = [];
+      const beamSegs = 30;
+      for (let i = 0; i <= beamSegs; i++) {
+        const bt = i / beamSegs;
+        beamPts.push(
+          home.clone().multiplyScalar(1.0 + bt * 0.45).add(new THREE.Vector3(bt * 4.2, bt * 0.25, bt * 0.4))
+        );
+      }
+      const jaipurBeamGeo = new THREE.BufferGeometry().setFromPoints(beamPts);
+      const jaipurBeamMat = new THREE.LineDashedMaterial({
+        color: 0xff3d8b,
+        dashSize: 0.25,
+        gapSize: 0.15,
+        transparent: true,
+        opacity: 0,
+      });
+      reg(accMats, jaipurBeamMat);
+      reg(blendMats, jaipurBeamMat);
+      const jaipurBeam = new THREE.Line(jaipurBeamGeo, jaipurBeamMat);
+      jaipurBeam.computeLineDistances();
+      globe.add(jaipurBeam);
+
       // 5. Dual 3D satellites with rich solar cell panels, dish, and torch-light scan beam
       const edgeL = reg(inkMats, new THREE.LineBasicMaterial());
       const gridL = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.8 }); // rich cyan solar busbars
@@ -614,11 +637,11 @@ export default function GlobeBackground() {
           spinRate: 0.12,
         },
         about: {
-          x: 2.2, // ease-zoom to India
+          x: -3.0, // globe on LEFT on desktop
           y: 0.0,
-          scale: 1.48,
+          scale: 1.52,
           dist: 13.8,
-          tiltX: 0.47,
+          tiltX: 0.44,
           targetJaipur: 1.0, // lock onto Jaipur meridian
           reg: 1.0, // India dots turn accent
           indiaTag: 1.0, // "INDIA 21N 79E" tag appears
@@ -799,8 +822,9 @@ export default function GlobeBackground() {
         let d = (homeAngle - spin) % (Math.PI * 2);
         d = ((d + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
 
-        globe.rotation.y = spin + d * cur.targetJaipur + sx * 0.5;
+        globe.rotation.y = spin + (d - 0.28) * cur.targetJaipur + sx * 0.5;
         globe.rotation.x = cur.tiltX + sy * 0.3;
+        jaipurBeamMat.opacity = Math.max(0, (cur.targetJaipur - 0.2) / 0.8) * 0.85;
 
         // World position: on mobile, center above text; on desktop, position per section
         world.position.x = wide ? cur.x : 0;
@@ -950,6 +974,8 @@ export default function GlobeBackground() {
         dot.dispose();
         gtexMagenta.dispose();
         gtexCyan.dispose();
+        jaipurBeamGeo.dispose();
+        jaipurBeamMat.dispose();
       };
     };
 
