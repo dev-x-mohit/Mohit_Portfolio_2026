@@ -70,36 +70,6 @@ export default function About() {
                             </p>
                         </div>
 
-                        {/* Stats Row with placeholders marked TODO */}
-                        <div className="grid grid-cols-3 gap-3 sm:gap-6 w-full max-w-xl mb-8 border-y border-line py-5">
-                            <div className="flex flex-col">
-                                <span className="font-mono text-base sm:text-2xl font-bold text-fg">
-                                    [TODO: NPM Downloads]
-                                </span>
-                                <span className="font-mono text-[10px] sm:text-xs text-muted uppercase tracking-wider mt-1">
-                                    NPM Downloads
-                                </span>
-                            </div>
-
-                            <div className="flex flex-col border-l border-line pl-3 sm:pl-6">
-                                <span className="font-mono text-base sm:text-2xl font-bold text-fg">
-                                    [TODO: GitHub Contributions]
-                                </span>
-                                <span className="font-mono text-[10px] sm:text-xs text-muted uppercase tracking-wider mt-1">
-                                    GitHub Contributions
-                                </span>
-                            </div>
-
-                            <div className="flex flex-col border-l border-line pl-3 sm:pl-6">
-                                <span className="font-mono text-base sm:text-2xl font-bold text-fg">
-                                    [TODO: Projects Shipped]
-                                </span>
-                                <span className="font-mono text-[10px] sm:text-xs text-muted uppercase tracking-wider mt-1">
-                                    Projects Shipped
-                                </span>
-                            </div>
-                        </div>
-
                         {/* Read Full Story Button */}
                         <Link
                             href="/about"
