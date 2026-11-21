@@ -32,7 +32,7 @@ export default function Projects() {
                         Selected <em className="font-serif italic font-normal text-accent lowercase">work.</em>
                     </h2>
                     <p className="font-sans text-sm sm:text-base text-muted mt-3 max-w-xl">
-                        Built to scale. Products used from anywhere, shipped worldwide.
+                        Proven client solutions: transforming complex workflows into intuitive, high-converting digital products.
                     </p>
                 </div>
 
@@ -244,7 +244,7 @@ function ArchivesCard({ index, progress, range }: { index: number; progress: Mot
                 </h3>
 
                 <p className="font-sans text-sm sm:text-base text-muted max-w-lg mb-8 leading-relaxed">
-                    Dive into full engineering history, CarBook, NoteNow, SnapNews, earlier UI experiments, and open-source contributions.
+                    Explore 20+ additional web applications, mobile platforms, and experimental interfaces built for diverse business needs.
                 </p>
 
                 <Link

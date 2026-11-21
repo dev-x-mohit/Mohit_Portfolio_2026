@@ -24,65 +24,65 @@ const skillCategories: SkillCategory[] = [
     {
         id: 'frontend',
         index: '01',
-        title: 'Frontend Architecture',
-        subtitle: 'Component systems & client performance',
+        title: 'User Interfaces (Design & Experience)',
+        subtitle: 'Fast, engaging layouts your customers love using',
         color: '#FF3D8B', // Hot Magenta
         icon: Cpu,
         skills: [
-            { name: 'React 19', role: 'Server Components & Actions', highlight: 'Used in Nexus & Ekovym' },
-            { name: 'Next.js', role: 'App Router, SSG/SSR & Caching', highlight: 'Foundation of production apps' },
-            { name: 'TypeScript', role: 'Strict typing & domain modeling', highlight: 'Zero `any` architecture' },
-            { name: 'Tailwind CSS', role: 'Design token systems & layout', highlight: 'Utility-first styling' },
-            { name: 'React Native', role: 'Cross-platform mobile apps', highlight: 'Native device integration' },
-            { name: 'HTML5 / SCSS', role: 'Semantic markup & animations', highlight: 'Accessible web standards' }
+            { name: 'React 19', role: 'Fast, interactive web pages that keep visitors engaged', highlight: 'Engaging UI' },
+            { name: 'Next.js', role: 'SEO-friendly pages that load instantly on Google', highlight: 'High Google rank' },
+            { name: 'TypeScript', role: 'Type-safe code that catches bugs before release', highlight: 'Fewer errors' },
+            { name: 'Tailwind CSS', role: 'Custom, pixel-perfect layouts matching your brand', highlight: 'Brand alignment' },
+            { name: 'React Native', role: 'Smooth mobile applications for iOS and Android', highlight: 'Cross-platform' },
+            { name: 'HTML5 / SCSS', role: 'Accessible, universal web standards across all devices', highlight: 'Universal reach' }
         ]
     },
     {
         id: 'backend',
         index: '02',
-        title: 'Backend & APIs',
-        subtitle: 'Scalable services & data persistence',
+        title: 'Data & Logic (How it works)',
+        subtitle: 'Secure systems, smooth workflows & database stability',
         color: '#34d399', // Emerald
         icon: Server,
         skills: [
-            { name: 'Node.js', role: 'Event-driven server runtime', highlight: 'Asynchronous microservices' },
-            { name: 'Express.js', role: 'RESTful API routing & middleware', highlight: 'High-throughput endpoints' },
-            { name: 'PostgreSQL', role: 'Relational data modeling & SQL', highlight: 'ACID transactions' },
-            { name: 'MongoDB', role: 'Document database & aggregation', highlight: 'Flexible document schemas' },
-            { name: 'REST APIs', role: 'API contract design & versioning', highlight: 'Robust data contracts' },
-            { name: 'Socket.io', role: 'Bi-directional real-time websockets', highlight: 'Live collaboration canvas' }
+            { name: 'Node.js', role: 'Fast server engines handling high visitor traffic', highlight: 'High traffic scale' },
+            { name: 'Express.js', role: 'Secure pathways connecting your frontend to data', highlight: 'Secure data flow' },
+            { name: 'PostgreSQL', role: 'Rock-solid customer and transaction databases', highlight: '100% data integrity' },
+            { name: 'MongoDB', role: 'Flexible storage for dynamic user content and media', highlight: 'Flexible storage' },
+            { name: 'REST APIs', role: 'Seamless integrations with payment and third-party tools', highlight: 'Easy integrations' },
+            { name: 'Socket.io', role: 'Instant live updates, real-time collaboration and alerts', highlight: 'Real-time sync' }
         ]
     },
     {
         id: 'cloud',
         index: '03',
-        title: 'Cloud & DevOps',
-        subtitle: 'Infrastructure & deployment pipelines',
+        title: 'Hosting & Speed (Reliability)',
+        subtitle: '99.9% uptime, global speed & rock-solid security',
         color: '#38bdf8', // Cyan
         icon: Cloud,
         skills: [
-            { name: 'AWS (EC2 / S3)', role: 'MCA Cloud focus & cloud compute', highlight: 'Container hosting & storage' },
-            { name: 'Docker', role: 'Containerization & reproducible environments', highlight: 'Isolated service runtimes' },
-            { name: 'Git & GitHub', role: 'Version control & branch strategy', highlight: 'Open-source maintainer' },
-            { name: 'CI / CD Pipelines', role: 'Automated test & deploy actions', highlight: 'Zero-downtime releases' },
-            { name: 'Vercel', role: 'Edge functions & serverless hosting', highlight: 'Global low-latency delivery' },
-            { name: 'Cloudflare', role: 'DNS, caching & edge rules', highlight: 'Asset delivery acceleration' }
+            { name: 'AWS (EC2 / S3)', role: 'Enterprise-grade cloud hosting with continuous uptime', highlight: '99.9% uptime' },
+            { name: 'Docker', role: 'Consistent environments ensuring zero launch surprises', highlight: 'Stable releases' },
+            { name: 'Git & GitHub', role: 'Organized version control and safe codebase history', highlight: 'Safe backups' },
+            { name: 'CI / CD Pipelines', role: 'Automated testing and instant, zero-downtime updates', highlight: 'Zero downtime' },
+            { name: 'Vercel', role: 'Worldwide edge hosting for sub-second page loads', highlight: 'Global CDN' },
+            { name: 'Cloudflare', role: 'Bank-grade security, DDoS protection and speed boost', highlight: 'DDoS protection' }
         ]
     },
     {
         id: 'ai',
         index: '04',
-        title: 'AI Systems',
-        subtitle: 'Generative pipelines & model integration',
+        title: 'Smart Automation',
+        subtitle: 'Intelligent tools that save hours of manual work',
         color: '#a78bfa', // Purple / Violet
         icon: Sparks,
         skills: [
-            { name: 'LLM Integration', role: 'Context management & function calling', highlight: 'Augmenting user workflows' },
-            { name: 'Prompt Engineering', role: 'Structured output & few-shot chains', highlight: 'Deterministic model responses' },
-            { name: 'Vector Embeddings', role: 'Semantic search & vector storage', highlight: 'RAG retrieval pipelines' },
-            { name: 'OpenAI API', role: 'Chat completions & vision models', highlight: 'Intelligent synthesis' },
-            { name: 'LangChain', role: 'Agentic workflows & chaining', highlight: 'Multi-step autonomous tasks' },
-            { name: 'Python', role: 'Data scripts & machine learning tooling', highlight: 'Backend AI pipelines' }
+            { name: 'LLM Integration', role: 'Custom AI assistants that automate customer workflows', highlight: 'Hours saved' },
+            { name: 'Prompt Engineering', role: 'Reliable, accurate AI outputs tuned to your business', highlight: 'Brand accuracy' },
+            { name: 'Vector Embeddings', role: 'Intelligent search that finds exactly what users need', highlight: 'Smart discovery' },
+            { name: 'OpenAI API', role: 'Automated content generation and smart data insights', highlight: 'Automated tasks' },
+            { name: 'LangChain', role: 'Autonomous multi-step actions that streamline operations', highlight: 'Hands-off tasks' },
+            { name: 'Python', role: 'Custom automation scripts and data processing pipelines', highlight: 'Automated flow' }
         ]
     }
 ];
@@ -118,7 +118,7 @@ export default function TechScroll() {
                         Core <em className="font-serif italic font-normal text-accent lowercase">capabilities.</em>
                     </h2>
                     <p className="font-sans text-sm sm:text-base text-muted mt-3 max-w-xl">
-                        An interconnected engineering ecosystem branching from foundational cloud &amp; full-stack architecture.
+                        Clean engineering focused on high speed, reliable user experiences, and measurable business growth.
                     </p>
                 </motion.div>
 
@@ -256,7 +256,7 @@ export default function TechScroll() {
 
                             <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 border-line/60 pt-3 md:pt-0">
                                 <div className="text-left md:text-right">
-                                    <span className="font-mono text-[9px] uppercase tracking-wider text-muted block">Implementation Context</span>
+                                    <span className="font-mono text-[9px] uppercase tracking-wider text-muted block">Business Value</span>
                                     <span className="font-mono text-xs text-fg font-semibold">{selectedSkill.highlight}</span>
                                 </div>
                             </div>

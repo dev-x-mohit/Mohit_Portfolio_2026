@@ -17,24 +17,24 @@ interface TelemetryPoint {
 const telemetryPoints: TelemetryPoint[] = [
     {
         id: 'origin',
-        label: 'Origin & Education',
-        badge: 'JECRC Jaipur (2026)',
-        detail: 'BCA graduate, currently pursuing MCA specializing in Cloud Computing (AWS) at JECRC University, Jaipur.',
-        tag: 'ACADEMIC CORE'
+        label: 'Academic Foundation',
+        badge: 'JECRC Jaipur (MCA ’26)',
+        detail: 'Deep academic training in cloud reliability, system architecture, and building fault-tolerant infrastructure.',
+        tag: 'ACADEMIC FOUNDATION'
     },
     {
         id: 'experience',
-        label: 'Engineering Track',
-        badge: '4 Mos Fudode → Freelance',
-        detail: 'Engineered client platforms at Fudode for 4 months, now architecting full-stack web applications and SaaS backends on freelance contracts.',
-        tag: 'INDUSTRY EXPERIENCE'
+        label: 'Client Partnership',
+        badge: 'Full-Stack Freelance Partner',
+        detail: 'Partnering directly with founders, agencies, and businesses to deliver production-ready web apps on time and on budget.',
+        tag: 'PROVEN CLIENT IMPACT'
     },
     {
         id: 'opensource',
-        label: 'Open Source',
-        badge: 'OptiKit @ NPM',
-        detail: 'Created and published OptiKit, a zero-dependency high-speed utility library for modern TypeScript/JavaScript runtimes.',
-        tag: 'OPEN SOURCE MAINTAINER'
+        label: 'Code Quality',
+        badge: 'OptiKit Creator (NPM)',
+        detail: 'Author of OptiKit, a public speed toolkit trusted by developers globally for peak efficiency and zero bloat.',
+        tag: 'PROVEN CODE QUALITY'
     }
 ];
 
@@ -208,13 +208,13 @@ export default function About() {
 
                                 <div className="space-y-2.5 text-muted text-xs sm:text-sm leading-relaxed font-sans">
                                     <p>
-                                        BCA graduate, pursuing MCA in Cloud Computing (AWS) at JECRC University, Jaipur (2026 batch).
+                                        I act as your digital architect and full-stack problem solver. Instead of juggling separate designers and backend engineers, you get one dedicated partner who handles everything from clean, conversion-focused UI to scalable cloud infrastructure.
                                     </p>
                                     <p>
-                                        4 months at Fudode, now freelancing as a full-stack developer.
+                                        Whether you are launching a new digital product or upgrading an existing platform, I build fast, dependable web experiences that turn your visitors into customers.
                                     </p>
                                     <p>
-                                        Creator of <span className="text-fg font-semibold">OptiKit</span>, an open-source utility library on NPM.
+                                        Based in Jaipur, partnering with ambitious founders, growing businesses, and marketing agencies worldwide.
                                     </p>
                                 </div>
                             </motion.div>

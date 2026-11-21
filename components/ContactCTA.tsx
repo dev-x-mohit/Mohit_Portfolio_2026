@@ -21,7 +21,7 @@ export default function ContactCTA() {
                 </h2>
 
                 <p className="text-base md:text-lg text-muted max-w-xl leading-relaxed mb-10 font-sans">
-                    Have an idea, a project, or an open-source collaboration in mind? Based in Jaipur, available for full-stack engineering and freelance contracts worldwide.
+                    Have an idea? Let’s build it together. Based in Jaipur and available for freelance projects and contract roles worldwide.
                 </p>
 
                 {/* Links Row */}

@@ -55,10 +55,10 @@ export default function Hero() {
                     {/* Sublines */}
                     <motion.div variants={itemVariants} className="space-y-2 mt-1">
                         <p className="font-display font-medium text-lg sm:text-xl text-fg leading-snug">
-                            Based in Jaipur. Building for the world.
+                            Based in Jaipur. Building for businesses worldwide.
                         </p>
                         <p className="font-sans text-sm sm:text-base text-muted max-w-lg leading-relaxed">
-                            SaaS products, open-source tools and high-performance web experiences.
+                            Fast, conversion-focused websites and reliable web applications that turn your ideas into revenue.
                         </p>
                     </motion.div>
 
