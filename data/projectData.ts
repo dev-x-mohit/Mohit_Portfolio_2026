@@ -38,8 +38,12 @@ export const projects: Project[] = [
     "title": "Ekovym",
     "description": "A developer-focused platform designed to streamline workflows with a strong emphasis on modern UI/UX and collaborative modules.",
     "techStack": [
-      "React.js",
-      "TailwindCSS",
+      "React 19",
+      "Vite 6",
+      "Material UI",
+      "Redux Toolkit",
+      "Tailwind CSS v4",
+      "Socket.io",
       "Node.js",
       "MongoDB"
     ],
@@ -55,7 +59,7 @@ export const projects: Project[] = [
     "stats": {
       "stars": 1,
       "issues": 0,
-      "commits": 10,
+      "commits": 46,
       "topLanguage": "JavaScript"
     },
     "coverImage": "/portfolio_projects/ekovym/desktop_latest.png",
@@ -63,7 +67,7 @@ export const projects: Project[] = [
       "/portfolio_projects/ekovym/desktop_latest.png",
       "/portfolio_projects/ekovym/mobile_latest.png"
     ],
-    "accentColor": "#A8791D",
+    "accentColor": "#D94F3D",
     "summary": "A developer-focused platform designed to streamlin...",
     "codeSnippet": "// Ekovym: Real-time Workspace Sync\nimport { useEffect, useState } from 'react';\nimport { io } from 'socket.io-client';\n\nexport function useWorkspaceSync(workspaceId) {\n  const [data, setData] = useState(null);\n\n  useEffect(() => {\n    const socket = io('https://api.ekovym.com');\n    socket.emit('join_workspace', workspaceId);\n    \n    socket.on('workspace_update', (newData) => {\n      setData(newData);\n    });\n\n    return () => socket.disconnect();\n  }, [workspaceId]);\n\n  return data;\n}",
     "type": "web",
@@ -87,16 +91,18 @@ export const projects: Project[] = [
     "year": "2026",
     "category": "Web Platforms",
     "summary": "Freelancer billing portal and client SaaS leveraging GPT-4o proposal generation, automated time tracking, and secure webhooks-driven Razorpay settlements.",
-    "description": "# Soloflow\n\n> **An AI-powered freelancer client portal and billing SaaS with Razorpay integration and GPT-4o proposal generation.**\n\nA production-ready SaaS application for freelancers to manage clients, projects, time logs, and invoices — with Razorpay payment integration and GPT-4o AI proposal generation.\n\n---\n\n## ✨ Key Highlights\n- **AI Proposal Generation**\n- **Razorpay Payments**\n- **Time Tracking**\n- **Client Portal**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **Next.js 15, Prisma, PostgreSQL, NextAuth, Razorpay, OpenAI API**, engineered for high performance and responsive user experience.\n",
+    "description": "# Soloflow\n\n> **An AI-powered freelancer client portal and billing SaaS with Razorpay integration and GPT-4o proposal generation.**\n\nA production-ready SaaS application for freelancers to manage clients, projects, time logs, and invoices — with Razorpay payment integration and GPT-4o AI proposal generation.\n\n---\n\n## ✨ Key Highlights\n- **AI Proposal Generation**\n- **Razorpay Payments**\n- **Time Tracking**\n- **Client Portal**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **Next.js 16, React 19, Prisma 7, PostgreSQL, NextAuth v5, Razorpay, OpenAI API, Tailwind CSS v4**, engineered for high performance and responsive user experience.\n",
     "techStack": [
-      "Next.js 15",
-      "Prisma",
+      "Next.js 16",
+      "React 19",
+      "Prisma 7",
       "PostgreSQL",
-      "NextAuth",
+      "NextAuth v5",
       "Razorpay",
-      "OpenAI API"
+      "OpenAI API",
+      "Tailwind CSS v4"
     ],
-    "accentColor": "#10B981",
+    "accentColor": "#16A34A",
     "githubLink": "https://github.com/dev-x-mohit/soloflow",
     "liveLink": "https://soloflow-invoice.vercel.app",
     "coverImage": "/portfolio_projects/soloflow/desktop_latest.png",
@@ -106,7 +112,7 @@ export const projects: Project[] = [
     ],
     "type": "web",
     "stats": {
-      "commits": 85,
+      "commits": 9,
       "stars": 1,
       "topLanguage": "TypeScript",
       "issues": 0
@@ -155,14 +161,14 @@ export const projects: Project[] = [
       "Firebase Auth",
       "Splitwise API"
     ],
-    "accentColor": "#7C3AED",
+    "accentColor": "#0D9488",
     "githubLink": "https://github.com/dev-x-mohit/splitsmart",
     "liveLink": "https://splitwiser-expense.vercel.app/",
     "coverImage": "/portfolio_projects/splitwiser/desktop_latest.png",
     "type": "both",
     "apkLink": "https://splitwiser-expense.vercel.app/splitsmart.apk",
     "stats": {
-      "commits": 62,
+      "commits": 12,
       "stars": 1,
       "topLanguage": "TypeScript",
       "issues": 0
@@ -175,11 +181,7 @@ export const projects: Project[] = [
     ],
     "screenshots": [
       "/portfolio_projects/splitwiser/desktop_latest.png",
-      "/portfolio_projects/splitwiser/mobile_latest.png",
-      "/portfolio_projects/splitwiser/web_03_dashboard.png",
-      "/portfolio_projects/splitwiser/app_02_home.png",
-      "/portfolio_projects/splitwiser/app_03_groups.png",
-      "/portfolio_projects/splitwiser/web_05_groups.png"
+      "/portfolio_projects/splitwiser/mobile_latest.png"
     ],
     "codeSnippet": "// Express API route for receipt OCR parsing\nrouter.post('/ocr', upload.single('file'), async (req, res) => {\n  const result = await ocrService.parseReceipt(req.file.buffer);\n  res.json({ merchant: result.merchant, total: result.total, items: result.items });\n});",
     "learned": [
@@ -211,11 +213,13 @@ export const projects: Project[] = [
     "techStack": [
       "React 19",
       "React Flow",
-      "Tailwind v4",
+      "Vite 7",
+      "Tailwind CSS v4",
       "Socket.io",
+      "Zustand",
       "Gemini AI"
     ],
-    "accentColor": "#8B5CF6",
+    "accentColor": "#0EA5E9",
     "githubLink": "https://github.com/dev-x-mohit/nexus",
     "liveLink": "https://nexus-visuals.vercel.app/",
     "coverImage": "/portfolio_projects/nexus/desktop_latest.png",
@@ -225,7 +229,7 @@ export const projects: Project[] = [
     ],
     "type": "web",
     "stats": {
-      "commits": 28,
+      "commits": 37,
       "stars": 1,
       "topLanguage": "JavaScript",
       "issues": 0
@@ -761,15 +765,16 @@ export const projects: Project[] = [
     "title": "OptiKit",
     "year": "2026",
     "category": "Algorithms & Utilities",
-    "summary": "An open-source, zero-dependency, ultra-lightweight, and fully tree-shakeable JavaScript/TypeScript utility library featuring 328+ functions across 17 hand-optimized core modules. Published on NPM with 100/100 security score.",
-    "description": "# OptiKit\n\n> **An open-source, zero-dependency, ultra-lightweight, and fully tree-shakeable JavaScript/TypeScript utility library.**\n\nAn isomorphic utility package built with TypeScript, featuring 17 core modules, 328+ pure utility functions, complete ES Module/CommonJS build pipelines, 100% unit testing coverage, and 100/100 Socket Security audit score. Published as `@dev_x_mohit/opti-kit` on NPM.\n\n---\n\n## ✨ Key Highlights\n- **Open Source** on GitHub & NPM\n- **100% Tree-Shakeable** (Declared side-effects free)\n- **Zero External Dependencies**\n- **328+ Utility Functions across 17 Core Modules**\n- **Full CJS / ESM support**\n- **14 KB Gzip • 100/100 Security Score**\n",
+    "summary": "An open-source, zero-dependency, ultra-lightweight, and fully tree-shakeable JavaScript/TypeScript utility monorepo featuring 1,280+ utilities across 108 isomorphic modules, 641 unit tests, and a 29-tool MCP server. Published on NPM with 100/100 security score.",
+    "description": "# OptiKit\n\n> **An open-source, zero-dependency, ultra-lightweight, and fully tree-shakeable JavaScript/TypeScript utility library.**\n\nAn isomorphic utility monorepo built with TypeScript, featuring 108 hand-optimized modules, 1,280+ pure utility functions, a 29-tool MCP server, complete ES Module/CommonJS build pipelines, 641 automated unit tests, and a 100/100 Socket Security audit score. Published as `@dev_x_mohit/opti-kit` on NPM (v1.4.0).\n\n---\n\n## ✨ Key Highlights\n- **Open Source** on GitHub & NPM\n- **100% Tree-Shakeable** (Declared side-effects free)\n- **Zero External Dependencies**\n- **1,280+ Utility Functions across 108 Core Modules**\n- **641 Unit Tests & 29-Tool MCP Server**\n- **14 KB Gzip • 100/100 Security Score**\n",
     "techStack": [
       "TypeScript",
       "TSup",
       "Vitest",
+      "MCP",
       "NPM"
     ],
-    "accentColor": "#A855F7",
+    "accentColor": "#D9480F",
     "githubLink": "https://github.com/dev-x-mohit/opti-kit",
     "liveLink": "https://opti-kit-showcase.vercel.app",
     "npmLink": "https://www.npmjs.com/package/@dev_x_mohit/opti-kit",
@@ -777,23 +782,20 @@ export const projects: Project[] = [
     "type": "web",
     "status": "Open Source",
     "stats": {
-      "commits": 12,
+      "commits": 65,
       "stars": 3,
       "issues": 0,
       "topLanguage": "TypeScript"
     },
     "features": [
       "Open Source on NPM & GitHub",
-      "328+ Pure Utility Functions",
-      "100% Tree-Shakeable ESM/CJS",
+      "1,280+ Pure Utility Functions",
+      "108 Isomorphic Modules & 641 Tests",
       "100/100 Socket Security Audit"
     ],
     "screenshots": [
       "/portfolio_projects/optikit/desktop_latest.png",
-      "/portfolio_projects/optikit/mobile_latest.png",
-      "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1784563748/portfolio_projects/optikit/modules_tab.png",
-      "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1784563749/portfolio_projects/optikit/playground_tab.png",
-      "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1784563750/portfolio_projects/optikit/overview_full.png"
+      "/portfolio_projects/optikit/mobile_latest.png"
     ],
     "codeSnippet": "// OptiKit: Custom Isomorphic safeStorage\nexport const safeStorage = {\n  getItem(key: string) {\n    if (typeof window === 'undefined') return null;\n    try {\n      const item = window.localStorage.getItem(key);\n      return item ? JSON.parse(item) : null;\n    } catch { return null; }\n  }\n};",
     "learned": [
