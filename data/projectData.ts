@@ -58,7 +58,11 @@ export const projects: Project[] = [
       "commits": 10,
       "topLanguage": "JavaScript"
     },
-    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1782228682/portfolio_assets/mockup-ekovym-desktop.png",
+    "coverImage": "/portfolio_projects/ekovym/desktop_latest.png",
+    "screenshots": [
+      "/portfolio_projects/ekovym/desktop_latest.png",
+      "/portfolio_projects/ekovym/mobile_latest.png"
+    ],
     "accentColor": "#A8791D",
     "summary": "A developer-focused platform designed to streamlin...",
     "codeSnippet": "// Ekovym: Real-time Workspace Sync\nimport { useEffect, useState } from 'react';\nimport { io } from 'socket.io-client';\n\nexport function useWorkspaceSync(workspaceId) {\n  const [data, setData] = useState(null);\n\n  useEffect(() => {\n    const socket = io('https://api.ekovym.com');\n    socket.emit('join_workspace', workspaceId);\n    \n    socket.on('workspace_update', (newData) => {\n      setData(newData);\n    });\n\n    return () => socket.disconnect();\n  }, [workspaceId]);\n\n  return data;\n}",
@@ -95,7 +99,11 @@ export const projects: Project[] = [
     "accentColor": "#10B981",
     "githubLink": "https://github.com/dev-x-mohit/soloflow",
     "liveLink": "https://soloflow-invoice.vercel.app",
-    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1781679012/portfolio_projects/soloflow/dashboard_dark.png",
+    "coverImage": "/portfolio_projects/soloflow/desktop_latest.png",
+    "screenshots": [
+      "/portfolio_projects/soloflow/desktop_latest.png",
+      "/portfolio_projects/soloflow/mobile_latest.png"
+    ],
     "type": "web",
     "stats": {
       "commits": 85,
@@ -150,7 +158,7 @@ export const projects: Project[] = [
     "accentColor": "#7C3AED",
     "githubLink": "https://github.com/dev-x-mohit/splitsmart",
     "liveLink": "https://splitwiser-expense.vercel.app/",
-    "coverImage": "/portfolio_projects/splitwiser/web_01_landing.png",
+    "coverImage": "/portfolio_projects/splitwiser/desktop_latest.png",
     "type": "both",
     "apkLink": "https://splitwiser-expense.vercel.app/splitsmart.apk",
     "stats": {
@@ -166,7 +174,8 @@ export const projects: Project[] = [
       "Cross-Platform Sync"
     ],
     "screenshots": [
-      "/portfolio_projects/splitwiser/web_01_landing.png",
+      "/portfolio_projects/splitwiser/desktop_latest.png",
+      "/portfolio_projects/splitwiser/mobile_latest.png",
       "/portfolio_projects/splitwiser/web_03_dashboard.png",
       "/portfolio_projects/splitwiser/app_02_home.png",
       "/portfolio_projects/splitwiser/app_03_groups.png",
@@ -209,7 +218,11 @@ export const projects: Project[] = [
     "accentColor": "#8B5CF6",
     "githubLink": "https://github.com/dev-x-mohit/nexus",
     "liveLink": "https://nexus-visuals.vercel.app/",
-    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1773763966/portfolio_projects/Nexus.png",
+    "coverImage": "/portfolio_projects/nexus/desktop_latest.png",
+    "screenshots": [
+      "/portfolio_projects/nexus/desktop_latest.png",
+      "/portfolio_projects/nexus/mobile_latest.png"
+    ],
     "type": "web",
     "stats": {
       "commits": 28,
@@ -247,7 +260,7 @@ export const projects: Project[] = [
     "year": "2026",
     "category": "Mobile Apps",
     "summary": "Premium luxury real estate mobile app with offline demo mode, interactive FinTech mortgage calculator, and Indian property listings across Jodhpur & Jaipur.",
-    "description": "# Stitch\n\n> **A premium, full-stack Real Estate mobile app with offline demo mode, luxury UI, and an interactive mortgage calculator.**\n\nA redesigned real estate platform featuring curated property listings, category-based search, agent booking, and a live EMI calculator — all rendered with a Midnight & Amber Gold luxury design system.\n\n---\n\n## ✨ Key Highlights\n- **Offline Demo Mode**\n- **FinTech Mortgage Calculator**\n- **Indian Property Listings**\n- **Glassmorphic Tab Bar**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **React Native, Expo SDK 52, TypeScript, NativeWind, Appwrite, React Native Reanimated**, engineered for premium aesthetics and seamless UX.\n",
+    "description": "# Stitch\n\n> **A premium, full-stack Real Estate mobile app with offline demo mode, luxury UI, and an interactive mortgage calculator.**\n\nA redesigned real estate platform featuring curated property listings, category-based search, agent booking, and a live EMI calculator — all rendered with a Midnight & Amber Gold luxury design system.\n\n---\n\n## ✨ Key Highlights\n- **Offline Demo Mode**\n- **FinTech Mortgage Calculator**\n- **Indian Property Listings**\n- **Glassmorphic Tab Bar**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **React Native, Expo SDK 52, TypeScript, NativeWind, Appwrite, React Native Reanimated**, engineered for premium aesthetics and fluid 60fps mobile UX.\n",
     "techStack": [
       "React Native",
       "Expo SDK 52",
@@ -302,7 +315,7 @@ export const projects: Project[] = [
     "year": "2026",
     "category": "Frontend Projects",
     "summary": "A premium financial services landing page designed for corporate consulting and wealth management with executive minimalism.",
-    "description": "# Cial Finance\n\n> **A premium financial services landing page designed for corporate consulting and wealth management with executive minimalism.**\n\nCial-Finance is a demo website designed for financial clients, providing them with an intuitive and user-friendly platform to explore financial services, investment plans, and other related offerings. The website focuses on delivering a professional and modern design with a seamless user experience.\n\n---\n\n## ✨ Key Highlights\n- **Professional UI**\n- **Responsive Design**\n- **Contact Form**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **HTML, CSS, JavaScript**, engineered for high performance and responsive user experience.\n",
+    "description": "# Cial Finance\n\n> **A premium financial services landing page designed for corporate consulting and wealth management with executive minimalism.**\n\nCial-Finance is a demo website designed for financial clients, providing them with an intuitive and user-friendly platform to explore financial services, investment plans, and other related offerings. The website focuses on delivering a professional and modern design with an intuitive, instant user experience.\n\n---\n\n## ✨ Key Highlights\n- **Professional UI**\n- **Responsive Design**\n- **Contact Form**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **HTML, CSS, JavaScript**, engineered for high performance and responsive user experience.\n",
     "techStack": [
       "HTML",
       "CSS",
@@ -760,7 +773,7 @@ export const projects: Project[] = [
     "githubLink": "https://github.com/dev-x-mohit/opti-kit",
     "liveLink": "https://opti-kit-showcase.vercel.app",
     "npmLink": "https://www.npmjs.com/package/@dev_x_mohit/opti-kit",
-    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1784563747/portfolio_projects/optikit/banner.png",
+    "coverImage": "/portfolio_projects/optikit/desktop_latest.png",
     "type": "web",
     "status": "Open Source",
     "stats": {
@@ -776,7 +789,8 @@ export const projects: Project[] = [
       "100/100 Socket Security Audit"
     ],
     "screenshots": [
-      "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1784563747/portfolio_projects/optikit/banner.png",
+      "/portfolio_projects/optikit/desktop_latest.png",
+      "/portfolio_projects/optikit/mobile_latest.png",
       "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1784563748/portfolio_projects/optikit/modules_tab.png",
       "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1784563749/portfolio_projects/optikit/playground_tab.png",
       "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1784563750/portfolio_projects/optikit/overview_full.png"
