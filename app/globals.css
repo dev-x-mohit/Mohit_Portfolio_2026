@@ -1,267 +1,390 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+/* ==========================================================================
+   MOHIT LAKHARA — COSMIC LUXURY HERO DESIGN SYSTEM
+   ========================================================================== */
 
 :root {
-  /* Light Mode (Hot Magenta) */
-  --bg: #F6F4EF;
-  --surface: #FFFFFF;
-  --fg: #0B0F1A;
-  --muted: #5B6475;
-  --line: rgba(11, 15, 26, 0.16);
-  --accent: #E5176F;
+  /* Cosmic Luxury Palette */
+  --cosmic-navy: #090D22;
+  --midnight-indigo: #151B3B;
+  --periwinkle: #7279F7;
+  --powder-blue: #91C9FF;
+  --lunar-lavender: #C9B9FF;
+  --sunset-peach: #FFAA91;
+  --coral-glow: #FF7E8A;
+  --soft-mist: #EAE9FF;
+  --muted-blue-gray: #A0A8C8;
 
-  --background: var(--bg);
-  --foreground: var(--fg);
-  --color-surface: var(--surface);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-accent: var(--accent);
-  --border: var(--line);
-  --ring: var(--accent);
-}
+  /* Semantic Defaults */
+  --bg: var(--cosmic-navy);
+  --surface: var(--midnight-indigo);
+  --fg: var(--soft-mist);
+  --fg-muted: var(--muted-blue-gray);
+  --accent: var(--sunset-peach);
+  --line: rgba(201, 185, 255, 0.16);
 
-:root[data-theme="dark"],
-:root.dark,
-.dark {
-  /* Dark Mode (Hot Magenta - Default) */
-  --bg: #0A0B0F;
-  --surface: #0F1117;
-  --fg: #F3F1EA;
-  --muted: #8A8F9C;
-  --line: rgba(243, 241, 234, 0.16);
-  --accent: #FF3D8B;
+  /* Compatibility tokens for downstream sections */
+  --powder: #BCD9F2;
+  --lavender: #F1EEFB;
+  --peach: #FFB48A;
+  --ink: #1B2340;
 
-  --background: var(--bg);
-  --foreground: var(--fg);
-  --color-surface: var(--surface);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-accent: var(--accent);
-  --border: var(--line);
-  --ring: var(--accent);
+  /* Typography — injected on <html> by next/font/google */
+  --font-display: var(--font-chakra), "Chakra Petch", sans-serif;
+  --font-body: var(--font-hanken), "Hanken Grotesk", system-ui, sans-serif;
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+  --font-accent: var(--font-display);
+
+  --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-background: var(--bg);
-  --color-surface: var(--surface);
-  --color-fg: var(--fg);
-  --color-foreground: var(--fg);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-border: var(--line);
-  --color-accent: var(--accent);
-  --color-ring: var(--accent);
+  --color-cosmic-navy: var(--cosmic-navy);
+  --color-midnight-indigo: var(--midnight-indigo);
+  --color-periwinkle: var(--periwinkle);
+  --color-powder-blue: var(--powder-blue);
+  --color-lunar-lavender: var(--lunar-lavender);
+  --color-sunset-peach: var(--sunset-peach);
+  --color-coral-glow: var(--coral-glow);
+  --color-soft-mist: var(--soft-mist);
+  --color-muted-blue-gray: var(--muted-blue-gray);
 
-  /* Fonts */
-  --font-sans: var(--font-display), Inter, system-ui, sans-serif;
-  --font-display: var(--font-display), Inter, system-ui, sans-serif;
-  --font-serif: var(--font-serif), Georgia, serif;
-  --font-mono: var(--font-mono), ui-monospace, monospace;
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+  --font-accent: var(--font-accent);
 }
 
 html {
-  background-color: var(--bg);
+  background-color: #020617;
+  color: var(--soft-mist);
+  font-family: var(--font-body);
 }
 
 body {
-  background-color: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-sans);
-  overflow-x: hidden;
+  min-height: 100dvh;
+  background-color: #020617;
+  color: var(--soft-mist);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-display);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
 }
 
-em {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  color: var(--accent);
+::selection {
+  background: var(--sunset-peach);
+  color: var(--cosmic-navy);
 }
 
-/* Button system: high-visibility, tactile, responsive buttons in Hot Magenta theme */
-.btn-primary {
+/* Visible Keyboard Focus Indicator */
+*:focus-visible {
+  outline: 2px solid var(--sunset-peach);
+  outline-offset: 3px;
+}
+
+.skip-to-content {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.75rem 1.25rem;
+  border-radius: 9999px;
+  background: var(--cosmic-navy);
+  color: var(--soft-mist);
+  border: 2px solid var(--sunset-peach);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 12px 32px rgba(9, 13, 34, 0.75);
+  transition: top 160ms ease;
+}
+
+.skip-to-content:focus {
+  top: 1rem;
+}
+
+/* ==========================================================================
+   GLOBAL BUTTON SYSTEM
+   Usage:
+     Primary CTA  → className="btn-primary"
+     Ghost / Edge → className="btn-ghost"
+     Mono / Util  → className="btn-mono"
+   ========================================================================== */
+
+/* Shared base — applied via grouped selector so no @apply of custom classes */
+.btn-primary,
+.btn-ghost,
+.btn-tertiary,
+.btn-mono {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
-  background: var(--accent);
-  color: #ffffff !important;
-  border: 1.5px solid var(--accent);
-  padding: 0.8rem 1.6rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 14px -3px rgba(229, 23, 111, 0.3);
-}
-
-.btn-primary:hover {
-  filter: brightness(1.12);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(229, 23, 111, 0.45);
-}
-
-.btn-primary:active {
-  transform: translateY(0);
-}
-
-.btn-primary svg {
-  transition: transform 0.25s ease;
-}
-
-.btn-primary:hover svg {
-  transform: translateX(3px);
-}
-
-.btn-outline,
-.btn-metallic,
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-  background: var(--surface);
-  color: var(--fg);
-  border: 1.5px solid rgba(243, 241, 234, 0.32);
-  padding: 0.8rem 1.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-:root:not(.dark) .btn-outline,
-:root:not(.dark) .btn-metallic,
-:root:not(.dark) .btn-secondary {
-  border-color: rgba(11, 15, 26, 0.35);
-}
-
-.btn-outline:hover,
-.btn-metallic:hover,
-.btn-secondary:hover {
-  border-color: var(--accent) !important;
-  color: var(--accent) !important;
-  background: var(--surface) !important;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px -4px rgba(255, 61, 139, 0.22);
-}
-
-.btn-outline:active,
-.btn-metallic:active,
-.btn-secondary:active {
-  transform: translateY(0);
-}
-
-.btn-outline svg,
-.btn-metallic svg,
-.btn-secondary svg {
-  transition: transform 0.25s ease;
-}
-
-.btn-outline:hover svg,
-.btn-metallic:hover svg,
-.btn-secondary:hover svg {
-  transform: translateX(3px);
-}
-
-.btn-tertiary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: transparent;
-  color: var(--muted);
-  border: none;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  transition: color 0.2s ease;
-  cursor: pointer;
-}
-
-.btn-tertiary:hover {
-  color: var(--accent);
-}
-
-/* Body links: fg color with accent underline */
-a.link-accent,
-p a {
-  color: var(--fg);
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 4px;
-  transition: opacity 0.2s ease;
-}
-
-a.link-accent:hover,
-p a:hover {
-  opacity: 0.8;
-}
-
-/* Flat cards: flat surface, 1px line border, no bevels, no gradient flare */
-.card-flat,
-.card-metallic {
-  background: var(--surface) !important;
-  border: 1px solid var(--line) !important;
-  border-radius: 2px !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  transition: border-color 0.2s ease;
-}
-
-.card-flat:hover,
-.card-metallic:hover {
-  border-color: var(--accent) !important;
-  box-shadow: none !important;
-}
-
-.card-metallic::before,
-.card-metallic::after,
-.btn-metallic::before,
-.btn-metallic::after,
-.btn-secondary::before,
-.btn-secondary::after {
-  display: none !important;
-}
-
-/* Section tags & numbering */
-.tag-section {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  gap: 0.6rem;
+  height: 3rem;
+  font-family: var(--font-body);
   font-weight: 500;
-  letter-spacing: 0.25em;
-  color: var(--accent);
+  font-size: 0.92rem;
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: 9999px;
+  padding: 0 1.75rem;
+  transition-property: transform, box-shadow, background-color, border-color, color;
+  transition-duration: 280ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  text-decoration: none;
+  isolation: isolate;
+
+  &>* {
+    position: relative;
+    z-index: 2;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0px) scale(0.97);
+    transition-duration: 90ms;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sunset-peach);
+    outline-offset: 3px;
+  }
+}
+
+/* ── Primary — peach fill with bottom-up mist wipe ─────────────────────── */
+.btn-primary {
+  background-color: var(--sunset-peach);
+  color: var(--cosmic-navy);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+
+  /* Rising liquid fill wipe */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: linear-gradient(135deg, #EAE9FF 0%, #91C9FF 100%);
+    transform: translateY(102%);
+    transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  /* Diagonal light sweep */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+    transform: translateX(-130%);
+    transition: transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  &:hover {
+    color: var(--cosmic-navy);
+    border-color: rgba(234, 233, 255, 0.65);
+  }
+
+  &:hover::before {
+    transform: translateY(0%);
+  }
+
+  &:hover::after {
+    transform: translateX(130%);
+  }
+}
+
+/* ── Ghost — cosmic glass pill with scanning sheen + periwinkle aura ────── */
+.btn-ghost {
+  background-color: rgba(21, 27, 59, 0.45);
+  color: var(--soft-mist);
+  border: 1px solid rgba(201, 185, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(201, 185, 255, 0.12),
+    0 4px 16px rgba(9, 13, 34, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: linear-gradient(120deg, rgba(114, 121, 247, 0.22), rgba(145, 201, 255, 0.14));
+    opacity: 0;
+    transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(105deg, transparent 35%, rgba(201, 185, 255, 0.22) 50%, transparent 65%);
+    transform: translateX(-130%);
+    transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  &:hover {
+    border-color: rgba(145, 201, 255, 0.62);
+    color: #fff;
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+
+  &:hover::after {
+    transform: translateX(130%);
+  }
+}
+
+/* ── Tertiary / Utility — understated telemetry pill for secondary actions ─ */
+.btn-tertiary,
+.btn-mono {
+  height: 2.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  padding: 0 1.25rem;
+  background-color: rgba(9, 13, 34, 0.48);
+  color: var(--muted-blue-gray);
+  border: 1px solid rgba(201, 185, 255, 0.2);
+
+  &:hover {
+    color: var(--soft-mist);
+    border-color: rgba(255, 170, 145, 0.52);
+    background-color: rgba(21, 27, 59, 0.68);
+  }
 }
 
-/* Hide scrollbar */
-::-webkit-scrollbar {
-  display: none;
+/* ==========================================================================
+   COSMIC LUXURY MARBLE BACKGROUND TEXTURE
+   Usage:
+     Full-contrast marble → className="bg-cosmic-marble"
+     Subtle / text-safe   → className="bg-cosmic-marble-soft"
+     Card surface         → className="bg-cosmic-marble-card"
+     Modal / nav overlay  → className="bg-cosmic-marble-overlay"
+   ========================================================================== */
+.bg-cosmic-marble,
+.bg-cosmic-marble-soft,
+.bg-cosmic-marble-card,
+.bg-cosmic-marble-overlay {
+  background-color: var(--cosmic-navy);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-clip: padding-box;
 }
 
-* {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+.bg-cosmic-marble {
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(114, 121, 247, 0.14), transparent 70%),
+    url("/images/cosmic-marble-bg.jpg");
 }
 
-/* Focus visibility for accessibility */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.bg-cosmic-marble-soft {
+  background-image:
+    linear-gradient(180deg,
+      rgba(9, 13, 34, 0.78) 0%,
+      rgba(21, 27, 59, 0.62) 50%,
+      rgba(9, 13, 34, 0.86) 100%),
+    radial-gradient(ellipse 70% 50% at 20% 20%, rgba(145, 201, 255, 0.1), transparent 65%),
+    radial-gradient(ellipse 60% 50% at 85% 80%, rgba(255, 170, 145, 0.08), transparent 65%),
+    url("/images/cosmic-marble-bg.jpg");
+}
+
+.bg-cosmic-marble-card {
+  background-image:
+    linear-gradient(145deg,
+      rgba(9, 13, 34, 0.9) 0%,
+      rgba(21, 27, 59, 0.84) 55%,
+      rgba(9, 13, 34, 0.94) 100%),
+    radial-gradient(ellipse 75% 60% at 15% 15%, rgba(114, 121, 247, 0.1), transparent 65%),
+    url("/images/cosmic-marble-bg.jpg");
+}
+
+/* Shared combined marble texture across a 3-card group (stacked on mobile, 3-col on sm+) */
+.bg-cosmic-marble-card[data-marble-slot] {
+  background-size: 100% 100%, 100% 100%, 100% 300%;
+}
+.bg-cosmic-marble-card[data-marble-slot="0"] {
+  background-position: center, center, center 0%;
+}
+.bg-cosmic-marble-card[data-marble-slot="1"] {
+  background-position: center, center, center 50%;
+}
+.bg-cosmic-marble-card[data-marble-slot="2"] {
+  background-position: center, center, center 100%;
+}
+
+@media (min-width: 640px) {
+  .bg-cosmic-marble-card[data-marble-slot] {
+    background-size: 100% 100%, 100% 100%, 300% 100%;
+  }
+  .bg-cosmic-marble-card[data-marble-slot="0"] {
+    background-position: center, center, 0% center;
+  }
+  .bg-cosmic-marble-card[data-marble-slot="1"] {
+    background-position: center, center, 50% center;
+  }
+  .bg-cosmic-marble-card[data-marble-slot="2"] {
+    background-position: center, center, 100% center;
+  }
+}
+
+.bg-cosmic-marble-overlay {
+  background-image:
+    linear-gradient(180deg,
+      rgba(9, 13, 34, 0.9) 0%,
+      rgba(21, 27, 59, 0.84) 50%,
+      rgba(9, 13, 34, 0.94) 100%),
+    radial-gradient(ellipse 70% 55% at 80% 15%, rgba(255, 170, 145, 0.08), transparent 60%),
+    radial-gradient(ellipse 70% 55% at 15% 85%, rgba(145, 201, 255, 0.09), transparent 60%),
+    url("/images/cosmic-marble-bg.jpg");
+}
+
+/* ---------- Reduced Motion ------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

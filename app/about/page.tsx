@@ -1,57 +1,64 @@
 import type { Metadata } from 'next';
-import AboutHero from '@/components/AboutHero';
-import StoryFlow from '@/components/StoryFlow';
-import CodePhilosophy from '@/components/CodePhilosophy';
+import AboutManifesto from '@/components/about/AboutManifesto';
 
-import ResumePulse from '@/components/ResumePulse';
-import CurrentMission from '@/components/CurrentMission';
-import SkillsShowcase from '@/components/SkillsShowcase';
-import Certifications from '@/components/Certifications';
-import BuildProcess from '@/components/BuildProcess';
-import ToolChest from '@/components/ToolChest';
 export const metadata: Metadata = {
-    title: 'About Mohit Lakhara | Full-Stack Developer Story & Skills',
-    description: 'Learn about Mohit Lakhara — a Full Stack Developer with a passion for crafting cinematic digital experiences. Explore his skills, philosophy, toolset, and development process.',
-    alternates: { canonical: '/about' },
-    openGraph: {
-        title: 'About Mohit Lakhara | Full-Stack Developer Story & Skills',
-        description: 'Discover the story, skills, tools, and SDLC philosophy driving Mohit Lakhara\'s full-stack development work.',
-        url: 'https://mohitlakhara.vercel.app/about',
-        siteName: 'Mohit Lakhara Portfolio',
-        images: [
-            {
-                url: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/v1782579890/portfolio/og-about.webp',
-                width: 1200,
-                height: 630,
-                alt: 'About Mohit Lakhara — Full Stack Developer',
-            },
-        ],
-        locale: 'en_IN',
-        type: 'website',
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'About Mohit Lakhara | Full-Stack Developer',
-        description: 'Explore the background, skillset, and engineering philosophy of Mohit Lakhara — Full Stack Developer & UI/UX Engineer.',
-        images: ['https://res.cloudinary.com/dhjkbcdfm/image/upload/v1782579890/portfolio/og-about.webp'],
-    },
+  title: 'About | Mohit Lakhara — Full Stack & UI/UX Engineer',
+  description:
+    'Engineer by craft, builder by habit. Full-stack developer in Jaipur shipping typed TypeScript systems, fast interfaces, and production SaaS.',
+  alternates: { canonical: '/about' },
+  openGraph: {
+    title: 'About | Mohit Lakhara — Full Stack & UI/UX Engineer',
+    description:
+      'Engineer by craft, builder by habit. Story, experience, stack, principles, and live status.',
+    url: 'https://mohitlakhara.vercel.app/about',
+    type: 'profile',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'About Mohit Lakhara | Kinetic Manifesto',
+    description:
+      'Full-stack developer in Jaipur shipping typed TypeScript systems, fast interfaces, and production SaaS.',
+  },
 };
 
 export default function AboutPage() {
-    return (
-        <main className="relative min-h-[100svh] w-full bg-transparent text-foreground overflow-hidden">
-            <div className="relative z-10">
-                <AboutHero />
-                <StoryFlow />
-                <SkillsShowcase />
-                <CodePhilosophy />
-                <BuildProcess />
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'ProfilePage',
+        '@id': 'https://mohitlakhara.vercel.app/about#profile',
+        url: 'https://mohitlakhara.vercel.app/about',
+        name: 'About Mohit Lakhara',
+        mainEntity: { '@id': 'https://mohitlakhara.vercel.app/#person' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: 'https://mohitlakhara.vercel.app',
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'About',
+            item: 'https://mohitlakhara.vercel.app/about',
+          },
+        ],
+      },
+    ],
+  };
 
-                <ResumePulse />
-                <CurrentMission />
-                <Certifications />
-                <ToolChest />
-            </div>
-        </main>
-    );
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <AboutManifesto />
+    </>
+  );
 }

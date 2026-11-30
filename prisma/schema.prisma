@@ -1,0 +1,324 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("PRISMA_DATABASE_URL")
+  directUrl = env("POSTGRES_URL")
+}
+
+model AdminUser {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  name         String
+  passwordHash String
+  role         String         @default("OWNER")
+  mfaEnabled   Boolean        @default(false)
+  lastLoginAt  DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  sessions     AdminSession[]
+  notes        LeadNote[]
+  auditLogs    AdminAuditLog[]
+}
+
+model AdminSession {
+  id           String    @id @default(cuid())
+  userId       String
+  tokenHash    String    @unique
+  userAgent    String?
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  user         AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AnalyticsSession {
+  id                   String           @id
+  visitorToken         String
+  isReturning          Boolean          @default(false)
+  landingPage          String
+  exitPage             String?
+  referrer             String?
+  referrerCategory     String           @default("direct")
+  utmSource            String?
+  utmMedium            String?
+  utmCampaign          String?
+  utmTerm              String?
+  utmContent           String?
+  deviceCategory       String           @default("desktop")
+  browserFamily        String?
+  isBot                Boolean          @default(false)
+  isInternal           Boolean          @default(false)
+  dntEnabled           Boolean          @default(false)
+  consentGranted       Boolean          @default(true)
+  engaged              Boolean          @default(false)
+  engagementDurationMs Int              @default(0)
+  eventCount           Int              @default(0)
+  pageViewCount        Int              @default(0)
+  startedAt            DateTime         @default(now())
+  lastActivityAt       DateTime         @default(now())
+
+  events               AnalyticsEvent[]
+  leads                Lead[]
+
+  @@index([startedAt])
+  @@index([visitorToken])
+  @@index([referrerCategory])
+  @@index([utmCampaign])
+  @@index([deviceCategory])
+  @@index([isBot, isInternal])
+}
+
+model AnalyticsEvent {
+  id                  String           @id @default(cuid())
+  sessionId           String
+  eventId             String           @unique
+  name                String
+  path                String
+  sectionId           String?
+  projectSlug         String?
+  ctaId               String?
+  destinationCategory String?
+  referrerCategory    String?
+  utmSource           String?
+  utmMedium           String?
+  utmCampaign         String?
+  formId              String?
+  outcome             String?
+  durationMs          Int?
+  metadataJson        String?
+  createdAt           DateTime         @default(now())
+
+  session             AnalyticsSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([name])
+  @@index([path])
+  @@index([projectSlug])
+  @@index([sessionId])
+}
+
+model PrivacyConsent {
+  id                String   @id @default(cuid())
+  visitorToken      String   @unique
+  analyticsAllowed  Boolean  @default(true)
+  functionalAllowed Boolean  @default(true)
+  policyVersion     String   @default("2026-01")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Lead {
+  id                     String                @id @default(cuid())
+  submissionReference    String                @unique
+  idempotencyKey         String                @unique
+  name                   String
+  email                  String
+  organization           String?
+  projectType            String
+  budgetRange            String?
+  timeline               String?
+  message                String
+  preferredContactMethod String?
+  privacyAcknowledged    Boolean               @default(false)
+  privacyAcknowledgedAt  DateTime?
+  status                 String                @default("New")
+  priority               String                @default("Medium")
+  tagsJson               String                @default("[]")
+  followUpAt             DateTime?
+  analyticsSessionId     String?
+  firstTouchSource       String?
+  firstTouchCampaign     String?
+  lastTouchSource        String?
+  lastTouchCampaign      String?
+  landingPage            String?
+  referrerCategory       String?
+  sourcePage             String?
+  needsManualReview      Boolean               @default(false)
+  archivedAt             DateTime?
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime              @updatedAt
+
+  analyticsSession       AnalyticsSession?     @relation(fields: [analyticsSessionId], references: [id], onDelete: SetNull)
+  notes                  LeadNote[]
+  activities             LeadActivity[]
+  executions             AutomationExecution[]
+  emailDeliveries        EmailDelivery[]
+
+  @@index([email])
+  @@index([status])
+  @@index([priority])
+  @@index([createdAt])
+  @@index([followUpAt])
+}
+
+model LeadNote {
+  id        String    @id @default(cuid())
+  leadId    String
+  authorId  String?
+  content   String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  lead      Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  author    AdminUser? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([leadId])
+}
+
+model LeadActivity {
+  id           String   @id @default(cuid())
+  leadId       String
+  type         String
+  summary      String
+  actorType    String   @default("system")
+  actorId      String?
+  metadataJson String?
+  createdAt    DateTime @default(now())
+
+  lead         Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@index([createdAt])
+}
+
+model AutomationWorkflow {
+  id              String                @id @default(cuid())
+  name            String
+  description     String?
+  triggerEvent    String
+  conditionsJson  String                @default("[]")
+  actionsJson     String                @default("[]")
+  enabled         Boolean               @default(true)
+  maxRetries      Int                   @default(3)
+  isSystemDefault Boolean               @default(false)
+  lastRunAt       DateTime?
+  lastStatus      String?
+  successCount    Int                   @default(0)
+  failureCount    Int                   @default(0)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  executions      AutomationExecution[]
+
+  @@index([triggerEvent, enabled])
+}
+
+model AutomationExecution {
+  id                String             @id @default(cuid())
+  workflowId        String
+  leadId            String?
+  triggerEvent      String
+  idempotencyKey    String             @unique
+  status            String             @default("pending")
+  attempts          Int                @default(0)
+  maxAttempts       Int                @default(3)
+  nextRetryAt       DateTime?
+  actionResultsJson String             @default("[]")
+  errorMessage      String?
+  startedAt         DateTime?
+  completedAt       DateTime?
+  createdAt         DateTime           @default(now())
+
+  workflow          AutomationWorkflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  lead              Lead?              @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  emailDeliveries   EmailDelivery[]
+
+  @@index([workflowId])
+  @@index([leadId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model EmailTemplate {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  name      String
+  subject   String
+  bodyHtml  String
+  bodyText  String
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EmailDelivery {
+  id                String               @id @default(cuid())
+  leadId            String?
+  executionId       String?
+  templateKey       String
+  recipientEmail    String
+  subject           String
+  provider          String
+  providerMessageId String?
+  idempotencyKey    String               @unique
+  status            String               @default("pending")
+  attempts          Int                  @default(0)
+  maxAttempts       Int                  @default(3)
+  nextRetryAt       DateTime?
+  errorMessage      String?
+  sentAt            DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  lead              Lead?                @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  execution         AutomationExecution? @relation(fields: [executionId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([leadId])
+  @@index([createdAt])
+}
+
+model OutboxTask {
+  id             String    @id @default(cuid())
+  type           String
+  payloadJson    String
+  idempotencyKey String    @unique
+  status         String    @default("pending")
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(3)
+  runAt          DateTime  @default(now())
+  lastError      String?
+  lockedAt       DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([status, runAt])
+}
+
+model AdminAuditLog {
+  id           String     @id @default(cuid())
+  adminUserId  String?
+  action       String
+  targetType   String
+  targetId     String?
+  summary      String
+  metadataJson String?
+  createdAt    DateTime   @default(now())
+
+  adminUser    AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([action])
+}
+
+model SiteSettings {
+  id                     String   @id @default("default")
+  adminNotificationEmail String   @default("")
+  ownerName              String   @default("Mohit Lakhara")
+  analyticsRetentionDays Int      @default(180)
+  consentMode            String   @default("implied")
+  respectDnt             Boolean  @default(true)
+  excludeAdminTraffic    Boolean  @default(true)
+  excludedPathsJson      String   @default("[\"/admin\"]")
+  automationEnabled      Boolean  @default(true)
+  timezone               String   @default("Asia/Kolkata")
+  updatedAt              DateTime @updatedAt
+}

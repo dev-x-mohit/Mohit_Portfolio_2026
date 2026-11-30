@@ -1,44 +1,66 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 
 export default function NotFound() {
     return (
-        <main className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0a0a0a] text-white select-none px-6">
+        <main className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-y-auto bg-[#090D22] px-6 py-16 text-[#EAE9FF] select-none">
+            <div
+                aria-hidden="true"
+                className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(114,121,247,0.16),transparent_65%),radial-gradient(ellipse_50%_40%_at_80%_90%,rgba(255,170,145,0.1),transparent_65%)]"
+            />
 
             {/* 404 Number */}
-            <h1 className="text-[120px] md:text-[180px] font-black text-white/5 tracking-tight pointer-events-none"
-                style={{ fontFamily: 'var(--font-syne)' }}>
+            <h1 className="font-display pointer-events-none text-[110px] font-semibold tracking-tight text-[#C9B9FF]/10 md:text-[180px]">
                 404
             </h1>
 
             {/* Content — sits over the big number */}
-            <div className="flex flex-col items-center -mt-8 md:-mt-12 text-center">
-                <div className="w-8 h-px bg-white/20 mb-6" />
+            <div className="relative z-10 -mt-8 flex flex-col items-center text-center md:-mt-12">
+                <Image
+                    src="/Logo-transparent.png"
+                    alt="Mohit Lakhara"
+                    width={48}
+                    height={48}
+                    priority
+                    className="mb-4 h-12 w-12 object-contain"
+                />
+                <div className="mb-6 h-px w-8 bg-[#FFAA91]/50" />
 
-                <h2 className="text-lg md:text-xl font-semibold tracking-wide mb-2 text-white/90"
-                    style={{ fontFamily: 'var(--font-inter)' }}>
+                <h2 className="font-display mb-2 text-lg font-semibold tracking-wide text-[#EAE9FF] md:text-xl">
                     Page not found
                 </h2>
 
-                <p className="text-sm text-white/40 max-w-xs leading-relaxed mb-8 font-mono">
+                <p className="mb-8 max-w-xs font-mono text-sm leading-relaxed text-[#A0A8C8]">
                     The page you&apos;re looking for doesn&apos;t exist or has been moved.
                 </p>
 
-                <Link
-                    href="/"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/15 text-sm text-white/70 hover:text-white hover:border-white/40 hover:bg-white/5 transition-all duration-200"
-                >
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                        <path d="M6 1L1 7L6 13M1 7H13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    Back to home
-                </Link>
+                <div className="flex flex-wrap items-center justify-center gap-4">
+                    <Link
+                        href="/"
+                        className="btn-tertiary"
+                    >
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                            <path d="M6 1L1 7L6 13M1 7H13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        Back to home
+                    </Link>
+                    <Link href="/projects" className="inline-flex min-h-[40px] items-center px-2 font-mono text-xs text-[#A0A8C8] underline underline-offset-4 hover:text-[#FFAA91]">
+                        Projects
+                    </Link>
+                    <Link href="/about" className="inline-flex min-h-[40px] items-center px-2 font-mono text-xs text-[#A0A8C8] underline underline-offset-4 hover:text-[#FFAA91]">
+                        About
+                    </Link>
+                    <Link href="/contact" className="inline-flex min-h-[40px] items-center px-2 font-mono text-xs text-[#A0A8C8] underline underline-offset-4 hover:text-[#FFAA91]">
+                        Contact
+                    </Link>
+                </div>
             </div>
 
             {/* Subtle status line at bottom */}
-            <div className="absolute bottom-8 left-0 right-0 flex justify-center">
-                <span className="text-xs font-mono text-white/20 tracking-widest">
+            <div className="mt-12 flex justify-center">
+                <span className="font-mono text-xs tracking-widest text-[#A0A8C8]/40">
                     ERROR 404 — NOT FOUND
                 </span>
             </div>

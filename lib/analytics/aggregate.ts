@@ -1,0 +1,796 @@
+import { prisma } from '@/lib/db';
+import {
+  rateWebVital,
+  WEB_VITAL_THRESHOLDS,
+  type WebVitalName,
+  type WebVitalRating,
+} from '@/lib/analytics/webVitals';
+
+export type DateRangePreset = 'today' | '7d' | '30d' | '90d' | 'custom';
+
+export interface DateRangeWindow {
+  start: Date;
+  end: Date;
+  prevStart: Date;
+  prevEnd: Date;
+  preset: DateRangePreset;
+}
+
+export function resolveDateRange(
+  preset: DateRangePreset = '30d',
+  customStart?: string | null,
+  customEnd?: string | null
+): DateRangeWindow {
+  const now = new Date();
+  let start: Date;
+  let end: Date = now;
+
+  if (preset === 'custom' && customStart && customEnd) {
+    const parsedStart = new Date(customStart);
+    const parsedEnd = new Date(customEnd);
+    if (!Number.isNaN(parsedStart.getTime()) && !Number.isNaN(parsedEnd.getTime())) {
+      start = parsedStart;
+      end = parsedEnd;
+      // Ensure end covers the full day if date-only string
+      if (customEnd.length <= 10) {
+        end = new Date(parsedEnd.getTime() + 24 * 60 * 60 * 1000 - 1);
+      }
+      const span = Math.max(60_000, end.getTime() - start.getTime());
+      return {
+        start,
+        end,
+        prevStart: new Date(start.getTime() - span),
+        prevEnd: new Date(start.getTime() - 1),
+        preset: 'custom',
+      };
+    }
+  }
+
+  if (preset === 'today') {
+    start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  } else if (preset === '7d') {
+    start = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  } else if (preset === '90d') {
+    start = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+  } else {
+    start = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  }
+
+  const span = Math.max(60_000, end.getTime() - start.getTime());
+  return {
+    start,
+    end,
+    prevStart: new Date(start.getTime() - span),
+    prevEnd: new Date(start.getTime() - 1),
+    preset,
+  };
+}
+
+export interface MetricWithDelta {
+  value: number;
+  previous: number;
+  deltaPct: number | null;
+}
+
+function withDelta(value: number, previous: number): MetricWithDelta {
+  if (previous === 0) {
+    return { value, previous, deltaPct: value > 0 ? 100 : null };
+  }
+  const deltaPct = Math.round(((value - previous) / previous) * 1000) / 10;
+  return { value, previous, deltaPct };
+}
+
+export async function getOverviewMetrics(window: DateRangeWindow) {
+  const sessionWhereCurrent = {
+    startedAt: { gte: window.start, lte: window.end },
+    isBot: false,
+    isInternal: false,
+  };
+  const sessionWherePrev = {
+    startedAt: { gte: window.prevStart, lte: window.prevEnd },
+    isBot: false,
+    isInternal: false,
+  };
+
+  const [
+    totalSessionsCurr,
+    totalSessionsPrev,
+    uniqueVisitorsCurrRows,
+    uniqueVisitorsPrevRows,
+    engagedCurr,
+    engagedPrev,
+    returningCurr,
+    avgDurationCurr,
+    leadsCurr,
+    leadsPrev,
+    qualifiedCurr,
+    qualifiedPrev,
+    resumeCurr,
+    resumePrev,
+    ctaCurr,
+    ctaPrev,
+    pendingFollowUps,
+    failedAutomations,
+  ] = await Promise.all([
+    prisma.analyticsSession.count({ where: sessionWhereCurrent }),
+    prisma.analyticsSession.count({ where: sessionWherePrev }),
+    prisma.analyticsSession.findMany({
+      where: sessionWhereCurrent,
+      distinct: ['visitorToken'],
+      select: { visitorToken: true },
+    }),
+    prisma.analyticsSession.findMany({
+      where: sessionWherePrev,
+      distinct: ['visitorToken'],
+      select: { visitorToken: true },
+    }),
+    prisma.analyticsSession.count({ where: { ...sessionWhereCurrent, engaged: true } }),
+    prisma.analyticsSession.count({ where: { ...sessionWherePrev, engaged: true } }),
+    prisma.analyticsSession.count({ where: { ...sessionWhereCurrent, isReturning: true } }),
+    prisma.analyticsSession.aggregate({
+      where: sessionWhereCurrent,
+      _avg: { engagementDurationMs: true },
+    }),
+    prisma.lead.count({
+      where: { createdAt: { gte: window.start, lte: window.end }, archivedAt: null },
+    }),
+    prisma.lead.count({
+      where: { createdAt: { gte: window.prevStart, lte: window.prevEnd }, archivedAt: null },
+    }),
+    prisma.lead.count({
+      where: {
+        createdAt: { gte: window.start, lte: window.end },
+        status: { in: ['Qualified', 'Proposal', 'Converted'] },
+        archivedAt: null,
+      },
+    }),
+    prisma.lead.count({
+      where: {
+        createdAt: { gte: window.prevStart, lte: window.prevEnd },
+        status: { in: ['Qualified', 'Proposal', 'Converted'] },
+        archivedAt: null,
+      },
+    }),
+    prisma.analyticsEvent.count({
+      where: {
+        name: 'resume_download',
+        createdAt: { gte: window.start, lte: window.end },
+        session: { isBot: false, isInternal: false },
+      },
+    }),
+    prisma.analyticsEvent.count({
+      where: {
+        name: 'resume_download',
+        createdAt: { gte: window.prevStart, lte: window.prevEnd },
+        session: { isBot: false, isInternal: false },
+      },
+    }),
+    prisma.analyticsEvent.count({
+      where: {
+        name: 'contact_cta_click',
+        createdAt: { gte: window.start, lte: window.end },
+        session: { isBot: false, isInternal: false },
+      },
+    }),
+    prisma.analyticsEvent.count({
+      where: {
+        name: 'contact_cta_click',
+        createdAt: { gte: window.prevStart, lte: window.prevEnd },
+        session: { isBot: false, isInternal: false },
+      },
+    }),
+    prisma.lead.count({
+      where: {
+        archivedAt: null,
+        status: { notIn: ['Converted', 'Lost', 'Archived'] },
+        followUpAt: { not: null },
+      },
+    }),
+    prisma.automationExecution.count({
+      where: { status: 'failed' },
+    }),
+  ]);
+
+  const uniqueCurr = uniqueVisitorsCurrRows.length;
+  const uniquePrev = uniqueVisitorsPrevRows.length;
+
+  const convRateCurr =
+    totalSessionsCurr > 0
+      ? Math.round((leadsCurr / totalSessionsCurr) * 1000) / 10
+      : 0;
+  const convRatePrev =
+    totalSessionsPrev > 0
+      ? Math.round((leadsPrev / totalSessionsPrev) * 1000) / 10
+      : 0;
+
+  return {
+    totalVisitors: withDelta(totalSessionsCurr, totalSessionsPrev),
+    uniqueVisitors: withDelta(uniqueCurr, uniquePrev),
+    totalSessions: withDelta(totalSessionsCurr, totalSessionsPrev),
+    engagedSessions: withDelta(engagedCurr, engagedPrev),
+    returningVisitors: returningCurr,
+    avgEngagementDurationMs: Math.round(avgDurationCurr._avg.engagementDurationMs ?? 0),
+    contactSubmissions: withDelta(leadsCurr, leadsPrev),
+    qualifiedLeads: withDelta(qualifiedCurr, qualifiedPrev),
+    conversionRate: withDelta(convRateCurr, convRatePrev),
+    resumeDownloads: withDelta(resumeCurr, resumePrev),
+    ctaClicks: withDelta(ctaCurr, ctaPrev),
+    pendingFollowUps,
+    failedAutomations,
+  };
+}
+
+export async function getAnalyticsBreakdown(window: DateRangeWindow) {
+  const sessionWhere = {
+    startedAt: { gte: window.start, lte: window.end },
+    isBot: false,
+    isInternal: false,
+  };
+
+  const [
+    sessionsForSeries,
+    leadsForSeries,
+    sources,
+    landingPages,
+    exitPages,
+    devices,
+    browsers,
+    projects,
+    sections,
+    ctas,
+    campaigns,
+  ] = await Promise.all([
+    prisma.analyticsSession.findMany({
+      where: sessionWhere,
+      select: { startedAt: true, visitorToken: true, engaged: true },
+      orderBy: { startedAt: 'asc' },
+    }),
+    prisma.lead.findMany({
+      where: { createdAt: { gte: window.start, lte: window.end }, archivedAt: null },
+      select: { createdAt: true },
+      orderBy: { createdAt: 'asc' },
+    }),
+    prisma.analyticsSession.groupBy({
+      by: ['referrerCategory'],
+      where: sessionWhere,
+      _count: { _all: true },
+    }),
+    prisma.analyticsSession.groupBy({
+      by: ['landingPage'],
+      where: sessionWhere,
+      _count: { _all: true },
+      orderBy: { _count: { landingPage: 'desc' } },
+      take: 8,
+    }),
+    prisma.analyticsSession.groupBy({
+      by: ['exitPage'],
+      where: { ...sessionWhere, exitPage: { not: null } },
+      _count: { _all: true },
+      orderBy: { _count: { exitPage: 'desc' } },
+      take: 8,
+    }),
+    prisma.analyticsSession.groupBy({
+      by: ['deviceCategory'],
+      where: sessionWhere,
+      _count: { _all: true },
+    }),
+    prisma.analyticsSession.groupBy({
+      by: ['browserFamily'],
+      where: { ...sessionWhere, browserFamily: { not: null } },
+      _count: { _all: true },
+    }),
+    prisma.analyticsEvent.groupBy({
+      by: ['projectSlug'],
+      where: {
+        name: 'project_view',
+        projectSlug: { not: null },
+        createdAt: { gte: window.start, lte: window.end },
+        session: { isBot: false, isInternal: false },
+      },
+      _count: { _all: true },
+      orderBy: { _count: { projectSlug: 'desc' } },
+      take: 10,
+    }),
+    prisma.analyticsEvent.groupBy({
+      by: ['sectionId'],
+      where: {
+        name: 'section_view',
+        sectionId: { not: null },
+        createdAt: { gte: window.start, lte: window.end },
+        session: { isBot: false, isInternal: false },
+      },
+      _count: { _all: true },
+      orderBy: { _count: { sectionId: 'desc' } },
+      take: 10,
+    }),
+    prisma.analyticsEvent.groupBy({
+      by: ['ctaId'],
+      where: {
+        name: { in: ['contact_cta_click', 'resume_download', 'social_link_click', 'project_link_click'] },
+        ctaId: { not: null },
+        createdAt: { gte: window.start, lte: window.end },
+        session: { isBot: false, isInternal: false },
+      },
+      _count: { _all: true },
+      orderBy: { _count: { ctaId: 'desc' } },
+      take: 10,
+    }),
+    prisma.analyticsSession.groupBy({
+      by: ['utmSource', 'utmCampaign'],
+      where: {
+        ...sessionWhere,
+        OR: [{ utmSource: { not: null } }, { utmCampaign: { not: null } }],
+      },
+      _count: { _all: true },
+      orderBy: { _count: { utmCampaign: 'desc' } },
+      take: 10,
+    }),
+  ]);
+
+  // Bucket daily traffic & leads
+  const dailyMap = new Map<
+    string,
+    { date: string; sessions: number; uniqueVisitors: number; leads: number; engaged: number }
+  >();
+  const dayVisitors = new Map<string, Set<string>>();
+
+  for (const s of sessionsForSeries) {
+    const day = s.startedAt.toISOString().slice(0, 10);
+    if (!dailyMap.has(day)) {
+      dailyMap.set(day, { date: day, sessions: 0, uniqueVisitors: 0, leads: 0, engaged: 0 });
+      dayVisitors.set(day, new Set());
+    }
+    const row = dailyMap.get(day)!;
+    row.sessions += 1;
+    if (s.engaged) row.engaged += 1;
+    dayVisitors.get(day)!.add(s.visitorToken);
+    row.uniqueVisitors = dayVisitors.get(day)!.size;
+  }
+
+  for (const l of leadsForSeries) {
+    const day = l.createdAt.toISOString().slice(0, 10);
+    if (!dailyMap.has(day)) {
+      dailyMap.set(day, { date: day, sessions: 0, uniqueVisitors: 0, leads: 0, engaged: 0 });
+    }
+    dailyMap.get(day)!.leads += 1;
+  }
+
+  const trafficSeries = Array.from(dailyMap.values()).sort((a, b) =>
+    a.date.localeCompare(b.date)
+  );
+
+  return {
+    trafficSeries,
+    sources: sources.map((s) => ({ source: s.referrerCategory, count: s._count._all })),
+    landingPages: landingPages.map((p) => ({ path: p.landingPage, count: p._count._all })),
+    exitPages: exitPages.map((p) => ({ path: p.exitPage || '/', count: p._count._all })),
+    devices: devices.map((d) => ({ device: d.deviceCategory, count: d._count._all })),
+    browsers: browsers.map((b) => ({ browser: b.browserFamily || 'Other', count: b._count._all })),
+    popularProjects: projects.map((p) => ({ slug: p.projectSlug || 'unknown', views: p._count._all })),
+    sectionEngagement: sections.map((s) => ({ sectionId: s.sectionId || 'unknown', views: s._count._all })),
+    ctaPerformance: ctas.map((c) => ({ ctaId: c.ctaId || 'unknown', clicks: c._count._all })),
+    campaigns: campaigns.map((c) => ({
+      source: c.utmSource || 'direct',
+      campaign: c.utmCampaign || '(none)',
+      sessions: c._count._all,
+    })),
+  };
+}
+
+export async function getConversionFunnel(
+  window: DateRangeWindow,
+  campaignFilter?: string | null
+) {
+  const sessionWhere = {
+    startedAt: { gte: window.start, lte: window.end },
+    isBot: false,
+    isInternal: false,
+    ...(campaignFilter ? { utmCampaign: campaignFilter } : {}),
+  };
+
+  const sessions = await prisma.analyticsSession.findMany({
+    where: sessionWhere,
+    select: {
+      id: true,
+      landingPage: true,
+      events: {
+        select: { name: true, path: true, sectionId: true, projectSlug: true },
+      },
+      leads: {
+        select: { id: true, status: true },
+      },
+    },
+  });
+
+  let landed = 0;
+  let aboutViewed = 0;
+  let projectExplored = 0;
+  let contactCta = 0;
+  let formStarted = 0;
+  let formSubmitted = 0;
+  let qualifiedLead = 0;
+
+  const projectLeadAttribution = new Map<string, number>();
+  const pathSequences = new Map<string, number>();
+
+  for (const s of sessions) {
+    landed += 1;
+    const hasAbout = s.events.some(
+      (e) =>
+        e.path === '/about' ||
+        (e.name === 'section_view' &&
+          (e.sectionId === 'about-preview' || e.sectionId === 'about'))
+    );
+    const hasProject = s.events.some(
+      (e) =>
+        e.name === 'project_view' ||
+        e.path.startsWith('/projects') ||
+        (e.name === 'section_view' && e.sectionId === 'featured-projects')
+    );
+    const hasCta = s.events.some(
+      (e) => e.name === 'contact_cta_click' || e.path === '/contact'
+    );
+    const hasFormStart = s.events.some((e) => e.name === 'contact_form_start');
+    const hasFormSuccess =
+      s.events.some((e) => e.name === 'contact_form_success') || s.leads.length > 0;
+    const hasQualified = s.leads.some((l) =>
+      ['Qualified', 'Proposal', 'Converted'].includes(l.status)
+    );
+
+    if (hasAbout) aboutViewed += 1;
+    if (hasProject) projectExplored += 1;
+    if (hasCta) contactCta += 1;
+    if (hasFormStart) formStarted += 1;
+    if (hasFormSuccess) {
+      formSubmitted += 1;
+      const viewedSlugs = new Set(
+        s.events.filter((e) => e.projectSlug).map((e) => e.projectSlug!)
+      );
+      for (const slug of viewedSlugs) {
+        projectLeadAttribution.set(slug, (projectLeadAttribution.get(slug) ?? 0) + 1);
+      }
+    }
+    if (hasQualified) qualifiedLead += 1;
+
+    // Build compact navigation path (unique consecutive page_view paths)
+    const pageViews = s.events
+      .filter((e) => e.name === 'page_view')
+      .map((e) => e.path);
+    const dedupedPath: string[] = [];
+    for (const p of pageViews) {
+      if (dedupedPath[dedupedPath.length - 1] !== p) {
+        dedupedPath.push(p);
+      }
+    }
+    if (dedupedPath.length >= 2) {
+      const key = dedupedPath.slice(0, 4).join(' → ');
+      pathSequences.set(key, (pathSequences.get(key) ?? 0) + 1);
+    }
+  }
+
+  const rawStages = [
+    { key: 'landed', label: 'Portfolio Landing', count: landed },
+    { key: 'about', label: 'About Section', count: aboutViewed },
+    { key: 'projects', label: 'Project Exploration', count: projectExplored },
+    { key: 'cta', label: 'Contact CTA', count: contactCta },
+    { key: 'form_start', label: 'Form Start', count: formStarted },
+    { key: 'form_submit', label: 'Form Submission', count: formSubmitted },
+    { key: 'qualified', label: 'Qualified Lead', count: qualifiedLead },
+  ];
+
+  let biggestDropOff: { from: string; to: string; dropOffPct: number } | null = null;
+  const stages = rawStages.map((stage, idx) => {
+    const prevCount = idx === 0 ? stage.count : rawStages[idx - 1].count;
+    const stepConversionPct =
+      idx === 0
+        ? 100
+        : prevCount > 0
+          ? Math.round((stage.count / prevCount) * 1000) / 10
+          : 0;
+    const overallPct =
+      landed > 0 ? Math.round((stage.count / landed) * 1000) / 10 : 0;
+
+    if (idx > 0 && prevCount > 0) {
+      const dropPct = Math.round(((prevCount - stage.count) / prevCount) * 1000) / 10;
+      if (!biggestDropOff || dropPct > biggestDropOff.dropOffPct) {
+        biggestDropOff = {
+          from: rawStages[idx - 1].label,
+          to: stage.label,
+          dropOffPct: dropPct,
+        };
+      }
+    }
+
+    return {
+      ...stage,
+      stepConversionPct,
+      overallPct,
+    };
+  });
+
+  const commonPaths = Array.from(pathSequences.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([path, count]) => ({ path, count }));
+
+  const attributedProjects = Array.from(projectLeadAttribution.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([slug, leads]) => ({ slug, leads }));
+
+  return {
+    stages,
+    biggestDropOff,
+    commonPaths,
+    attributedProjects,
+  };
+}
+
+export async function getLiveActivityFeed(limit = 25) {
+  const events = await prisma.analyticsEvent.findMany({
+    where: {
+      name: { not: 'engagement_ping' },
+      session: { isBot: false, isInternal: false },
+    },
+    orderBy: { createdAt: 'desc' },
+    take: Math.min(limit, 50),
+    select: {
+      id: true,
+      name: true,
+      path: true,
+      sectionId: true,
+      projectSlug: true,
+      ctaId: true,
+      referrerCategory: true,
+      createdAt: true,
+      session: {
+        select: {
+          deviceCategory: true,
+          browserFamily: true,
+        },
+      },
+    },
+  });
+
+  return events.map((ev) => ({
+    id: ev.id,
+    name: ev.name,
+    label: formatActivityLabel(ev),
+    path: ev.path,
+    deviceCategory: ev.session.deviceCategory,
+    browserFamily: ev.session.browserFamily,
+    referrerCategory: ev.referrerCategory || 'direct',
+    createdAt: ev.createdAt.toISOString(),
+  }));
+}
+
+function formatActivityLabel(ev: {
+  name: string;
+  path: string;
+  sectionId: string | null;
+  projectSlug: string | null;
+  ctaId: string | null;
+}): string {
+  switch (ev.name) {
+    case 'project_view':
+      return `Project viewed: ${ev.projectSlug || ev.path}`;
+    case 'project_link_click':
+      return `Project link clicked (${ev.projectSlug || ev.ctaId || 'external'})`;
+    case 'resume_download':
+      return 'Resume downloaded';
+    case 'contact_cta_click':
+      return `Contact CTA clicked (${ev.ctaId || ev.path})`;
+    case 'contact_form_start':
+      return 'Contact form started';
+    case 'contact_form_success':
+      return 'New inquiry submitted';
+    case 'contact_form_error':
+      return 'Contact form validation/delivery error';
+    case 'social_link_click':
+      return `Social link clicked (${ev.ctaId || 'profile'})`;
+    case 'section_view':
+      return `Section viewed: ${ev.sectionId || ev.path}`;
+    case 'session_start':
+      return `Session started on ${ev.path}`;
+    case 'page_view':
+      return `Page viewed: ${ev.path}`;
+    case 'web_vital':
+      return `Web vital recorded on ${ev.path}`;
+    default:
+      return `${ev.name.replace(/_/g, ' ')} on ${ev.path}`;
+  }
+}
+
+export interface VitalSummaryItem {
+  metric: WebVitalName;
+  label: string;
+  unit: 'ms' | 'score';
+  samples: number;
+  p75: number | null;
+  avg: number | null;
+  rating: WebVitalRating | null;
+  goodPct: number;
+  needsImprovementPct: number;
+  poorPct: number;
+}
+
+export interface PerformanceSeriesPoint {
+  date: string;
+  lcpMs: number | null;
+  fcpMs: number | null;
+  ttfbMs: number | null;
+  loadMs: number | null;
+  samples: number;
+}
+
+export interface RoutePerformanceItem {
+  path: string;
+  samples: number;
+  lcpP75: number | null;
+  fcpP75: number | null;
+  ttfbP75: number | null;
+  clsP75: number | null;
+  loadP75: number | null;
+}
+
+export interface PerformanceMetricsResult {
+  totalSamples: number;
+  vitals: VitalSummaryItem[];
+  series: PerformanceSeriesPoint[];
+  byRoute: RoutePerformanceItem[];
+}
+
+function percentile75(values: number[], isScore = false): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const idx = Math.min(sorted.length - 1, Math.ceil(sorted.length * 0.75) - 1);
+  const val = sorted[idx];
+  return isScore ? Math.round(val * 1000) / 1000 : Math.round(val);
+}
+
+export async function getPerformanceMetrics(
+  window: DateRangeWindow
+): Promise<PerformanceMetricsResult> {
+  const events = await prisma.analyticsEvent.findMany({
+    where: {
+      name: 'web_vital',
+      createdAt: { gte: window.start, lte: window.end },
+      session: { isBot: false, isInternal: false },
+    },
+    select: {
+      path: true,
+      durationMs: true,
+      metadataJson: true,
+      createdAt: true,
+    },
+    orderBy: { createdAt: 'asc' },
+  });
+
+  const order: WebVitalName[] = ['LCP', 'FCP', 'TTFB', 'INP', 'CLS', 'LOAD'];
+  const byMetric = new Map<WebVitalName, { values: number[]; ratings: WebVitalRating[] }>();
+  for (const m of order) byMetric.set(m, { values: [], ratings: [] });
+
+  const dailyMap = new Map<
+    string,
+    { lcp: number[]; fcp: number[]; ttfb: number[]; load: number[]; samples: number }
+  >();
+  const routeMap = new Map<
+    string,
+    { lcp: number[]; fcp: number[]; ttfb: number[]; cls: number[]; load: number[]; samples: number }
+  >();
+
+  let totalSamples = 0;
+
+  for (const ev of events) {
+    if (!ev.metadataJson) continue;
+    let meta: { metric?: string; value?: number; rating?: string } | null = null;
+    try {
+      meta = JSON.parse(ev.metadataJson);
+    } catch {
+      continue;
+    }
+    const metric = meta?.metric as WebVitalName | undefined;
+    if (!metric || !byMetric.has(metric)) continue;
+
+    const rawVal =
+      typeof meta?.value === 'number'
+        ? meta.value
+        : typeof ev.durationMs === 'number'
+          ? metric === 'CLS'
+            ? ev.durationMs / 1000
+            : ev.durationMs
+          : null;
+
+    if (rawVal === null || !Number.isFinite(rawVal) || rawVal < 0) continue;
+
+    totalSamples += 1;
+    const rating: WebVitalRating =
+      meta?.rating === 'good' || meta?.rating === 'needs-improvement' || meta?.rating === 'poor'
+        ? meta.rating
+        : rateWebVital(metric, rawVal);
+
+    const bucket = byMetric.get(metric)!;
+    bucket.values.push(rawVal);
+    bucket.ratings.push(rating);
+
+    const dateKey = ev.createdAt.toISOString().slice(0, 10);
+    if (!dailyMap.has(dateKey)) {
+      dailyMap.set(dateKey, { lcp: [], fcp: [], ttfb: [], load: [], samples: 0 });
+    }
+    const day = dailyMap.get(dateKey)!;
+    day.samples += 1;
+    if (metric === 'LCP') day.lcp.push(rawVal);
+    else if (metric === 'FCP') day.fcp.push(rawVal);
+    else if (metric === 'TTFB') day.ttfb.push(rawVal);
+    else if (metric === 'LOAD') day.load.push(rawVal);
+
+    const routeKey = ev.path || '/';
+    if (!routeMap.has(routeKey)) {
+      routeMap.set(routeKey, { lcp: [], fcp: [], ttfb: [], cls: [], load: [], samples: 0 });
+    }
+    const route = routeMap.get(routeKey)!;
+    route.samples += 1;
+    if (metric === 'LCP') route.lcp.push(rawVal);
+    else if (metric === 'FCP') route.fcp.push(rawVal);
+    else if (metric === 'TTFB') route.ttfb.push(rawVal);
+    else if (metric === 'CLS') route.cls.push(rawVal);
+    else if (metric === 'LOAD') route.load.push(rawVal);
+  }
+
+  const vitals: VitalSummaryItem[] = order.map((metric) => {
+    const info = WEB_VITAL_THRESHOLDS[metric];
+    const bucket = byMetric.get(metric)!;
+    const count = bucket.values.length;
+    const isScore = info.unit === 'score';
+    const p75 = percentile75(bucket.values, isScore);
+    const avg =
+      count > 0
+        ? isScore
+          ? Math.round((bucket.values.reduce((a, b) => a + b, 0) / count) * 1000) / 1000
+          : Math.round(bucket.values.reduce((a, b) => a + b, 0) / count)
+        : null;
+
+    const goodCount = bucket.ratings.filter((r) => r === 'good').length;
+    const niCount = bucket.ratings.filter((r) => r === 'needs-improvement').length;
+    const poorCount = bucket.ratings.filter((r) => r === 'poor').length;
+
+    return {
+      metric,
+      label: info.label,
+      unit: info.unit,
+      samples: count,
+      p75,
+      avg,
+      rating: p75 !== null ? rateWebVital(metric, p75) : null,
+      goodPct: count > 0 ? Math.round((goodCount / count) * 100) : 0,
+      needsImprovementPct: count > 0 ? Math.round((niCount / count) * 100) : 0,
+      poorPct: count > 0 ? Math.round((poorCount / count) * 100) : 0,
+    };
+  });
+
+  const series: PerformanceSeriesPoint[] = Array.from(dailyMap.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, d]) => ({
+      date,
+      lcpMs: percentile75(d.lcp),
+      fcpMs: percentile75(d.fcp),
+      ttfbMs: percentile75(d.ttfb),
+      loadMs: percentile75(d.load),
+      samples: d.samples,
+    }));
+
+  const byRoute: RoutePerformanceItem[] = Array.from(routeMap.entries())
+    .map(([path, r]) => ({
+      path,
+      samples: r.samples,
+      lcpP75: percentile75(r.lcp),
+      fcpP75: percentile75(r.fcp),
+      ttfbP75: percentile75(r.ttfb),
+      clsP75: percentile75(r.cls, true),
+      loadP75: percentile75(r.load),
+    }))
+    .sort((a, b) => b.samples - a.samples)
+    .slice(0, 8);
+
+  return { totalSamples, vitals, series, byRoute };
+}

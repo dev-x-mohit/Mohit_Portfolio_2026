@@ -1,6 +1,6 @@
 declare namespace JSX {
   interface IntrinsicElements {
-    'lord-icon': any;
+    'lord-icon': React.HTMLAttributes<HTMLElement> & Record<string, unknown>;
   }
 }
 

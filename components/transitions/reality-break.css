@@ -1,0 +1,202 @@
+/* ==========================================================================
+   5-TILE HORIZONTAL MARBLE LOADER TRANSITION
+   Based on the .loader / .loader--active 5-tile pattern with unified
+   cosmic marble background and centered brand logo.
+   ========================================================================== */
+
+.reality-stage {
+  position: relative;
+  min-height: 100dvh;
+  /* Idle state MUST remain transform-free so position:sticky & fixed work */
+}
+
+.loader {
+  position: fixed;
+  z-index: 9990;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100dvh;
+  overflow: hidden;
+  pointer-events: none;
+  transition: width 0s 1.05s ease;
+  contain: layout style paint;
+}
+
+.loader__icon {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s 0s ease;
+  will-change: opacity;
+}
+
+.loader__icon::before {
+  content: '';
+  position: absolute;
+  inset: -32px;
+  border-radius: 9999px;
+  background: radial-gradient(circle,
+      rgba(255, 170, 145, 0.24) 0%,
+      rgba(114, 121, 247, 0.16) 45%,
+      transparent 72%);
+  pointer-events: none;
+}
+
+.loader__img {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.loader__tile {
+  position: absolute;
+  left: 0;
+  width: 0;
+  /* +1px overlap prevents subpixel seam lines at fractional display scaling */
+  height: calc(20% + 1px);
+  background-color: #06091a;
+  background-image:
+    linear-gradient(rgba(6, 9, 26, 0.9), rgba(6, 9, 26, 0.9)),
+    url('/images/cosmic-marble-transition.webp');
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100vw 100dvh;
+  transition: width 0.55s cubic-bezier(0.77, 0, 0.175, 1);
+  will-change: width;
+}
+
+.loader__tile:nth-child(1) {
+  top: 0%;
+  background-position: center, left 0%;
+  transition-delay: 0s;
+}
+
+.loader__tile:nth-child(2) {
+  top: 20%;
+  background-position: center, left 25%;
+  transition-delay: 0.12s;
+}
+
+.loader__tile:nth-child(3) {
+  top: 40%;
+  background-position: center, left 50%;
+  transition-delay: 0.24s;
+}
+
+.loader__tile:nth-child(4) {
+  top: 60%;
+  background-position: center, left 75%;
+  transition-delay: 0.36s;
+}
+
+.loader__tile:nth-child(5) {
+  top: 80%;
+  height: 20%;
+  background-position: center, left 100%;
+  transition-delay: 0.48s;
+}
+
+/* ---------- Brand ---------- */
+
+.loader--active {
+  width: 100%;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.loader--active .loader__icon {
+  opacity: 1;
+  transition: opacity 0.28s 0.95s ease;
+}
+
+.loader--active .loader__tile {
+  width: 100%;
+}
+
+.loader--active .loader__tile:nth-child(1) {
+  transition-delay: 0s;
+}
+
+.loader--active .loader__tile:nth-child(2) {
+  transition-delay: 0.12s;
+}
+
+.hslides-brand__ring {
+  position: absolute;
+  inset: -22px;
+  border-radius: 9999px;
+  border: 1px solid rgba(201, 185, 255, 0.3);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hslides-brand.is-active .hslides-brand__ring,
+.hslides-brand.is-active .hslides-brand__orbit {
+  will-change: transform, opacity;
+}
+
+.hslides-brand__orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+}
+
+.hslides-brand__orbit::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 9999px;
+  background: #ffaa91;
+  box-shadow: 0 0 12px rgba(255, 170, 145, 0.9);
+}
+
+.loader--active .loader__tile:nth-child(3) {
+  transition-delay: 0.24s;
+}
+
+.loader--active .loader__tile:nth-child(4) {
+  transition-delay: 0.36s;
+}
+
+.loader--active .loader__tile:nth-child(5) {
+  transition-delay: 0.48s;
+}
+
+@media (max-width: 767px) {
+  .loader__img {
+    width: 58px;
+    height: 58px;
+  }
+
+  .hslides-brand__ring {
+    inset: -18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .loader,
+  .loader__icon,
+  .loader__tile {
+    transition-duration: 0.12s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* Safety net: never show the overlay to reduced-motion users */
+@media (prefers-reduced-motion: reduce) {
+
+  .hslides-overlay,
+  .hslides-brand {
+    display: none;
+  }
+}

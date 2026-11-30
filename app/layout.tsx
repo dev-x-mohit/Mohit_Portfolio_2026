@@ -1,63 +1,69 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { Chakra_Petch, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import Navbar from "@/components/Navbar";
-import { GlobalProvider } from "@/context/GlobalContext";
 import SmoothScroll from "@/components/SmoothScroll";
-import Footer from "@/components/Footer";
-import GlobeWrapper from "@/components/GlobeWrapper";
+import { RealityBreakProvider } from "@/components/transitions/RealityBreakProvider";
+import PortfolioTracker from "@/components/analytics/PortfolioTracker";
 import Script from "next/script";
 
-const spaceGrotesk = Space_Grotesk({
+const chakra = Chakra_Petch({
   subsets: ["latin"],
-  weight: ["500", "700"],
-  variable: "--font-display",
+  weight: ["500", "600"],
+  variable: "--font-chakra",
+  display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
+const hanken = Hanken_Grotesk({
   subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
+  variable: "--font-hanken",
+  display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-mono",
+  variable: "--font-jetbrains-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Mohit Lakhara | Full Stack Developer",
-  description: "Portfolio of Mohit Lakhara — Full Stack Developer based in Jaipur, building for the world. SaaS products, open-source tools like OptiKit, and high-performance web experiences.",
+  title: {
+    default: "Mohit Lakhara | Full Stack & UI/UX Engineer",
+    template: "%s | Mohit Lakhara",
+  },
+  description:
+    "Portfolio of Mohit Lakhara — Full Stack & UI/UX Engineer based in Jaipur. Building production SaaS, AI-powered tools, and open-source utilities.",
   authors: [{ name: "Mohit Lakhara" }],
   creator: "Mohit Lakhara",
-  metadataBase: new URL('https://mohitlakhara.vercel.app'),
-  alternates: {
-    canonical: '/',
+  metadataBase: new URL("https://mohitlakhara.vercel.app"),
+  icons: {
+    icon: "/Logo.png",
+    shortcut: "/Logo.png",
+    apple: "/Logo.png",
   },
   openGraph: {
-    title: "Mohit Lakhara | Full Stack Developer",
-    description: "Full Stack Developer based in Jaipur, building for the world. SaaS products, open-source tools like OptiKit, and high-performance web experiences.",
-    url: 'https://mohitlakhara.vercel.app/',
-    siteName: 'Mohit Lakhara Portfolio',
+    title: "Mohit Lakhara | Full Stack & UI/UX Engineer",
+    description:
+      "Full Stack & UI/UX Engineer based in Jaipur. Building production SaaS, AI-powered tools, and open-source utilities.",
+    url: "https://mohitlakhara.vercel.app",
+    siteName: "Mohit Lakhara Portfolio",
+    locale: "en_IN",
+    type: "website",
     images: [
       {
-        url: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/v1782579876/portfolio/og-home.webp',
+        url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: 'Mohit Lakhara — Full Stack Developer',
+        alt: "Mohit Lakhara — Full Stack & UI/UX Engineer",
       },
     ],
-    locale: 'en_IN',
-    type: 'website',
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Mohit Lakhara | Full Stack Developer',
-    description: "Full Stack Developer based in Jaipur, building for the world. SaaS products, open-source tools, and high-performance web experiences.",
-    images: ['https://res.cloudinary.com/dhjkbcdfm/image/upload/v1782579876/portfolio/og-home.webp'],
+    card: "summary_large_image",
+    title: "Mohit Lakhara | Full Stack & UI/UX Engineer",
+    description:
+      "Full Stack & UI/UX Engineer based in Jaipur. Building production SaaS, AI-powered tools, and open-source utilities.",
+    creator: "@dev_x_mohit",
+    images: ["/opengraph-image"],
   },
   robots: {
     index: true,
@@ -72,36 +78,44 @@ export default function RootLayout({
 }>) {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Mohit Lakhara",
-    "url": "https://mohitlakhara.vercel.app/",
-    "sameAs": [
-      "https://github.com/dev-x-mohit",
-      "https://linkedin.com/in/dev-x-mohit"
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://mohitlakhara.vercel.app/#person",
+        name: "Mohit Lakhara",
+        url: "https://mohitlakhara.vercel.app",
+        sameAs: [
+          "https://github.com/dev-x-mohit",
+          "https://linkedin.com/in/dev-x-mohit",
+          "https://x.com/dev_x_mohit",
+        ],
+        jobTitle: "Full Stack & UI/UX Engineer",
+        description:
+          "Mohit Lakhara is a Full Stack & UI/UX Engineer based in Jaipur, building production SaaS, AI-powered tools, and open-source utilities.",
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://mohitlakhara.vercel.app/#website",
+        url: "https://mohitlakhara.vercel.app",
+        name: "Mohit Lakhara Portfolio",
+        publisher: { "@id": "https://mohitlakhara.vercel.app/#person" },
+        inLanguage: "en-IN",
+      },
     ],
-    "jobTitle": "Full Stack Developer",
-    "worksFor": {
-      "@type": "Organization",
-      "name": "Freelance & Open Source"
-    },
-    "description": "Mohit Lakhara is a Full Stack Developer based in Jaipur, building for the world. Creator of OptiKit, an open-source utility library on NPM."
   };
 
   return (
-    <html lang="en" data-theme="dark" className="dark" suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(!t)t='dark';document.documentElement.dataset.theme=t;if(t==='dark'){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}})();`,
-          }}
-        />
-      </head>
-      <body
-        className={`${spaceGrotesk.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} antialiased transition-colors duration-200 overflow-x-hidden`}
-      >
+    <html
+      lang="en"
+      className={`${chakra.variable} ${hanken.variable} ${jetbrains.variable}`}
+    >
+      <body className="antialiased overflow-x-clip">
+        <a href="#main-content" className="skip-to-content">
+          Skip to main content
+        </a>
         <Script
           strategy="afterInteractive"
-          src={`https://www.googletagmanager.com/gtag/js?id=G-D9MHVXCNQ2`}
+          src="https://www.googletagmanager.com/gtag/js?id=G-D9MHVXCNQ2"
         />
         <Script
           id="gtag-init"
@@ -122,18 +136,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
 
-        {/* Global 3D Wireframe Globe Background mounted once */}
-        <GlobeWrapper />
-
         <SmoothScroll>
-          <Navbar />
-          <GlobalProvider>
-            {children}
-            <Footer />
-          </GlobalProvider>
+          <PortfolioTracker />
+          <RealityBreakProvider>{children}</RealityBreakProvider>
         </SmoothScroll>
-
-        <ThemeToggle />
       </body>
     </html>
   );

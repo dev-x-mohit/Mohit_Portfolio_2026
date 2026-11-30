@@ -1,0 +1,417 @@
+/* ==========================================================================
+   /ABOUT — "KINETIC MANIFESTO" DESIGN SYSTEM & MOTION STYLES
+   ========================================================================== */
+
+:root {
+  --ab-navy-0: #0a0e29;
+  --ab-navy-1: #0c1233;
+  --ab-navy-2: #151a4a;
+  --ab-peach: #ffa287;
+  --ab-blue: #7fb2ff;
+  --ab-lavender: #b7a6f5;
+  --ab-ink: #f2f0ff;
+  --ab-muted: rgba(214, 216, 245, 0.62);
+  --ab-glass-fill: rgba(10, 14, 40, 0.72);
+  --ab-glass-border: rgba(160, 170, 255, 0.18);
+  --ab-glow-color: rgba(255, 162, 135, 0.14);
+}
+
+.ab-page {
+  position: relative;
+  min-height: 100dvh;
+  background: transparent;
+  color: var(--ab-ink);
+  overflow-x: clip;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Smooth anchor scrolling with header offset */
+.ab-chapter {
+  scroll-margin-top: 5.5rem;
+  position: relative;
+}
+
+/* Focus-visible dashed accent outline */
+.ab-page *:focus-visible {
+  outline: 2px dashed var(--ab-peach);
+  outline-offset: 4px;
+}
+
+/* Ambient chapter glow (disabled) */
+.ab-ambient-glow {
+  display: none;
+}
+
+/* Static subtle film grain overlay */
+.ab-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* Glass Panel Token */
+.ab-glass {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid var(--ab-glass-border);
+  background: var(--ab-glass-fill);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px rgba(4, 6, 22, 0.55);
+}
+
+.ab-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(90deg, var(--ab-peach), var(--ab-lavender), var(--ab-blue));
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* Pill eyebrow with short accent line */
+.ab-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid var(--ab-glass-border);
+  background: rgba(12, 18, 51, 0.7);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ab-ink);
+}
+
+.ab-eyebrow-line {
+  width: 1.25rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--ab-peach);
+}
+
+/* Accent color helpers */
+.ab-accent-peach { color: var(--ab-peach); }
+.ab-accent-blue { color: var(--ab-blue); }
+.ab-accent-lavender { color: var(--ab-lavender); }
+
+/* ==========================================================================
+   CUSTOM CURSOR (pointer: fine only)
+   ========================================================================== */
+.ab-cursor-dot,
+.ab-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 90;
+  transform: translate3d(-100px, -100px, 0);
+  will-change: transform;
+}
+
+.ab-cursor-dot {
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  margin-top: -3.5px;
+  border-radius: 9999px;
+  background: var(--ab-peach);
+  transition: width 160ms ease, height 160ms ease, border-radius 160ms ease, opacity 160ms ease;
+}
+
+.ab-cursor-ring {
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 162, 135, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ab-navy-0);
+  background: transparent;
+  transition:
+    width 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    height 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    margin 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 220ms ease,
+    border-color 220ms ease,
+    opacity 180ms ease;
+}
+
+.ab-cursor-ring[data-mode='link'] {
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
+  background: rgba(255, 162, 135, 0.92);
+  border-color: var(--ab-peach);
+}
+
+.ab-cursor-ring[data-mode='drag'] {
+  width: 58px;
+  height: 58px;
+  margin-left: -29px;
+  margin-top: -29px;
+  background: rgba(127, 178, 255, 0.9);
+  border-color: var(--ab-blue);
+}
+
+.ab-cursor-ring[data-mode='marquee'] {
+  width: 54px;
+  height: 32px;
+  margin-left: -27px;
+  margin-top: -16px;
+  border-radius: 9999px;
+  background: rgba(183, 166, 245, 0.9);
+  border-color: var(--ab-lavender);
+}
+
+.ab-cursor-dot[data-mode='text'] {
+  width: 2px;
+  height: 22px;
+  margin-left: -1px;
+  margin-top: -11px;
+  border-radius: 2px;
+  background: var(--ab-blue);
+}
+
+.ab-cursor-ring[data-mode='text'] {
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
+  opacity: 0.25;
+}
+
+/* ==========================================================================
+   HERO VARIABLE FONT + MARQUEE
+   ========================================================================== */
+.ab-hero-title {
+  font-family: var(--font-body);
+  font-size: clamp(44px, 11vw, 180px);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+@media (min-width: 700px) {
+  .ab-hero-title {
+    font-size: clamp(64px, 9.5vw, 188px);
+  }
+}
+
+.ab-hero-char {
+  display: inline-block;
+  font-variation-settings: 'wght' var(--char-wght, 500);
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.ab-hero-scanner {
+  background: linear-gradient(90deg, var(--ab-peach), var(--ab-lavender), var(--ab-blue), var(--ab-peach));
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ab-scanner-sweep 6s linear infinite;
+}
+
+@keyframes ab-scanner-sweep {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 220% 50%; }
+}
+
+.ab-marquee-word {
+  font-family: var(--font-body);
+  font-size: clamp(72px, 16vw, 240px);
+  line-height: 0.85;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(183, 166, 245, 0.16);
+  user-select: none;
+  white-space: nowrap;
+}
+
+@keyframes ab-flicker-dot {
+  0%, 100% { opacity: 1; }
+  45% { opacity: 1; }
+  48% { opacity: 0.25; }
+  52% { opacity: 1; }
+  78% { opacity: 0.4; }
+  82% { opacity: 1; }
+}
+
+.ab-flicker-dot {
+  animation: ab-flicker-dot 3.2s infinite;
+}
+
+/* ==========================================================================
+   01 STORY — GLITCH PULL-QUOTE & UNDERLINE
+   ========================================================================== */
+@keyframes ab-rgb-glitch {
+  0% {
+    text-shadow: -3px 0 #ffa287, 3px 0 #7fb2ff;
+    transform: translate3d(-2px, 0, 0);
+  }
+  33% {
+    text-shadow: 4px 0 #ffa287, -4px 0 #b7a6f5;
+    transform: translate3d(2px, -1px, 0);
+  }
+  66% {
+    text-shadow: -2px 0 #7fb2ff, 2px 0 #ffa287;
+    transform: translate3d(-1px, 1px, 0);
+  }
+  100% {
+    text-shadow: none;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ab-glitch-once {
+  animation: ab-rgb-glitch 300ms steps(2, end) 1;
+}
+
+/* ==========================================================================
+   02 EXPERIENCE — ROTATING CONIC BORDER & BLUEPRINT SPOTLIGHT
+   ========================================================================== */
+@property --ab-border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes ab-conic-spin {
+  to {
+    --ab-border-angle: 360deg;
+  }
+}
+
+.ab-exp-card {
+  position: relative;
+  border-radius: 20px;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--ab-border-angle),
+    rgba(255, 162, 135, 0.55),
+    rgba(160, 170, 255, 0.14) 30%,
+    rgba(127, 178, 255, 0.45) 55%,
+    rgba(183, 166, 245, 0.14) 80%,
+    rgba(255, 162, 135, 0.55)
+  );
+  animation: ab-conic-spin 10s linear infinite;
+}
+
+.ab-exp-card-inner {
+  position: relative;
+  border-radius: 19px;
+  background: rgba(10, 14, 40, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  overflow: hidden;
+}
+
+.ab-blueprint-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(127, 178, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(127, 178, 255, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(240px circle at var(--spot-x, 50%) var(--spot-y, 50%), #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(240px circle at var(--spot-x, 50%) var(--spot-y, 50%), #000 0%, transparent 78%);
+  opacity: var(--spot-opacity, 0);
+  transition: opacity 220ms ease;
+}
+
+.ab-outlined-year {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(242, 240, 255, 0.28);
+}
+
+/* ==========================================================================
+   03 STACK — ROTATING DASHED CHIP & HORIZONTAL RAIL
+   ========================================================================== */
+@keyframes ab-dash-march {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.ab-exploring-dash {
+  stroke-dasharray: 6 6;
+  animation: ab-dash-march 1.4s linear infinite;
+}
+
+/* ==========================================================================
+   04 WORK — RIPPLE ON DROP
+   ========================================================================== */
+@keyframes ab-drop-ripple {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.ab-drop-ripple {
+  animation: ab-drop-ripple 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==========================================================================
+   06 CONTACT — GRADIENT LOOP & CLICK RIPPLE
+   ========================================================================== */
+.ab-gradient-loop {
+  background: linear-gradient(120deg, var(--ab-peach), var(--ab-lavender), var(--ab-blue), var(--ab-peach));
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ab-scanner-sweep 5s linear infinite;
+}
+
+/* ==========================================================================
+   REDUCED MOTION
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .ab-hero-scanner,
+  .ab-gradient-loop,
+  .ab-flicker-dot,
+  .ab-exp-card,
+  .ab-exploring-dash,
+  .ab-glitch-once {
+    animation: none !important;
+  }
+
+  .ab-hero-scanner,
+  .ab-gradient-loop {
+    color: var(--ab-peach);
+    -webkit-text-fill-color: var(--ab-peach);
+  }
+
+  .ab-cursor-dot,
+  .ab-cursor-ring {
+    display: none !important;
+  }
+}

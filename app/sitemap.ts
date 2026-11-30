@@ -1,30 +1,19 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import { getAllProjects } from '@/lib/projects';
+
+const BASE_URL = 'https://mohitlakhara.vercel.app';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-    return [
-        {
-            url: 'https://mohitlakhara.vercel.app',
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 1,
-        },
-        {
-            url: 'https://mohitlakhara.vercel.app/about',
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.8,
-        },
-        {
-            url: 'https://mohitlakhara.vercel.app/projects',
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.9,
-        },
-        {
-            url: 'https://mohitlakhara.vercel.app/contact',
-            lastModified: new Date(),
-            changeFrequency: 'monthly',
-            priority: 0.7,
-        },
-    ];
+  const projectRoutes: MetadataRoute.Sitemap = getAllProjects().map((project) => ({
+    url: `${BASE_URL}/projects/${project.slug}`,
+  }));
+
+  return [
+    { url: BASE_URL },
+    { url: `${BASE_URL}/about` },
+    { url: `${BASE_URL}/projects` },
+    ...projectRoutes,
+    { url: `${BASE_URL}/contact` },
+    { url: `${BASE_URL}/privacy` },
+  ];
 }

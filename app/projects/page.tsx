@@ -1,39 +1,68 @@
 import type { Metadata } from 'next';
-import React from 'react';
-import ProjectDirectory from '@/components/ProjectsPage/ProjectDirectory';
+import ProjectNavigator from '@/components/projects/ProjectNavigator';
+import { getAllProjects, getProjectCategories } from '@/lib/projects';
 
 export const metadata: Metadata = {
-    title: 'Projects | Mohit Lakhara — Full Stack Developer Portfolio',
-    description: 'Browse Mohit Lakhara\'s full-stack web and mobile projects built with React, Next.js, Node.js, and React Native. Explore live demos and source code.',
-    alternates: { canonical: '/projects' },
-    openGraph: {
-        title: 'Projects | Mohit Lakhara — Full Stack Developer',
-        description: 'Explore full-stack web and mobile projects built by Mohit Lakhara with React, Next.js, Node.js, and React Native.',
-        url: 'https://mohitlakhara.vercel.app/projects',
-        siteName: 'Mohit Lakhara Portfolio',
-        images: [
-            {
-                url: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/v1782579903/portfolio/og-projects.webp',
-                width: 1200,
-                height: 630,
-                alt: 'Projects by Mohit Lakhara — Full Stack Developer',
-            },
-        ],
-        locale: 'en_IN',
-        type: 'website',
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'Projects | Mohit Lakhara — Full Stack Developer',
-        description: 'Live demos and source code for Mohit Lakhara\'s full-stack projects built with React, Next.js, Node.js, and React Native.',
-        images: ['https://res.cloudinary.com/dhjkbcdfm/image/upload/v1782579903/portfolio/og-projects.webp'],
-    },
+  title: 'Projects | Mohit Lakhara',
+  description:
+    'Explore Mohit Lakhara’s full-stack web platforms, open-source developer tools, mobile apps, and frontend experiments.',
+  alternates: { canonical: '/projects' },
+  openGraph: {
+    title: 'Projects | Mohit Lakhara',
+    description:
+      'Production SaaS, AI tools, zero-dependency TypeScript libraries, and cross-platform apps.',
+    url: 'https://mohitlakhara.vercel.app/projects',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Projects Navigator | Mohit Lakhara',
+    description:
+      'Production SaaS, AI tools, zero-dependency TypeScript libraries, and cross-platform apps.',
+  },
 };
 
 export default function ProjectsPage() {
-    return (
-        <main className="w-full bg-primary-bg text-foreground min-h-[100svh]">
-            <ProjectDirectory />
-        </main>
-    );
+  const projects = getAllProjects();
+  const categories = getProjectCategories();
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': 'https://mohitlakhara.vercel.app/projects#collection',
+        url: 'https://mohitlakhara.vercel.app/projects',
+        name: 'Projects Navigator | Mohit Lakhara',
+        author: { '@id': 'https://mohitlakhara.vercel.app/#person' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: 'https://mohitlakhara.vercel.app',
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Projects',
+            item: 'https://mohitlakhara.vercel.app/projects',
+          },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <ProjectNavigator projects={projects} categories={categories} />
+    </>
+  );
 }

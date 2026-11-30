@@ -1,92 +1,565 @@
 'use client';
 
-import React from 'react';
-import { ArrowRight } from 'iconoir-react';
-import { motion } from 'framer-motion';
-import { useSmoothScroll } from './SmoothScroll';
+import React, { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe';
+import { ArrowUpRight } from 'lucide-react';
+import gsap from 'gsap';
+import HeroNavigation from '@/components/hero/HeroNavigation';
+import MagneticButton from '@/components/ui/MagneticButton';
+import {
+  ensureScrollTrigger,
+  prefersReducedMotion,
+  SECTION_EASE,
+  SECTION_TIMING,
+} from '@/components/motion/sectionTransitions';
+
+const HeroSceneCanvas = dynamic(
+  () => import('@/components/hero/HeroSceneCanvas'),
+  { ssr: false }
+);
+
+const MARQUEE_ROW_A = [
+  'Full Stack',
+  'UI / UX',
+  'Production SaaS',
+  'AI Tools',
+  'Open Source',
+  'Next.js',
+  'React Three Fiber',
+  'Edge Computing',
+];
+
+const HIGHLIGHTS = [
+  {
+    label: 'SaaS & AI',
+    detail: 'Next.js, PostgreSQL, Prisma, OpenAI.',
+    accentText: 'text-[#FFAA91]',
+    accentBorder: 'border-t-[#FFAA91]/70',
+    dotClass: 'bg-[#FFAA91]',
+  },
+  {
+    label: 'Open Source',
+    detail: 'Creator of OptiKit (770+ functions, 592 tests, 29 MCP tools).',
+    accentText: 'text-[#91C9FF]',
+    accentBorder: 'border-t-[#91C9FF]/70',
+    dotClass: 'bg-[#91C9FF]',
+  },
+  {
+    label: 'Web & Mobile',
+    detail: 'React, React Native, Expo, Three.js.',
+    accentText: 'text-[#C9B9FF]',
+    accentBorder: 'border-t-[#C9B9FF]/70',
+    dotClass: 'bg-[#C9B9FF]',
+  },
+] as const;
+
+const EASE = [0.16, 1, 0.3, 1] as const;
 
 export default function Hero() {
-    const { scrollTo } = useSmoothScroll();
+  const shouldReduceMotion = useReducedMotionSafe();
+  const sectionRef = useRef<HTMLElement>(null);
+  const inertiaRef = useRef<HTMLDivElement>(null);
+  const [mountScene, setMountScene] = useState(true);
 
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        visible: { opacity: 1, transition: { staggerChildren: 0.12, delayChildren: 0.1 } }
-    };
-    const itemVariants = {
-        hidden: { opacity: 0, y: 15 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] } }
-    };
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
 
-    return (
-        <section
-            id="home"
-            className="relative min-h-[100svh] w-full bg-transparent flex items-center justify-center overflow-hidden px-6 md:px-12 lg:px-20"
-        >
-            <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col justify-center pointer-events-none">
-                <motion.div
-                    variants={containerVariants}
-                    initial="hidden"
-                    animate="visible"
-                    className="flex flex-col items-start text-left gap-6 max-w-2xl pointer-events-auto"
-                >
-                    {/* Badge & Section tag */}
-                    <motion.div variants={itemVariants} className="flex items-center gap-3">
-                        <span className="font-mono text-xs font-medium tracking-[0.25em] text-accent uppercase">
-                            01 / HOME
-                        </span>
-                        <span className="text-line">•</span>
-                        <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-line bg-surface/80 text-muted font-mono text-[10px] uppercase tracking-wider">
-                            <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-                            <span>Open for freelance · Jaipur IST</span>
-                        </div>
-                    </motion.div>
+  // Hero -> What I Build transition past 50vh:
+  // Left curved mask slides left out of view, 3D globe fades to 0
+  const maskSlideX = useTransform(scrollYProgress, [0.45, 0.95], ['0%', '-100%']);
+  const canvasFade = useTransform(scrollYProgress, [0.45, 0.92], [1, 0]);
 
-                    {/* Main Headline */}
-                    <motion.h1
-                        variants={itemVariants}
-                        className="font-display font-bold text-4xl sm:text-6xl md:text-7xl lg:text-[6.5rem] leading-[0.95] tracking-tight uppercase text-fg"
-                    >
-                        Designing<br />
-                        <em className="font-serif italic font-normal text-accent lowercase tracking-normal text-[1.12em]">
-                            &amp; developing
-                        </em>
-                    </motion.h1>
+  // Outgoing Hero Inertia: yield physical space as WhatIBuild enters
+  useEffect(() => {
+    const sectionEl = sectionRef.current;
+    const inertiaEl = inertiaRef.current;
+    if (!sectionEl || !inertiaEl || shouldReduceMotion || prefersReducedMotion()) return;
 
-                    {/* Sublines */}
-                    <motion.div variants={itemVariants} className="space-y-2 mt-1">
-                        <p className="font-display font-medium text-lg sm:text-xl text-fg leading-snug">
-                            Based in Jaipur. Building for businesses worldwide.
-                        </p>
-                        <p className="font-sans text-sm sm:text-base text-muted max-w-lg leading-relaxed">
-                            Fast, conversion-focused websites and reliable web applications that turn your ideas into revenue.
-                        </p>
-                    </motion.div>
+    ensureScrollTrigger();
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        inertiaEl,
+        { scale: 1, y: 0, opacity: 1 },
+        {
+          scale: 0.94,
+          y: -24,
+          opacity: 0.45,
+          duration: SECTION_TIMING.heroYieldDuration,
+          ease: SECTION_EASE.power3Out,
+          scrollTrigger: {
+            trigger: sectionEl,
+            start: 'bottom 90%',
+            toggleActions: 'play none none reverse',
+          },
+        }
+      );
+    }, sectionEl);
 
-                    {/* Actions */}
-                    <motion.div
-                        variants={itemVariants}
-                        className="flex flex-wrap items-center gap-4 pt-2"
-                    >
-                        <button
-                            onClick={() => scrollTo('#projects', { offset: -30, duration: 1.2 })}
-                            className="btn-primary flex items-center gap-2"
-                            aria-label="Explore Projects"
-                        >
-                            <span>EXPLORE PROJECTS</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
+    return () => ctx.revert();
+  }, [shouldReduceMotion]);
 
-                        <button
-                            onClick={() => scrollTo('#contact', { offset: -30, duration: 1.2 })}
-                            className="btn-outline flex items-center gap-2"
-                            aria-label="Contact Mohit"
-                        >
-                            <span>CONTACT ME</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                    </motion.div>
-                </motion.div>
-            </div>
-        </section>
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry) setMountScene(entry.isIntersecting);
+      },
+      { rootMargin: '300px 0px' }
     );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      data-ambient-section="hero"
+      aria-labelledby="hero-heading"
+      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-transparent text-[#EAE9FF]"
+    >
+      {/* Stage 2b: Atmospheric Backdrop — subtle shift synced with Tag Appearance */}
+      <motion.div
+        aria-hidden="true"
+        initial={shouldReduceMotion ? false : { opacity: 0.35, scale: 1.08 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.65, delay: shouldReduceMotion ? 0 : 0.08, ease: EASE }}
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          background: [
+            'radial-gradient(52% 52% at 75% 48%, rgba(79, 70, 229, 0.22) 0%, rgba(139, 92, 246, 0.1) 52%, rgba(2, 6, 23, 0) 80%)',
+            'radial-gradient(30% 30% at 78% 54%, rgba(255, 170, 145, 0.12) 0%, rgba(2, 6, 23, 0) 76%)',
+          ].join(', '),
+        }}
+      />
+
+      {/* Stage 1a: Solid Shape Movement — sweeps from 150vw full-coverage down to 65vw, slides left past 50vh */}
+      <motion.div
+        aria-hidden="true"
+        initial={shouldReduceMotion ? { width: '65vw' } : { width: '150vw' }}
+        animate={{ width: '65vw' }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.72, ease: EASE }}
+        className="pointer-events-none absolute inset-y-0 left-0 z-[1] hidden lg:block"
+        style={{
+          x: shouldReduceMotion ? 0 : maskSlideX,
+          maskImage: 'linear-gradient(to bottom, black 0%, black 72%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 72%, transparent 100%)',
+        }}
+      >
+        <svg viewBox="0 0 540 900" preserveAspectRatio="none" className="h-full w-full" fill="none">
+          <path d="M 0 0 L 490 0 C 525 165, 428 310, 422 450 C 416 595, 515 735, 468 900 L 0 900 Z" fill="#1D244D" fillOpacity="0.45" />
+          <path d="M 0 0 L 474 0 C 508 165, 412 310, 406 450 C 400 595, 498 735, 452 900 L 0 900 Z" fill="#151B3B" />
+          <path d="M 474 0 C 508 165, 412 310, 406 450 C 400 595, 498 735, 452 900" stroke="#C9B9FF" strokeOpacity="0.32" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        </svg>
+      </motion.div>
+
+      {/* Stage 1b: Solid Shape Movement (Mobile / Tablet) */}
+      <motion.div
+        aria-hidden="true"
+        initial={shouldReduceMotion ? { width: '100%' } : { width: '150vw' }}
+        animate={{ width: '100%' }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.72, ease: EASE }}
+        className="pointer-events-none absolute left-0 top-0 z-[1] h-[62%] sm:h-[58%] lg:hidden"
+      >
+        <svg viewBox="0 0 400 600" preserveAspectRatio="none" className="h-full w-full" fill="none">
+          <path d="M 0 0 L 400 0 L 400 540 C 310 590, 210 520, 120 568 C 65 592, 25 582, 0 572 Z" fill="#151B3B" />
+          <path d="M 400 540 C 310 590, 210 520, 120 568 C 65 592, 25 582, 0 572" stroke="#C9B9FF" strokeOpacity="0.3" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        </svg>
+      </motion.div>
+
+      {/* Dot Texture Layer — renders immediately on first paint above crescent */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[2]"
+        style={{
+          opacity: 0.04,
+          backgroundImage: 'radial-gradient(rgba(234, 233, 255, 0.9) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        }}
+      />
+
+      {/* 3. WebGL Scene — dollies out & fades past 50vh, mounted near viewport */}
+      <motion.div
+        className="pointer-events-none absolute inset-0 z-[2]"
+        style={{ opacity: shouldReduceMotion ? 1 : canvasFade }}
+      >
+        {mountScene && <HeroSceneCanvas />}
+      </motion.div>
+
+      {/* 4. Sticky Nav (bottom on mobile/tablet, top on lg+) */}
+      <HeroNavigation />
+
+      {/* Outgoing inertia wrapper — yields backward (scale 0.94, y -24, opacity 0.45) as WhatIBuild docks */}
+      <div
+        ref={inertiaRef}
+        className="relative z-20 flex flex-1 flex-col justify-between will-change-transform"
+        style={{ transformOrigin: 'center bottom' }}
+      >
+      {/* 5. Two-column Hero Grid on lg+ (~46% text / ~54% globe + cards) */}
+      <div className="relative z-20 mx-auto grid w-full max-w-[90rem] flex-1 items-center gap-6 px-4 pt-6 pb-20 sm:px-8 sm:pt-8 lg:grid-cols-[46fr_54fr] lg:gap-8 lg:px-12 lg:pt-20 lg:pb-4">
+        <div className="flex flex-col">
+          {/* Stage 2a: Tag Appearance + Background Shift */}
+          <motion.div
+            initial={false}
+            animate={{ opacity: 1, x: 0, backgroundColor: 'rgba(9, 13, 34, 0.55)' }}
+            transition={{
+              duration: shouldReduceMotion ? 0 : 0.45,
+              delay: shouldReduceMotion ? 0 : 0.1,
+              ease: EASE,
+            }}
+            className="relative mb-2.5 inline-flex w-fit items-center gap-2.5 overflow-hidden rounded-full border border-[#C9B9FF]/25 px-3.5 py-1.5 backdrop-blur-md"
+          >
+            {!shouldReduceMotion && (
+              <motion.span
+                aria-hidden="true"
+                initial={{ x: '-120%' }}
+                animate={{ x: '220%' }}
+                transition={{ duration: 0.65, delay: 0.18, ease: EASE }}
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#C9B9FF]/25 to-transparent"
+              />
+            )}
+            <span className="h-px w-5 shrink-0 bg-[#FFAA91]" aria-hidden="true" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C9B9FF] sm:text-xs">
+              Full Stack &amp; UI/UX Engineer
+            </span>
+          </motion.div>
+
+          {/* Stage 3: Title Content Reveal */}
+          <h1
+            id="hero-heading"
+            className="w-full font-display font-semibold tracking-[-0.02em] text-soft-mist"
+            style={{
+              fontSize: 'clamp(2.35rem, 5.8vw, 6.25rem)',
+              lineHeight: 1.05,
+            }}
+          >
+            {/* "I build" */}
+            <motion.span
+              className="mb-2 block font-display font-semibold tracking-[-0.02em] text-lunar-lavender"
+              style={{ fontSize: 'clamp(1.4rem, 3.2vw, 2.125rem)', lineHeight: 1.2 }}
+              initial={shouldReduceMotion ? false : { y: 10, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.45,
+                delay: shouldReduceMotion ? 0 : 0.14,
+                ease: EASE,
+              }}
+            >
+              I build
+            </motion.span>
+
+            {/* "Software" inside 2px sunset-peach box with 4x 10px corner selection handles */}
+            <motion.span
+              className="relative mb-2 inline-block whitespace-nowrap rounded-[6px] border-2 border-sunset-peach px-4 pt-[4px] pb-[10px] sm:px-[26px]"
+              initial={shouldReduceMotion ? false : { y: 12, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.5,
+                delay: shouldReduceMotion ? 0 : 0.2,
+                ease: EASE,
+              }}
+            >
+              <span aria-hidden="true" className="absolute -left-[6px] -top-[6px] h-[10px] w-[10px] border-2 border-sunset-peach bg-midnight-indigo" />
+              <span aria-hidden="true" className="absolute -right-[6px] -top-[6px] h-[10px] w-[10px] border-2 border-sunset-peach bg-midnight-indigo" />
+              <span aria-hidden="true" className="absolute -bottom-[6px] -left-[6px] h-[10px] w-[10px] border-2 border-sunset-peach bg-midnight-indigo" />
+              <span aria-hidden="true" className="absolute -bottom-[6px] -right-[6px] h-[10px] w-[10px] border-2 border-sunset-peach bg-midnight-indigo" />
+              Software
+            </motion.span>
+
+            {/* "that ships." on next line */}
+            <motion.span
+              className="block whitespace-nowrap"
+              initial={shouldReduceMotion ? false : { y: 14, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.5,
+                delay: shouldReduceMotion ? 0 : 0.28,
+                ease: EASE,
+              }}
+            >
+              that ships
+              <span className="text-sunset-peach">.</span>
+            </motion.span>
+
+            {/* Title continuation: "Engineered for scale. / Built for production." */}
+            <motion.span
+              className="mt-3.5 flex items-stretch gap-3.5"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.45,
+                delay: shouldReduceMotion ? 0 : 0.34,
+                ease: EASE,
+              }}
+            >
+              <span
+                aria-hidden="true"
+                className="w-[3px] shrink-0 rounded-full bg-gradient-to-b from-sunset-peach via-lunar-lavender to-powder-blue shadow-[0_0_14px_rgba(255,170,145,0.45)]"
+              />
+              <span
+                className="flex flex-col gap-1 font-display font-semibold tracking-[-0.02em]"
+                style={{ fontSize: 'clamp(1.45rem, 2.85vw, 2.3rem)', lineHeight: 1.15 }}
+              >
+                <span className="block">
+                  <span className="text-soft-mist/80">Engineered for </span>
+                  <span className="relative inline-block text-sunset-peach">
+                    <span className="relative z-10">scale.</span>
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-[2px] h-[6px] rounded-sm bg-sunset-peach/25"
+                    />
+                  </span>
+                </span>
+                <span className="block">
+                  <span className="text-soft-mist/80">Built for </span>
+                  <span className="relative inline-block text-powder-blue">
+                    <span className="relative z-10">production.</span>
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-[2px] h-[6px] rounded-sm bg-powder-blue/25"
+                    />
+                  </span>
+                </span>
+              </span>
+            </motion.span>
+          </h1>
+
+          {/* Stage 4: 2-Line Description Reveal */}
+          <p className="mt-4 w-full max-w-[640px] text-base leading-[1.6] text-[#A0A8C8] sm:text-[1.125rem] lg:text-[1.2rem]">
+            <span className="block overflow-hidden">
+              <motion.span
+                className="block"
+                initial={shouldReduceMotion ? false : { y: '105%', opacity: 0 }}
+                animate={{ y: '0%', opacity: 1 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.45, delay: shouldReduceMotion ? 0 : 0.4, ease: EASE }}
+              >
+                I&apos;m{' '}
+                <span className="text-[1.125rem] font-semibold text-[#EAE9FF] sm:text-[1.28rem] lg:text-[1.38rem]">
+                  Mohit Lakhara
+                </span>
+                . I work with teams to take SaaS platforms,
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden">
+              <motion.span
+                className="block"
+                initial={shouldReduceMotion ? false : { y: '105%', opacity: 0 }}
+                animate={{ y: '0%', opacity: 1 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.45, delay: shouldReduceMotion ? 0 : 0.48, ease: EASE }}
+              >
+                AI tools, and mobile apps from database schema to live deployment.
+              </motion.span>
+            </span>
+          </p>
+
+          {/* CTAs — full-width on mobile, inline on sm+ */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: shouldReduceMotion ? 0 : 0.45,
+              delay: shouldReduceMotion ? 0 : 0.68,
+              ease: EASE,
+            }}
+            className="mt-4 flex flex-col gap-2.5 sm:mt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3"
+          >
+            <MagneticButton className="w-full sm:w-auto">
+              <Link href="/projects" className="btn-primary group w-full sm:w-auto sm:min-w-[11.5rem] !pr-2">
+                <span>Explore My Work</span>
+              <span
+                aria-hidden="true"
+                className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#090D22]/15 transition-colors duration-300 group-hover:bg-[#090D22]"
+              >
+                <ArrowUpRight className="h-[18px] w-[18px] text-[#090D22] transition-all duration-300 group-hover:-translate-y-5 group-hover:translate-x-5 group-hover:text-[#EAE9FF]" />
+                <ArrowUpRight className="absolute h-[18px] w-[18px] -translate-x-5 translate-y-5 text-[#EAE9FF] transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0" />
+              </span>
+            </Link>
+            </MagneticButton>
+
+            <a href="mailto:mohitlakhara78500@gmail.com" className="btn-ghost group w-full sm:w-auto sm:min-w-[11.5rem] !pr-2">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-[#FFAA91] transition-transform duration-300 group-hover:scale-125"
+              />
+              <span>Let&apos;s Connect</span>
+              <span
+                aria-hidden="true"
+                className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#C9B9FF]/12 transition-colors duration-300 group-hover:bg-[#C9B9FF]/22"
+              >
+                <ArrowUpRight className="h-[18px] w-[18px] text-[#C9B9FF] transition-all duration-300 group-hover:-translate-y-5 group-hover:translate-x-5 group-hover:text-[#FFAA91]" />
+                <ArrowUpRight className="absolute h-[18px] w-[18px] -translate-x-5 translate-y-5 text-[#FFAA91] transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0" />
+              </span>
+            </a>
+          </motion.div>
+
+          {/* 3 Telemetry Micro-Cards — stacked under CTAs below lg */}
+          <div className="mt-4 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3 lg:hidden">
+            {HIGHLIGHTS.map((item, idx) => (
+              <motion.div
+                key={item.label}
+                data-marble-slot={idx}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0 : 0.45,
+                  delay: shouldReduceMotion ? 0 : 0.56 + idx * 0.06,
+                  ease: EASE,
+                }}
+                className={`bg-cosmic-marble-card group rounded-xl border border-[#C9B9FF]/15 border-t-2 ${item.accentBorder} px-3.5 py-2.5 backdrop-blur-md transition-colors duration-200 hover:border-[#C9B9FF]/35`}
+              >
+                <div className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${item.dotClass}`}
+                  />
+                  <span
+                    className={`font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${item.accentText}`}
+                  >
+                    {item.label}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs leading-snug text-[#EAE9FF]/85">
+                  {item.detail}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Mobile/tablet spacer so the 3D globe breathes below content */}
+          <div className="h-[32vw] sm:h-[28vw] lg:hidden" aria-hidden="true" />
+        </div>
+
+        {/* Right ~54% column: 3D Globe breathing space + 3 equal-width cards centered under globe + HUD */}
+        <div className="hidden lg:flex lg:min-h-[calc(100svh-8.5rem)] lg:flex-col lg:justify-end lg:pb-4">
+          <div className="mx-auto flex w-full max-w-[560px] flex-col items-end gap-3">
+            <div className="grid w-full grid-cols-3 gap-2.5">
+              {HIGHLIGHTS.map((item, idx) => (
+                <motion.div
+                  key={item.label}
+                  data-marble-slot={idx}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.45,
+                    delay: shouldReduceMotion ? 0 : 0.56 + idx * 0.06,
+                    ease: EASE,
+                  }}
+                  className={`bg-cosmic-marble-card group rounded-xl border border-[#C9B9FF]/15 border-t-2 ${item.accentBorder} px-3.5 py-2.5 backdrop-blur-md transition-colors duration-200 hover:border-[#C9B9FF]/35`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${item.dotClass}`}
+                    />
+                    <span
+                      className={`font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${item.accentText}`}
+                    >
+                      {item.label}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-snug text-[#EAE9FF]/85">
+                    {item.detail}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Bottom-Right Mission Control Scroll HUD aligned with cards' right edge */}
+            <motion.div
+              aria-hidden="true"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.75, delay: shouldReduceMotion ? 0 : 0.65, ease: EASE }}
+              className="pointer-events-none flex flex-col items-end gap-1.5"
+            >
+              <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-[#91C9FF]/75">
+                <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[#FFAA91]" />
+                <span>Available for work</span>
+              </div>
+
+              <div className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.22em] text-[#EAE9FF]/90">
+                <motion.span
+                  animate={shouldReduceMotion ? undefined : { y: [0, 3, 0], opacity: [0.6, 1, 0.6] }}
+                  transition={shouldReduceMotion ? undefined : { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                  className="text-[#FFAA91]"
+                >
+                  ▼
+                </motion.span>
+                <span>Scroll to explore</span>
+                <motion.span
+                  animate={shouldReduceMotion ? undefined : { y: [0, 3, 0], opacity: [0.6, 1, 0.6] }}
+                  transition={shouldReduceMotion ? undefined : { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                  className="text-[#FFAA91]"
+                >
+                  ▼
+                </motion.span>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+
+      {/* 7. Marquee Peek Strip — single-row edge-faded pill band breaking the bottom fold */}
+      <div
+        aria-hidden="true"
+        className="relative z-30 w-full translate-y-2 pb-[calc(4.5rem+env(safe-area-inset-bottom))] select-none lg:pb-0"
+      >
+        <div
+          className="relative overflow-hidden border-y border-lunar-lavender/15 bg-gradient-to-r from-cosmic-navy/90 via-midnight-indigo/70 to-cosmic-navy/90 py-3 backdrop-blur-md"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+          }}
+        >
+          <div className="flex w-max items-center whitespace-nowrap">
+            <motion.div
+              animate={shouldReduceMotion ? undefined : { x: ['0%', '-50%'] }}
+              transition={
+                shouldReduceMotion
+                  ? undefined
+                  : { duration: 34, repeat: Infinity, ease: 'linear' }
+              }
+              className="flex shrink-0 items-center"
+            >
+              {[0, 1].map((pass) => (
+                <div key={pass} className="flex shrink-0 items-center">
+                  {[...MARQUEE_ROW_A, ...MARQUEE_ROW_A].map((item, i) => {
+                    const dotColor =
+                      i % 3 === 0
+                        ? 'bg-sunset-peach shadow-[0_0_8px_rgba(255,170,145,0.65)]'
+                        : i % 3 === 1
+                          ? 'bg-powder-blue shadow-[0_0_8px_rgba(145,201,255,0.65)]'
+                          : 'bg-lunar-lavender shadow-[0_0_8px_rgba(201,185,255,0.65)]';
+                    return (
+                      <span key={`${pass}-${i}`} className="flex items-center">
+                        <span className="inline-flex items-center gap-2.5 rounded-full border border-lunar-lavender/18 bg-cosmic-navy/75 px-4 py-1.5 shadow-[inset_0_1px_0_rgba(201,185,255,0.08)]">
+                          <span
+                            className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${dotColor}`}
+                            aria-hidden="true"
+                          />
+                          <span className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-soft-mist/85 sm:text-[13px]">
+                            {item}
+                          </span>
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="mx-3 h-px w-4 shrink-0 bg-gradient-to-r from-transparent via-lunar-lavender/35 to-transparent"
+                        />
+                      </span>
+                    );
+                  })}
+                </div>
+              ))}
+            </motion.div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+  );
 }

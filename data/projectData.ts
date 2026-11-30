@@ -1,5 +1,7 @@
 export interface Project {
   id: string;
+  slug?: string;
+  featured?: boolean;
   title: string;
   year: string;
   category: string;
@@ -34,64 +36,14 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    "id": "feat-1",
-    "title": "Ekovym",
-    "description": "A developer-focused platform designed to streamline workflows with a strong emphasis on modern UI/UX and collaborative modules.",
-    "techStack": [
-      "React 19",
-      "Vite 6",
-      "Material UI",
-      "Redux Toolkit",
-      "Tailwind CSS v4",
-      "Socket.io",
-      "Node.js",
-      "MongoDB"
-    ],
-    "category": "Web Platforms",
-    "status": "In Progress",
-    "githubLink": "https://github.com/dev-x-mohit/ekovym",
-    "liveLink": "https://ekovym.vercel.app/",
-    "year": "2026",
-    "features": [
-      "Modern UI/UX",
-      "High Performance"
-    ],
-    "stats": {
-      "stars": 1,
-      "issues": 0,
-      "commits": 46,
-      "topLanguage": "JavaScript"
-    },
-    "coverImage": "/portfolio_projects/ekovym/desktop_latest.png",
-    "screenshots": [
-      "/portfolio_projects/ekovym/desktop_latest.png",
-      "/portfolio_projects/ekovym/mobile_latest.png"
-    ],
-    "accentColor": "#D94F3D",
-    "summary": "A developer-focused platform designed to streamlin...",
-    "codeSnippet": "// Ekovym: Real-time Workspace Sync\nimport { useEffect, useState } from 'react';\nimport { io } from 'socket.io-client';\n\nexport function useWorkspaceSync(workspaceId) {\n  const [data, setData] = useState(null);\n\n  useEffect(() => {\n    const socket = io('https://api.ekovym.com');\n    socket.emit('join_workspace', workspaceId);\n    \n    socket.on('workspace_update', (newData) => {\n      setData(newData);\n    });\n\n    return () => socket.disconnect();\n  }, [workspaceId]);\n\n  return data;\n}",
-    "type": "web",
-    "learned": [
-      "Advanced state management for complex productivity workflows",
-      "Implementing real-time collaborative features",
-      "Optimizing MongoDB aggregation pipelines for large datasets"
-    ],
-    "challenges": [
-      "Handling real-time synchronization across multiple clients without race conditions.",
-      "Designing a highly modular UI that users can customize extensively."
-    ],
-    "techEvolution": [
-      "Started with standard React state, but migrated to Context API and Redux for scalable state management.",
-      "Switched from REST to WebSockets for live collaboration modules."
-    ]
-  },
-  {
     "id": "feat-10",
+    "slug": "soloflow",
+    "featured": true,
     "title": "Soloflow",
     "year": "2026",
     "category": "Web Platforms",
-    "summary": "Freelancer billing portal and client SaaS leveraging GPT-4o proposal generation, automated time tracking, and secure webhooks-driven Razorpay settlements.",
-    "description": "# Soloflow\n\n> **An AI-powered freelancer client portal and billing SaaS with Razorpay integration and GPT-4o proposal generation.**\n\nA production-ready SaaS application for freelancers to manage clients, projects, time logs, and invoices — with Razorpay payment integration and GPT-4o AI proposal generation.\n\n---\n\n## ✨ Key Highlights\n- **AI Proposal Generation**\n- **Razorpay Payments**\n- **Time Tracking**\n- **Client Portal**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **Next.js 16, React 19, Prisma 7, PostgreSQL, NextAuth v5, Razorpay, OpenAI API, Tailwind CSS v4**, engineered for high performance and responsive user experience.\n",
+    "summary": "A freelancer client portal with GPT-4o proposal streaming and Razorpay webhook settlements.\n",
+    "description": "# Soloflow\n\nI built Soloflow so freelancers can handle clients and invoices without stitching four separate tools together. It runs on Next.js 16 with Prisma 7 on PostgreSQL.\n\nProposals stream live from GPT-4o. Razorpay webhooks verify payments automatically so you don't chase status updates.\n",
     "techStack": [
       "Next.js 16",
       "React 19",
@@ -108,6 +60,12 @@ export const projects: Project[] = [
     "coverImage": "/portfolio_projects/soloflow/desktop_latest.png",
     "screenshots": [
       "/portfolio_projects/soloflow/desktop_latest.png",
+      "/portfolio_projects/soloflow/dashboard.png",
+      "/portfolio_projects/soloflow/ai-tools.png",
+      "/portfolio_projects/soloflow/invoice-builder.png",
+      "/portfolio_projects/soloflow/clients.png",
+      "/portfolio_projects/soloflow/projects.png",
+      "/portfolio_projects/soloflow/time-logs.png",
       "/portfolio_projects/soloflow/mobile_latest.png"
     ],
     "type": "web",
@@ -118,29 +76,86 @@ export const projects: Project[] = [
       "issues": 0
     },
     "features": [
-      "AI Proposal Generation",
-      "Razorpay Integration",
-      "Automated Time Logs",
-      "Client Collaboration"
+      "AI Proposal Generation\n",
+      "Razorpay Integration\n",
+      "Automated Time Logs\n",
+      "Client Collaboration\n"
     ],
     "codeSnippet": "// AI Proposal Generation\nconst response = await openai.chat.completions.create({\n  model: \"gpt-4o\",\n  messages: [{ role: \"user\", content: prompt }],\n  stream: true,\n});",
     "learned": [
-      "Streaming AI responses with OpenAI SDK and handling partial JSON",
-      "Prisma ORM with PostgreSQL relations and optimistic UI updates",
-      "NextAuth session management with role-based access control",
-      "Razorpay webhook signature verification for secure payments"
+      "Streaming AI responses with OpenAI SDK and handling partial JSON\n",
+      "Prisma ORM with PostgreSQL relations and optimistic UI updates\n",
+      "NextAuth session management with role-based access control\n",
+      "Razorpay webhook signature verification for secure payments\n"
     ],
     "challenges": [
-      "Razorpay webhook delivery failures in dev — solved with ngrok tunneling",
-      "Race condition in time-log auto-save — fixed with debounced mutation queuing",
-      "AI proposal sometimes hallucinated client names — added context clamping in prompt",
-      "PostgreSQL connection pool exhaustion under load — tuned Prisma pool config"
+      "Razorpay webhook delivery failures in dev, solved with ngrok tunneling\n",
+      "Race condition in time-log auto-save, fixed with debounced mutation queuing\n",
+      "AI proposal sometimes hallucinated client names, added context clamping in prompt\n",
+      "PostgreSQL connection pool exhaustion under load, tuned Prisma pool config\n"
     ],
     "techEvolution": [
-      "Switched from tRPC to Next.js Server Actions for simpler data mutations",
-      "Moved from SQLite (dev) → PostgreSQL (prod) mid-project for scale",
-      "Replaced manual JWT auth with NextAuth to reduce boilerplate by 60%",
-      "Added streaming UI after initial batch-response felt too slow"
+      "Switched from tRPC to Next.js Server Actions for simpler data mutations\n",
+      "Moved from SQLite (dev) -> PostgreSQL (prod) mid-project for scale\n",
+      "Replaced manual JWT auth with NextAuth to reduce boilerplate by 60%\n",
+      "Added streaming UI after initial batch-response felt too slow\n"
+    ]
+  },
+  {
+    "id": "feat-12",
+    "title": "OptiKit",
+    "year": "2026",
+    "category": "Algorithms & Utilities",
+    "summary": "A zero-dependency TypeScript utility monorepo (1,280+ functions across 108 modules, 641 tests) plus a 29-tool MCP server on NPM.\n",
+    "description": "# OptiKit\n\nI wrote OptiKit because heavy utility libraries bloat bundles and pull in third-party code you don't need. It's a zero-dependency TypeScript monorepo shipping 1,280+ pure functions across 108 isomorphic modules, plus a 29-tool stdio MCP server.\n\nIt's 14 KB min+gzip and tree-shakeable. It passes 641 Vitest unit tests with a 100/100 Socket Security score on NPM (`@dev_x_mohit/opti-kit`).\n",
+    "techStack": [
+      "TypeScript",
+      "TSup",
+      "Vitest",
+      "MCP",
+      "NPM"
+    ],
+    "accentColor": "#D9480F",
+    "githubLink": "https://github.com/dev-x-mohit/opti-kit",
+    "liveLink": "https://opti-kit-showcase.vercel.app",
+    "npmLink": "https://www.npmjs.com/package/@dev_x_mohit/opti-kit",
+    "coverImage": "/portfolio_projects/optikit/desktop_latest.png",
+    "type": "web",
+    "status": "Open Source",
+    "stats": {
+      "commits": 65,
+      "stars": 1,
+      "topLanguage": "TypeScript",
+      "issues": 0
+    },
+    "features": [
+      "Open Source on NPM & GitHub\n",
+      "1,280+ Pure Utility Functions\n",
+      "108 Isomorphic Modules & 641 Tests\n",
+      "100/100 Socket Security Audit\n"
+    ],
+    "screenshots": [
+      "/portfolio_projects/optikit/desktop_latest.png",
+      "/portfolio_projects/optikit/playground.png",
+      "/portfolio_projects/optikit/mcp.png",
+      "/portfolio_projects/optikit/compare.png",
+      "/portfolio_projects/optikit/tree-shaking.png",
+      "/portfolio_projects/optikit/docs.png",
+      "/portfolio_projects/optikit/mobile_latest.png"
+    ],
+    "codeSnippet": "// OptiKit: Custom Isomorphic safeStorage\nexport const safeStorage = {\n  getItem(key: string) {\n    if (typeof window === 'undefined') return null;\n    try {\n      const item = window.localStorage.getItem(key);\n      return item ? JSON.parse(item) : null;\n    } catch { return null; }\n  }\n};",
+    "learned": [
+      "Designing clean API boundaries for standalone distribution\n",
+      "Optimizing bundler configurations for simultaneous CJS/ESM compilation\n",
+      "Setting up complete unit test suites with Vitest\n"
+    ],
+    "challenges": [
+      "Ensuring isomorphic code compatibility preventing crash triggers under Server-Side Rendering (SSR) environments.\n",
+      "Configuring typing export condition precedence so consumers resolve typings first.\n"
+    ],
+    "techEvolution": [
+      "Developed hand-crafted utilities to replace heavy lodash/ramda function bundles.\n",
+      "Used TSup (esbuild-based compiler) to optimize final bundle sizes down to 38KB.\n"
     ]
   },
   {
@@ -148,8 +163,8 @@ export const projects: Project[] = [
     "title": "Splitwiser",
     "year": "2026",
     "category": "Web & Mobile Apps",
-    "summary": "Multi-platform expense splitter leveraging graph-based debt optimization, OCR receipt extraction, and AI-assisted expense categorization.",
-    "description": "# Splitwiser\n\n> **AI-powered multi-platform expense splitter with receipt OCR, Splitwise OAuth migration, and graph-based debt simplification.**\n\nA modern, dark-themed expense splitting app with AI-powered bill scanning, expense analytics, and one-tap settlement reminders. Built for friend groups, roommates, and travel squads.\n\n---\n\n## ✨ Key Highlights\n- **React 19 Web App & Expo Mobile**\n- **Splitwise OAuth Data Import**\n- **OCR Receipt Auto-Parsing**\n- **Debt Minimization Graph**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **React Native, React 19, Tailwind CSS v4, Vite, Node.js, Express, MongoDB, Firebase Auth, Splitwise API**, engineered for high performance and responsive user experience.\n",
+    "summary": "A web and mobile expense splitter with receipt OCR, Splitwise OAuth import, plus graph-based debt minimization.",
+    "description": "# Splitwiser\n\nI built Splitwiser for roommates and travel groups who're tired of messy spreadsheets. Snap a receipt and OCR pulls the line items, or import your old groups straight from Splitwise.\n\nA graph-based debt minimizer cuts down the transfers needed to settle up. It runs on React 19 web and Expo React Native, backed by Node.js on MongoDB with Firebase Auth.\n",
     "techStack": [
       "React Native",
       "React 19",
@@ -174,33 +189,37 @@ export const projects: Project[] = [
       "issues": 0
     },
     "features": [
-      "OCR Receipt Parsing",
-      "Graph-Based Debt Reduction",
-      "OAuth Data Migration",
-      "Cross-Platform Sync"
+      "OCR Receipt Parsing\n",
+      "Graph-Based Debt Reduction\n",
+      "OAuth Data Migration\n",
+      "Cross-Platform Sync\n"
     ],
     "screenshots": [
       "/portfolio_projects/splitwiser/desktop_latest.png",
+      "/portfolio_projects/splitwiser/dashboard.png",
+      "/portfolio_projects/splitwiser/groups.png",
+      "/portfolio_projects/splitwiser/friends.png",
+      "/portfolio_projects/splitwiser/profile.png",
       "/portfolio_projects/splitwiser/mobile_latest.png"
     ],
     "codeSnippet": "// Express API route for receipt OCR parsing\nrouter.post('/ocr', upload.single('file'), async (req, res) => {\n  const result = await ocrService.parseReceipt(req.file.buffer);\n  res.json({ merchant: result.merchant, total: result.total, items: result.items });\n});",
     "learned": [
-      "Cross-platform development targeting web (React 19) and mobile (Expo) simultaneously",
-      "Graph-based debt minimization using greedy algorithm to reduce transactions",
-      "Splitwise OAuth 2.0 flow and migrating external user data into own schema",
-      "Tesseract.js OCR tuning for receipt image quality and noise reduction"
+      "Cross-platform development targeting web (React 19) and mobile (Expo) simultaneously\n",
+      "Graph-based debt minimization using greedy algorithm to reduce transactions\n",
+      "Splitwise OAuth 2.0 flow and migrating external user data into own schema\n",
+      "Tesseract.js OCR tuning for receipt image quality and noise reduction\n"
     ],
     "challenges": [
-      "Keeping React Native and React web state in sync over a shared API layer",
-      "OCR accuracy dropped on low-res photos — added preprocessing pipeline",
-      "Splitwise API rate limits during batch import — implemented exponential backoff",
-      "Expo build size bloat — used metro bundler tree-shaking to cut 30% APK size"
+      "Keeping React Native and React web state in sync over a shared API layer\n",
+      "OCR accuracy dropped on low-res photos, added preprocessing pipeline\n",
+      "Splitwise API rate limits during batch import, implemented exponential backoff\n",
+      "Expo build size bloat, used metro bundler tree-shaking to cut 30% APK size\n"
     ],
     "techEvolution": [
-      "Started with React Native Web but switched to a separate Vite/React 19 web app for performance",
-      "Replaced local Tesseract with server-side OCR for better accuracy on mobile uploads",
-      "Migrated state from Context API to Zustand after prop drilling became unmanageable",
-      "Added Firebase Auth after initial custom JWT had session refresh bugs on mobile"
+      "Started with React Native Web but switched to a separate Vite/React 19 web app for performance\n",
+      "Replaced local Tesseract with server-side OCR for better accuracy on mobile uploads\n",
+      "Migrated state from Context API to Zustand after prop drilling became unmanageable\n",
+      "Added Firebase Auth after initial custom JWT had session refresh bugs on mobile\n"
     ]
   },
   {
@@ -208,8 +227,8 @@ export const projects: Project[] = [
     "title": "Nexus",
     "year": "2026",
     "category": "Web Platforms",
-    "summary": "Collaborative canvas enabling real-time node-based visual intelligence with Socket.io state sync and Gemini AI-assisted expansion.",
-    "description": "# Nexus\n\n> **A next-generation collaborative mind-mapping platform powered by React 19, React Flow, and Gemini AI integration.**\n\n| 🧠 **Infinite Canvas** | Powered by **React Flow**, providing a limitless workspace for node-based architecture. |\n\n---\n\n## ✨ Key Highlights\n- **Infinite Visual Canvas**\n- **Real-time Collaboration**\n- **AI Idea Expansion**\n- **Command Palette Control**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **React 19, React Flow, Tailwind v4, Socket.io, Gemini AI**, engineered for high performance and responsive user experience.\n",
+    "summary": "An infinite visual canvas built with React Flow and Socket.io for real-time team brainstorming.\n",
+    "description": "# Nexus\n\nBrowser whiteboards usually lag as soon as a few people edit at once. That's annoying. I built Nexus with React 19 and React Flow using tiny delta payloads over Socket.io so the canvas holds 60fps.\n\nThere's also a command palette plus Gemini AI node expansion when you want to branch out a diagram quickly.\n",
     "techStack": [
       "React 19",
       "React Flow",
@@ -225,6 +244,10 @@ export const projects: Project[] = [
     "coverImage": "/portfolio_projects/nexus/desktop_latest.png",
     "screenshots": [
       "/portfolio_projects/nexus/desktop_latest.png",
+      "/portfolio_projects/nexus/dashboard.png",
+      "/portfolio_projects/nexus/discover.png",
+      "/portfolio_projects/nexus/ranks.png",
+      "/portfolio_projects/nexus/canvas.png",
       "/portfolio_projects/nexus/mobile_latest.png"
     ],
     "type": "web",
@@ -235,27 +258,27 @@ export const projects: Project[] = [
       "issues": 0
     },
     "features": [
-      "Collaborative Infinite Canvas",
-      "Real-Time State Sync",
-      "AI-Assisted Idea Expansion",
-      "Command Palette Control"
+      "Collaborative Infinite Canvas\n",
+      "Real-Time State Sync\n",
+      "AI-Assisted Idea Expansion\n",
+      "Command Palette Control\n"
     ],
     "codeSnippet": "// AI Collaborative Brainstorming Core\nconst handleAiChat = async (prompt) => {\n  setIsAiThinking(true);\n  try {\n    const res = await axios.post(`${API_BASE_URL}/ai/chat`, {\n      prompt,\n      mapContext: { nodes, edges },\n      graphId: id\n    });\n    const aiResponse = { role: 'model', content: res.data.text };\n    setAiMessages(prev => [...prev, aiResponse]);\n    if (res.data.suggestions) applyAiSuggestions(res.data.suggestions);\n  } finally {\n    setIsAiThinking(false);\n  }\n};",
     "learned": [
-      "React Flow custom node types, handles, and edge rendering for visual graph UIs",
-      "Socket.io room management for scoped real-time collaboration without data leaks",
-      "Gemini AI API with context injection — passing graph state as structured prompt context",
-      "Command palette pattern (⌘K) built with downshift for keyboard-first UX"
+      "React Flow custom node types, handles and edge rendering for visual graph UIs\n",
+      "Socket.io room management for scoped real-time collaboration without data leaks\n",
+      "Gemini AI API with context injection, passing graph state as structured prompt context\n",
+      "Command palette pattern (⌘K) built with downshift for keyboard-first UX\n"
     ],
     "challenges": [
-      "Real-time cursor sync causing 60+ socket events/sec — throttled to 30fps with rAF",
-      "AI node suggestions conflicting with manual edits in the same session — added optimistic lock",
-      "React Flow re-rendering entire graph on every node move — memoized nodes and edges arrays"
+      "Real-time cursor sync causing 60+ socket events/sec, throttled to 30fps with rAF\n",
+      "AI node suggestions conflicting with manual edits in the same session, added optimistic lock\n",
+      "React Flow re-rendering entire graph on every node move, memoized nodes and edges arrays\n"
     ],
     "techEvolution": [
-      "Switched from Gemini 1.0 to Gemini 1.5 Flash mid-project for 4x faster response time",
-      "Replaced Zustand with React Flow's internal state for node/edge management",
-      "Added Tailwind v4 (alpha) to evaluate the new CSS-first config approach vs v3"
+      "Switched from Gemini 1.0 to Gemini 1.5 Flash mid-project for 4x faster response time\n",
+      "Replaced Zustand with React Flow's internal state for node/edge management\n",
+      "Added Tailwind v4 (alpha) to evaluate the new CSS-first config approach vs v3\n"
     ]
   },
   {
@@ -263,8 +286,8 @@ export const projects: Project[] = [
     "title": "Stitch",
     "year": "2026",
     "category": "Mobile Apps",
-    "summary": "Premium luxury real estate mobile app with offline demo mode, interactive FinTech mortgage calculator, and Indian property listings across Jodhpur & Jaipur.",
-    "description": "# Stitch\n\n> **A premium, full-stack Real Estate mobile app with offline demo mode, luxury UI, and an interactive mortgage calculator.**\n\nA redesigned real estate platform featuring curated property listings, category-based search, agent booking, and a live EMI calculator — all rendered with a Midnight & Amber Gold luxury design system.\n\n---\n\n## ✨ Key Highlights\n- **Offline Demo Mode**\n- **FinTech Mortgage Calculator**\n- **Indian Property Listings**\n- **Glassmorphic Tab Bar**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **React Native, Expo SDK 52, TypeScript, NativeWind, Appwrite, React Native Reanimated**, engineered for premium aesthetics and fluid 60fps mobile UX.\n",
+    "summary": "A React Native real estate app with an offline demo mode and live EMI mortgage calculator for Jodhpur & Jaipur listings.\n",
+    "description": "# Stitch\n\nI built Stitch with React Native on Expo SDK 52 using TypeScript and Appwrite. It includes category search plus an interactive EMI calculator.\n\nI added an offline demo mode too. Anyone can test the full flow even when there's no live backend connection.\n",
     "techStack": [
       "React Native",
       "Expo SDK 52",
@@ -279,166 +302,91 @@ export const projects: Project[] = [
     "coverImage": "/portfolio_projects/stitch/banner.png",
     "type": "mobile",
     "stats": {
-      "commits": 48,
+      "commits": 6,
       "stars": 1,
       "topLanguage": "TypeScript",
       "issues": 0
     },
     "features": [
-      "Offline Demo Mode",
-      "Mortgage EMI Calculator",
-      "Favorites Management",
-      "Booking System"
+      "Offline Demo Mode\n",
+      "Mortgage EMI Calculator\n",
+      "Favorites Management\n",
+      "Booking System\n"
     ],
     "screenshots": [
       "/portfolio_projects/stitch/banner.png"
     ],
     "codeSnippet": "// Offline demo mode — auto-fallback\nconst isMockMode = !process.env.EXPO_PUBLIC_APPWRITE_PROJECT_ID;\nconst [user, setUser] = useState<MockUser | null>(\n  isMockMode ? mockUser : null\n);",
     "learned": [
-      "Expo Router v4 file-based navigation with nested tab and stack layouts",
-      "NativeWind v4 integration with custom Tailwind theme tokens for luxury design",
-      "expo-blur BlurView for frosted glassmorphic floating tab bar",
-      "Appwrite SDK with React Native for auth, database, and file storage"
+      "Expo Router v4 file-based navigation with nested tab and stack layouts\n",
+      "NativeWind v4 integration with custom Tailwind theme tokens for luxury design\n",
+      "expo-blur BlurView for frosted glassmorphic floating tab bar\n",
+      "Appwrite SDK with React Native for auth, database and file storage\n"
     ],
     "challenges": [
-      "BlurView rendering differences between iOS, Android, and web — used fallback solid bg for web",
-      "Custom font loading order caused FOUT on first launch — fixed with SplashScreen.preventAutoHideAsync",
-      "NativeWind dynamic class generation for active tab indicator — used inline style fallback",
-      "Mortgage calculator precision — used toFixed(2) and Math.pow for accurate amortization"
+      "BlurView rendering differences between iOS, Android and web, used fallback solid bg for web\n",
+      "Custom font loading order caused FOUT on first launch, fixed with SplashScreen.preventAutoHideAsync\n",
+      "NativeWind dynamic class generation for active tab indicator, used inline style fallback\n",
+      "Mortgage calculator precision, used toFixed(2) and Math.pow for accurate amortization\n"
     ],
     "techEvolution": [
-      "Started with default Expo template teal theme — pivoted to Midnight & Amber Gold luxury design",
-      "Replaced all custom PNG icons with @expo/vector-icons for scalability and clarity",
-      "Switched from Rubik to Plus Jakarta Sans for a more premium geometric feel",
-      "Added full offline mock data layer after realizing portfolio reviewers won't have Appwrite credentials"
+      "Started with default Expo template teal theme, pivoted to Midnight & Amber Gold luxury design\n",
+      "Replaced all custom PNG icons with @expo/vector-icons for scalability and clarity\n",
+      "Switched from Rubik to Plus Jakarta Sans for a more premium geometric feel\n",
+      "Added full offline mock data layer after realizing portfolio reviewers won't have Appwrite credentials\n"
     ]
   },
   {
-    "id": "proj-9",
-    "title": "Cial Finance",
-    "year": "2026",
-    "category": "Frontend Projects",
-    "summary": "A premium financial services landing page designed for corporate consulting and wealth management with executive minimalism.",
-    "description": "# Cial Finance\n\n> **A premium financial services landing page designed for corporate consulting and wealth management with executive minimalism.**\n\nCial-Finance is a demo website designed for financial clients, providing them with an intuitive and user-friendly platform to explore financial services, investment plans, and other related offerings. The website focuses on delivering a professional and modern design with an intuitive, instant user experience.\n\n---\n\n## ✨ Key Highlights\n- **Professional UI**\n- **Responsive Design**\n- **Contact Form**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **HTML, CSS, JavaScript**, engineered for high performance and responsive user experience.\n",
+    "id": "feat-1",
+    "title": "Ekovym",
+    "description": "I built Ekovym as a full-stack social media platform using React 19, Redux Toolkit, Material UI, Express 5, and MongoDB. Users can publish posts with media carousels via Cloudinary, react with emojis, and message in real time over Socket.io.\n\nI also wired up Speakeasy 2FA and web push notifications so account security and live alerts work out of the box.\n",
     "techStack": [
-      "HTML",
-      "CSS",
-      "JavaScript"
+      "React 19",
+      "Vite 6",
+      "Material UI",
+      "Redux Toolkit",
+      "Tailwind CSS v4",
+      "Socket.io",
+      "Node.js",
+      "MongoDB"
     ],
-    "accentColor": "#3B82F6",
-    "githubLink": "https://github.com/dev-x-mohit/Cial-finance",
-    "liveLink": "https://dev-x-mohit.github.io/Cial-finance/",
-    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1771612445/portfolio_projects/cover_proj-9.png",
-    "type": "web",
+    "category": "Web Platforms",
+    "status": "In Progress",
+    "githubLink": "https://github.com/dev-x-mohit/ekovym",
+    "liveLink": "https://ekovym.vercel.app/",
+    "year": "2026",
+    "features": [
+      "Social Feed & Media Carousels\n",
+      "Real-Time Chat & Notifications\n",
+      "Cloudinary Uploads & 2FA\n"
+    ],
     "stats": {
-      "commits": 22,
+      "commits": 45,
       "stars": 1,
       "topLanguage": "JavaScript",
       "issues": 0
     },
-    "features": [
-      "Professional UI",
-      "Responsive Design",
-      "Contact Form"
+    "coverImage": "/portfolio_projects/ekovym/desktop_latest.png",
+    "screenshots": [
+      "/portfolio_projects/ekovym/desktop_latest.png",
+      "/portfolio_projects/ekovym/mobile_latest.png"
     ],
-    "codeSnippet": "// Smooth Scroll",
-    "learned": [
-      "CSS transitions and transforms for polished hover micro-interactions",
-      "Semantic HTML structure for financial content (tables, figures, definitions)",
-      "Contact form validation with inline error messaging using pure JS"
-    ],
-    "challenges": [
-      "Client wanted both dark and light sections on the same page — used CSS custom properties to scope themes per section",
-      "Form submission without backend — integrated Formspree for static form handling"
-    ],
-    "techEvolution": [
-      "Started with Bootstrap grid, later hand-rolled layout for tighter visual control",
-      "Added animated number counters for stats section after seeing it in competitor sites"
-    ]
-  },
-  {
-    "id": "proj-17",
-    "title": "Karl Fashion",
-    "year": "2026",
-    "category": "Frontend Projects",
-    "summary": "A luxury e-commerce experience for high-end apparel featuring interactive product zoom and premium retail UX.",
-    "description": "# Karl Fashion\n\n> **A luxury e-commerce experience for high-end apparel featuring interactive product zoom and premium retail UX.**\n\nA luxury e-commerce experience for high-end apparel featuring interactive product zoom and premium retail UX.\n\n---\n\n## ✨ Key Highlights\n- **Category Navigation**\n- **Product Zoom**\n- **Shopping Cart Mockup**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **HTML, CSS**, engineered for high performance and responsive user experience.\n",
-    "techStack": [
-      "HTML",
-      "CSS"
-    ],
-    "accentColor": "#3B82F6",
-    "githubLink": "https://github.com/dev-x-mohit/karl",
-    "liveLink": "https://dev-x-mohit.github.io/karl/",
-    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1771612513/portfolio_projects/cover_proj-17.png",
+    "accentColor": "#D94F3D",
+    "summary": "A full-stack social media platform I built with React 19, Express 5, MongoDB, and Socket.io featuring live feeds, chat, Cloudinary media, plus 2FA.",
+    "codeSnippet": "// Ekovym: Real-time Workspace Sync\nimport { useEffect, useState } from 'react';\nimport { io } from 'socket.io-client';\n\nexport function useWorkspaceSync(workspaceId) {\n  const [data, setData] = useState(null);\n\n  useEffect(() => {\n    const socket = io('https://api.ekovym.com');\n    socket.emit('join_workspace', workspaceId);\n    \n    socket.on('workspace_update', (newData) => {\n      setData(newData);\n    });\n\n    return () => socket.disconnect();\n  }, [workspaceId]);\n\n  return data;\n}",
     "type": "web",
-    "stats": {
-      "commits": 25,
-      "stars": 1,
-      "topLanguage": "HTML",
-      "issues": 0
-    },
-    "features": [
-      "Category Navigation",
-      "Product Zoom",
-      "Shopping Cart Mockup"
-    ],
-    "codeSnippet": "// Product Zoom",
     "learned": [
-      "CSS cursor and transform-origin for magnifying glass zoom effect on hover",
-      "Shopping cart state management without a framework using module pattern",
-      "CSS scroll snap for horizontal product category navigation"
+      "Managing feed, notifications and chat state cleanly in Redux Toolkit\n",
+      "Handling Cloudinary media uploads with Multer on Express 5\n",
+      "Implementing TOTP two-factor auth with Speakeasy and web-push alerts\n"
     ],
     "challenges": [
-      "Zoom effect showing outside product image bounds — fixed with overflow:hidden on wrapper",
-      "Cart total not updating on quantity change — bug from stale closure in event listener"
+      "Keeping Socket.io chat and notification events synced without duplicate renders.\n",
+      "Coordinating optimistic like/comment updates with MongoDB persistence.\n"
     ],
     "techEvolution": [
-      "Originally used a jQuery plugin for zoom — replaced with 20 lines of vanilla CSS/JS",
-      "Added category navigation after feedback that all products mixed together was overwhelming"
-    ]
-  },
-  {
-    "id": "proj-18",
-    "title": "Meranda Blog",
-    "year": "2026",
-    "category": "Frontend Projects",
-    "summary": "A typography-first journalism platform optimized for readability, deep content exploration, and SEO dominance.",
-    "description": "# Meranda Blog\n\n> **A typography-first journalism platform optimized for readability, deep content exploration, and SEO dominance.**\n\nA typography-first journalism platform optimized for readability, deep content exploration, and SEO dominance.\n\n---\n\n## ✨ Key Highlights\n- **Blog Layout**\n- **Related Posts**\n- **Comment Section UI**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **HTML, CSS, JavaScript**, engineered for high performance and responsive user experience.\n",
-    "techStack": [
-      "HTML",
-      "CSS",
-      "JavaScript"
-    ],
-    "accentColor": "#3B82F6",
-    "githubLink": "https://github.com/dev-x-mohit/meranda-master",
-    "liveLink": "https://dev-x-mohit.github.io/meranda-master/",
-    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1771612519/portfolio_projects/cover_proj-18.png",
-    "type": "web",
-    "stats": {
-      "commits": 20,
-      "stars": 1,
-      "topLanguage": "HTML",
-      "issues": 0
-    },
-    "features": [
-      "Blog Layout",
-      "Related Posts",
-      "Comment Section UI"
-    ],
-    "codeSnippet": "// Sticky Sidebar",
-    "learned": [
-      "CSS columns property for newspaper-style multi-column text layout",
-      "Reading time estimation algorithm (words / 200 WPM)",
-      "Sticky sidebar with scroll-aware active state using IntersectionObserver"
-    ],
-    "challenges": [
-      "Sticky sidebar overlapping footer on short articles — added max-height with overflow-y",
-      "Related posts section loading all post images — added lazy attribute for off-screen images"
-    ],
-    "techEvolution": [
-      "Added reading time estimator after noticing all popular blogs have it",
-      "Switched from absolute to sticky positioning for sidebar after scroll tracking got too complex"
+      "Moved from local component state to Redux Toolkit for cross-feed state updates.\n",
+      "Added Socket.io and web-push on top of REST endpoints for live social interactions.\n"
     ]
   },
   {
@@ -446,8 +394,8 @@ export const projects: Project[] = [
     "title": "NotemeNow",
     "year": "2025",
     "category": "Web Platforms",
-    "summary": "A privacy-focused, local-first PWA note-taking app with real-time Firebase synchronization and offline capabilities.",
-    "description": "# NotemeNow\n\n> **A privacy-focused, local-first PWA note-taking app with real-time Firebase synchronization and offline capabilities.**\n\nThis template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.\n\n---\n\n## ✨ Key Highlights\n- **Offline-First Architecture**\n- **Markdown Rendering**\n- **Cross-Device Sync**\n- **PWA Installability**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **React, Firebase, PWA, Vercel**, engineered for high performance and responsive user experience.\n",
+    "summary": "An installable React and Firebase PWA for quick notes with offline persistence and cross-device sync.\n",
+    "description": "# NotemeNow\n\nI wanted a notes app that opens fast and still works when Wi-Fi drops. NotemeNow runs as an installable PWA using React with Firebase.\n\nNotes cache locally. They sync across your devices as soon as you're back online.\n",
     "techStack": [
       "React",
       "Firebase",
@@ -460,76 +408,33 @@ export const projects: Project[] = [
     "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1771612374/portfolio_projects/cover_feat-2.png",
     "type": "web",
     "stats": {
-      "commits": 89,
+      "commits": 10,
       "stars": 1,
       "topLanguage": "JavaScript",
       "issues": 0
     },
     "features": [
-      "Offline-First Architecture",
-      "Markdown Rendering",
-      "Cross-Device Sync",
-      "PWA Installability"
+      "Offline-First Architecture\n",
+      "Markdown Rendering\n",
+      "Cross-Device Sync\n",
+      "PWA Installability\n"
     ],
     "codeSnippet": "// Offline Sync Logic\nuseEffect(() => {\n  const unsubscribe = onSnapshot(collection(db, \"notes\"), \n    (snapshot) => {\n      const source = snapshot.metadata.hasPendingWrites ? \"Local\" : \"Server\";\n      console.log(\"Source: \", source);\n      setNotes(snapshot.docs.map(doc => doc.data()));\n    },\n    (error) => {\n      console.error(\"Sync failed: \", error);\n      loadFromLocalStorage();\n    }\n  );\n  return () => unsubscribe();\n}, []);",
     "learned": [
-      "Firebase Firestore real-time listeners and snapshot metadata for pending writes",
-      "PWA service workers — caching strategies (cache-first vs network-first)",
-      "Conflict resolution when offline edits collide with server state",
-      "Markdown rendering in React with sanitization to prevent XSS"
+      "Firebase Firestore real-time listeners and snapshot metadata for pending writes\n",
+      "PWA service workers, caching strategies (cache-first vs network-first)\n",
+      "Conflict resolution when offline edits collide with server state\n",
+      "Markdown rendering in React with sanitization to prevent XSS\n"
     ],
     "challenges": [
-      "Offline edits conflicting with server writes on reconnect — used last-write-wins with timestamps",
-      "Service worker cache invalidation after deployment — added cache versioning",
-      "Firestore security rules too permissive in early builds — tightened with UID-based rules"
+      "Offline edits conflicting with server writes on reconnect, used last-write-wins with timestamps\n",
+      "Service worker cache invalidation after deployment, added cache versioning\n",
+      "Firestore security rules too permissive in early builds, tightened with UID-based rules\n"
     ],
     "techEvolution": [
-      "Switched from localStorage-only to Firebase for cross-device sync",
-      "Added PWA manifest and service worker after users requested offline access",
-      "Replaced custom markdown parser with marked.js for spec-compliant rendering"
-    ]
-  },
-  {
-    "id": "proj-22",
-    "title": "Nubis Marketing",
-    "year": "2025",
-    "category": "Frontend Projects",
-    "summary": "A data-driven agency landing page featuring influencer campaign metrics and conversion-engineered funnel UI.",
-    "description": "# Nubis Marketing\n\n> **A data-driven agency landing page featuring influencer campaign metrics and conversion-engineered funnel UI.**\n\nA data-driven agency landing page featuring influencer campaign metrics and conversion-engineered funnel UI.\n\n---\n\n## ✨ Key Highlights\n- **Influencer Cards**\n- **Service Pricing**\n- **Hero Animation**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **HTML, CSS, JavaScript**, engineered for high performance and responsive user experience.\n",
-    "techStack": [
-      "HTML",
-      "CSS",
-      "JavaScript"
-    ],
-    "accentColor": "#3B82F6",
-    "githubLink": "https://github.com/dev-x-mohit/nubis",
-    "liveLink": "https://dev-x-mohit.github.io/nubis/",
-    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1771612559/portfolio_projects/cover_proj-22.png",
-    "type": "web",
-    "stats": {
-      "commits": 16,
-      "stars": 1,
-      "topLanguage": "HTML",
-      "issues": 0
-    },
-    "features": [
-      "Influencer Cards",
-      "Service Pricing",
-      "Hero Animation"
-    ],
-    "codeSnippet": "// Hero Parallax",
-    "learned": [
-      "CSS parallax scrolling using translateZ and perspective on the scroll container",
-      "Pricing table with highlighted plan using CSS border and scale transform",
-      "Intersection Observer for staggered card entrance animations"
-    ],
-    "challenges": [
-      "Parallax effect causing horizontal scrollbar on some browsers — fixed with overflow-x:hidden on body",
-      "Staggered animations all firing together — added nth-child delay via CSS custom property"
-    ],
-    "techEvolution": [
-      "Added CSS parallax hero after initial static hero got negative feedback for looking dated",
-      "Introduced animation-delay with nth-child selectors after all cards animating at once looked wrong"
+      "Switched from localStorage-only to Firebase for cross-device sync\n",
+      "Added PWA manifest and service worker after users requested offline access\n",
+      "Replaced custom markdown parser with marked.js for spec-compliant rendering\n"
     ]
   },
   {
@@ -537,8 +442,8 @@ export const projects: Project[] = [
     "title": "SnapNews",
     "year": "2025",
     "category": "Frontend Projects",
-    "summary": "A state-of-the-art news aggregator featuring SSR, infinite scrolling, and intelligent category filtering for global headlines.",
-    "description": "# SnapNews\n\n> **A state-of-the-art news aggregator featuring SSR, infinite scrolling, and intelligent category filtering for global headlines.**\n\nThis project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).\n\n---\n\n## ✨ Key Highlights\n- **Advanced Category Filtering**\n- **Infinite Scroll & Lazy Loading**\n- **Responsive Grid Layout**\n- **Dark Mode Support**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **Next.js, NewsAPI, Framer Motion**, engineered for high performance and responsive user experience.\n",
+    "summary": "A Next.js news aggregator using NewsAPI with category filters and infinite scroll.\n",
+    "description": "# SnapNews\n\nSnapNews pulls global headlines from NewsAPI into a fast, filterable feed. I built it with Next.js and Framer Motion, adding lazy-loaded infinite scroll plus a dark mode toggle that's easy on the eyes at night.\n",
     "techStack": [
       "Next.js",
       "NewsAPI",
@@ -550,124 +455,33 @@ export const projects: Project[] = [
     "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/portfolio_projects/cover_feat-3.png",
     "type": "web",
     "stats": {
-      "commits": 56,
+      "commits": 5,
       "stars": 1,
       "topLanguage": "JavaScript",
       "issues": 0
     },
     "features": [
-      "Advanced Category Filtering",
-      "Infinite Scroll & Lazy Loading",
-      "Responsive Grid Layout",
-      "Dark Mode Support"
+      "Advanced Category Filtering\n",
+      "Infinite Scroll & Lazy Loading\n",
+      "Responsive Grid Layout\n",
+      "Dark Mode Support\n"
     ],
     "codeSnippet": "// Dynamic Article Filtering\nexport const getFilteredNews = async (category: string, query: string) => {\n  const params = new URLSearchParams({\n    apiKey: process.env.NEWS_API_KEY,\n    category,\n    q: query,\n    language: 'en'\n  });\n  \n  const res = await fetch(`https://newsapi.org/v2/top-headlines?${params}`);\n  if (!res.ok) throw new Error('Failed to fetch news');\n  return res.json();\n};",
     "learned": [
-      "Next.js SSR with getServerSideProps for SEO-ready news pages",
-      "Third-party REST API integration with rate limit handling",
-      "Infinite scroll using IntersectionObserver without external libraries",
-      "URL-based filter state to make searches shareable via link"
+      "Next.js SSR with getServerSideProps for SEO-ready news pages\n",
+      "Third-party REST API integration with rate limit handling\n",
+      "Infinite scroll using IntersectionObserver without external libraries\n",
+      "URL-based filter state to make searches shareable via link\n"
     ],
     "challenges": [
-      "NewsAPI blocks browser requests in production — had to proxy via Next.js API routes",
-      "Infinite scroll causing duplicate articles on rapid scroll — fixed with request deduplication",
-      "Category filter and search query conflicting — added query param priority logic"
+      "NewsAPI blocks browser requests in production, had to proxy via Next.js API routes\n",
+      "Infinite scroll causing duplicate articles on rapid scroll, fixed with request deduplication\n",
+      "Category filter and search query conflicting, added query param priority logic\n"
     ],
     "techEvolution": [
-      "Replaced client-side fetch with Next.js API routes to hide API key and bypass CORS",
-      "Added Framer Motion animations after initial page felt too static",
-      "Upgraded from Pages Router to App Router partway through development"
-    ]
-  },
-  {
-    "id": "feat-5",
-    "title": "CarBook",
-    "year": "2025",
-    "category": "Frontend Projects",
-    "summary": "An elite automotive rental template with interactive 360° previews, a custom booking calendar, and modular SASS architecture.",
-    "description": "# CarBook\n\n> **An elite automotive rental template with interactive 360° previews, a custom booking calendar, and modular SASS architecture.**\n\nAn elite automotive rental template with interactive 360° previews, a custom booking calendar, and modular SASS architecture.\n\n---\n\n## ✨ Key Highlights\n- **Dynamic Booking Calendar**\n- **Interactive Vehicle 360**\n- **Payment Gateway Mockup**\n- **Responsive Dashboard**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **HTML5, SASS, Bootstrap, JS**, engineered for high performance and responsive user experience.\n",
-    "techStack": [
-      "HTML5",
-      "SASS",
-      "Bootstrap",
-      "JS"
-    ],
-    "accentColor": "#8b5cf6",
-    "githubLink": "https://github.com/dev-x-mohit/CarBook",
-    "liveLink": "https://dev-x-mohit.github.io/CarBook/",
-    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1771612402/portfolio_projects/cover_feat-5.png",
-    "type": "web",
-    "stats": {
-      "commits": 45,
-      "stars": 1,
-      "topLanguage": "CSS",
-      "issues": 0
-    },
-    "features": [
-      "Dynamic Booking Calendar",
-      "Interactive Vehicle 360",
-      "Payment Gateway Mockup",
-      "Responsive Dashboard"
-    ],
-    "codeSnippet": "/* Kinetic Hover Effect */\n.car-card:hover {\n  transform: translateY(-5px) scale(1.02);\n  box-shadow: 0 20px 40px rgba(0,0,0,0.2);\n  \n  .card-img {\n    filter: grayscale(0%);\n    transform: scale(1.1);\n  }\n  \n  .book-btn {\n    opacity: 1;\n    transform: translateY(0);\n  }\n}",
-    "learned": [
-      "SASS partials and modular CSS architecture for large stylesheet management",
-      "CSS custom properties for runtime theming without JavaScript",
-      "Pure CSS booking calendar without a date-picker library",
-      "Bootstrap grid override patterns with custom SASS variables"
-    ],
-    "challenges": [
-      "CSS specificity wars when overriding Bootstrap defaults — switched to SASS `!default` variables",
-      "360° preview on mobile had touch drift issues — fixed with Hammer.js touch events",
-      "Payment mockup needed to feel real without backend — used CSS transitions to simulate flow"
-    ],
-    "techEvolution": [
-      "Moved from plain CSS to SASS after stylesheet grew beyond 800 lines",
-      "Replaced Bootstrap JS components with custom CSS animations for smaller footprint",
-      "Added CSS Grid for vehicle gallery after Flexbox couldn't achieve the masonry layout"
-    ]
-  },
-  {
-    "id": "proj-4",
-    "title": "QRGenie",
-    "year": "2025",
-    "category": "Algorithms & Utilities",
-    "summary": "A secure, client-side utility for creating highly customizable and branded QR codes with high-fidelity styling options.",
-    "description": "# QRGenie\n\n> **A secure, client-side utility for creating highly customizable and branded QR codes with high-fidelity styling options.**\n\nQRGenie is an interactive web application that allows users to generate customizable QR codes directly from their browser. It provides options to input text or URLs, customize foreground and background colors, and download the generated QR code.\n\n---\n\n## ✨ Key Highlights\n- **Custom QR Generation**\n- **Color Customization**\n- **Instant Download**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **HTML, CSS3, JavaScript**, engineered for high performance and responsive user experience.\n",
-    "techStack": [
-      "HTML",
-      "CSS3",
-      "JavaScript"
-    ],
-    "accentColor": "#3B82F6",
-    "githubLink": "https://github.com/dev-x-mohit/QrGenie",
-    "liveLink": "https://codepen.io/dev-x-mohit/full/XWLLNgz",
-    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1771612409/portfolio_projects/cover_proj-4.png",
-    "type": "web",
-    "stats": {
-      "commits": 12,
-      "stars": 1,
-      "topLanguage": "TypeScript",
-      "issues": 0
-    },
-    "features": [
-      "Custom QR Generation",
-      "Color Customization",
-      "Instant Download"
-    ],
-    "codeSnippet": "// QR Generation Logic",
-    "learned": [
-      "Canvas API for rendering and exporting QR codes as downloadable images",
-      "qrcode.js library internals — error correction levels and module sizing",
-      "Blob URL creation for in-browser file downloads without server"
-    ],
-    "challenges": [
-      "Generated QR codes not scannable on some readers — increased quiet zone margin",
-      "Download button triggered CORS errors on some browsers — switched to data URLs"
-    ],
-    "techEvolution": [
-      "Started with a third-party QR API, replaced with client-side generation for privacy",
-      "Added color customization after user feedback that default black was boring"
+      "Replaced client-side fetch with Next.js API routes to hide API key and bypass CORS\n",
+      "Added Framer Motion animations after initial page felt too static\n",
+      "Upgraded from Pages Router to App Router partway through development\n"
     ]
   },
   {
@@ -675,8 +489,8 @@ export const projects: Project[] = [
     "title": "TxtXpert",
     "year": "2024",
     "category": "Algorithms & Utilities",
-    "summary": "A purely client-side text analysis suite featuring sentiment scoring, readability auditing, and a regex debugging sandbox.",
-    "description": "# TxtXpert\n\n> **A purely client-side text analysis suite featuring sentiment scoring, readability auditing, and a regex debugging sandbox.**\n\nThis template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.\n\n---\n\n## ✨ Key Highlights\n- **Sentiment Analysis Algo**\n- **Readability Scoring**\n- **Keyword Extraction**\n- **Regex Testing Sandbox**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **JavaScript, NLP.js, Regex**, engineered for high performance and responsive user experience.\n",
+    "summary": "A client-side text analysis tool for sentiment scoring, readability checks, and regex testing.\n",
+    "description": "# TxtXpert\n\nI built TxtXpert with JavaScript and NLP.js so writers and devs can run quick text checks locally. It scores sentiment and readability, and includes a live regex sandbox that doesn't need a backend.\n",
     "techStack": [
       "JavaScript",
       "NLP.js",
@@ -688,128 +502,1115 @@ export const projects: Project[] = [
     "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/portfolio_projects/cover_feat-4.png",
     "type": "web",
     "stats": {
-      "commits": 34,
+      "commits": 10,
       "stars": 1,
       "topLanguage": "JavaScript",
       "issues": 0
     },
     "features": [
-      "Sentiment Analysis Algo",
-      "Readability Scoring",
-      "Keyword Extraction",
-      "Regex Testing Sandbox"
+      "Sentiment Analysis Algo\n",
+      "Readability Scoring\n",
+      "Keyword Extraction\n",
+      "Regex Testing Sandbox\n"
     ],
     "codeSnippet": "// Sentiment Analysis Core\nfunction analyzeSentiment(text) {\n  const words = text.toLowerCase().match(/\bw+\b/g);\n  let score = 0;\n  words.forEach(word => {\n    if (positiveList.includes(word)) score += 1;\n    if (negativeList.includes(word)) score -= 1;\n  });\n  return {\n    score,\n    verdict: score > 0 ? 'Positive' : score < 0 ? 'Negative' : 'Neutral'\n  };\n}",
     "learned": [
-      "NLP fundamentals — tokenization, stemming, and lexicon-based sentiment scoring",
-      "Regex patterns for complex text extraction and word boundary detection",
-      "Flesch-Kincaid readability algorithm implementation from scratch",
-      "Real-time DOM manipulation without React for performance-critical text analysis"
+      "NLP fundamentals, tokenization, stemming and lexicon-based sentiment scoring\n",
+      "Regex patterns for complex text extraction and word boundary detection\n",
+      "Flesch-Kincaid readability algorithm implementation from scratch\n",
+      "Real-time DOM manipulation without React for performance-critical text analysis\n"
     ],
     "challenges": [
-      "Sentiment scoring inaccurate for negations (e.g. 'not bad') — added bigram context window",
-      "Performance lag on large text blocks — moved analysis to Web Worker",
-      "Regex catastrophic backtracking on malformed input — rewrote patterns with possessive quantifiers"
+      "Sentiment scoring inaccurate for negations (e.g. 'not bad'), added bigram context window\n",
+      "Performance lag on large text blocks, moved analysis to Web Worker\n",
+      "Regex catastrophic backtracking on malformed input, rewrote patterns with possessive quantifiers\n"
     ],
     "techEvolution": [
-      "Started with a simple word count tool, evolved into a full NLP suite",
-      "Dropped NLP.js dependency in favour of hand-tuned lexicon for smaller bundle size",
-      "Added Web Worker offloading after UI froze on 10k+ word inputs"
+      "Started with a simple word count tool, evolved into a full NLP suite\n",
+      "Dropped NLP.js dependency in favour of hand-tuned lexicon for smaller bundle size\n",
+      "Added Web Worker offloading after UI froze on 10k+ word inputs\n"
     ]
   },
   {
-    "id": "proj-6",
-    "title": "Typechecky",
-    "year": "2024",
-    "category": "Games",
-    "summary": "A professional-grade typing speed diagnostic tool with real-time WPM calculation and byte-level accuracy tracking.",
-    "description": "# Typechecky\n\n> **A professional-grade typing speed diagnostic tool with real-time WPM calculation and byte-level accuracy tracking.**\n\nWelcome to the Typing Speed Test! This web application allows you to test and improve your typing speed and accuracy with different levels of difficulty. It's an engaging way to practice typing by using stories at various difficulty levels, with customizable themes and more!\n\n---\n\n## ✨ Key Highlights\n- **WPM Calculation**\n- **Accuracy Tracking**\n- **Real-time Feedback**\n\n### 🛠️ Architecture & Tech Stack\nBuilt leveraging **HTML, CSS, JavaScript**, engineered for high performance and responsive user experience.\n",
+    "id": "proj-24",
+    "title": "GudGig",
+    "year": "2026",
+    "category": "Web Platforms",
+    "summary": "A freelance marketplace and gig app I built with TypeScript and Radix UI across 71 commits.",
+    "description": "# GudGig\n\nI've spent 71 commits building GudGig in TypeScript and Radix UI. Clients post scoped gigs, review proposals, and track milestones from one dashboard.\n\nI used Radix dialogs and menus so keyboard navigation works everywhere. No custom focus-trap hacks.",
     "techStack": [
-      "HTML",
-      "CSS",
-      "JavaScript"
+      "Next.js",
+      "TypeScript",
+      "Radix UI",
+      "Tailwind CSS"
     ],
-    "accentColor": "#3B82F6",
-    "githubLink": "https://github.com/dev-x-mohit/Typecheckyy",
-    "liveLink": "https://codepen.io/dev-x-mohit/full/BagvRZx",
-    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/v1771612420/portfolio_projects/cover_proj-6.png",
+    "accentColor": "#6366F1",
+    "githubLink": "https://github.com/dev-x-mohit/gudgig",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/gudgig",
     "type": "web",
     "stats": {
-      "commits": 20,
+      "commits": 71,
+      "stars": 1,
+      "topLanguage": "TypeScript",
+      "issues": 0
+    },
+    "features": [
+      "Gig Marketplace\n",
+      "Proposal Workflows\n",
+      "Accessible Radix Modals\n",
+      "Client & Freelancer Views\n"
+    ],
+    "codeSnippet": "// GudGig (TypeScript)\n// Repo: https://github.com/dev-x-mohit/gudgig",
+    "learned": [
+      "Composing accessible dialogs, menus and avatars with Radix UI primitives\n",
+      "Managing multi-role form validation in TypeScript across 71 commits\n",
+      "Designing clear status pipelines for active freelance contracts\n"
+    ],
+    "challenges": [
+      "Keeping modal focus restoration intact across nested action menus. Handled with Radix portal boundaries.\n",
+      "Balancing dense project metadata on smaller laptop screens without clipping.\n"
+    ],
+    "techEvolution": [
+      "Replaced hand-rolled dropdowns with Radix UI primitives for keyboard accessibility\n",
+      "Refactored shared form state into typed helper hooks\n"
+    ]
+  },
+  {
+    "id": "proj-26",
+    "title": "Syncr Chat",
+    "year": "2026",
+    "category": "Web Platforms",
+    "summary": "A real-time MERN chat app with Socket.io messaging and JWT auth.",
+    "description": "# Syncr Chat\n\nI built Syncr Chat on MongoDB, Express, React, and Socket.io (8 commits). Messages land instantly across active rooms, while HTTP-only JWT cookies and bcryptjs handle login security.\n\nI went with a violet glassmorphism layout so active threads stay easy to scan.",
+    "techStack": [
+      "React",
+      "Express",
+      "MongoDB",
+      "Socket.io",
+      "JWT"
+    ],
+    "accentColor": "#8B5CF6",
+    "githubLink": "https://github.com/dev-x-mohit/syncr-chat",
+    "liveLink": "https://syncr-chat.vercel.app",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/syncr-chat",
+    "type": "web",
+    "stats": {
+      "commits": 8,
       "stars": 1,
       "topLanguage": "JavaScript",
       "issues": 0
     },
     "features": [
-      "WPM Calculation",
-      "Accuracy Tracking",
-      "Real-time Feedback"
+      "Real-Time Socket.io Rooms\n",
+      "JWT & Bcrypt Auth\n",
+      "Online Presence Indicators\n",
+      "Glassmorphism UI\n"
     ],
-    "codeSnippet": "// WPM Calculation",
+    "codeSnippet": "// Syncr Chat (JavaScript)\n// Repo: https://github.com/dev-x-mohit/syncr-chat",
     "learned": [
-      "Real-time keydown event handling and caret position tracking",
-      "WPM formula — gross vs net WPM with accuracy penalty calculation",
-      "Highlighted word-by-word error detection using char-level diff"
+      "Wiring Socket.io rooms alongside Express REST endpoints\n",
+      "Securing cookie-based JWT sessions with bcryptjs password hashing\n",
+      "Handling optimistic message rendering before server ack\n"
     ],
     "challenges": [
-      "Copy-paste cheating — disabled clipboard events in test mode",
-      "Different OSes reporting different key codes for special chars — normalized with e.key"
+      "Preventing duplicate message renders when reconnecting a dropped socket.\n",
+      "Keeping scroll position anchored to the latest message on mobile viewports.\n"
     ],
     "techEvolution": [
-      "Added multiple difficulty levels after initial single-paragraph mode felt too limited",
-      "Introduced custom themes after the default white background caused eye strain feedback"
+      "Added cookie-parser and HTTP-only JWT flow instead of storing tokens in localStorage\n",
+      "Moved socket event listeners into a dedicated React hook\n"
     ]
   },
   {
-    "id": "feat-12",
-    "title": "OptiKit",
+    "id": "proj-27",
+    "title": "Boardify",
     "year": "2026",
-    "category": "Algorithms & Utilities",
-    "summary": "An open-source, zero-dependency, ultra-lightweight, and fully tree-shakeable JavaScript/TypeScript utility monorepo featuring 1,280+ utilities across 108 isomorphic modules, 641 unit tests, and a 29-tool MCP server. Published on NPM with 100/100 security score.",
-    "description": "# OptiKit\n\n> **An open-source, zero-dependency, ultra-lightweight, and fully tree-shakeable JavaScript/TypeScript utility library.**\n\nAn isomorphic utility monorepo built with TypeScript, featuring 108 hand-optimized modules, 1,280+ pure utility functions, a 29-tool MCP server, complete ES Module/CommonJS build pipelines, 641 automated unit tests, and a 100/100 Socket Security audit score. Published as `@dev_x_mohit/opti-kit` on NPM (v1.4.0).\n\n---\n\n## ✨ Key Highlights\n- **Open Source** on GitHub & NPM\n- **100% Tree-Shakeable** (Declared side-effects free)\n- **Zero External Dependencies**\n- **1,280+ Utility Functions across 108 Core Modules**\n- **641 Unit Tests & 29-Tool MCP Server**\n- **14 KB Gzip • 100/100 Security Score**\n",
+    "category": "Web Platforms",
+    "summary": "A cloud MERN Kanban board with drag-and-drop columns and an ocean-teal UI.",
+    "description": "# Boardify\n\nI built Boardify on the MERN stack (7 commits) so small teams can move tasks across columns without heavy project-management bloat. Board state saves straight to MongoDB.\n\nIt's live on Vercel in an ocean-teal palette.",
     "techStack": [
-      "TypeScript",
-      "TSup",
-      "Vitest",
-      "MCP",
-      "NPM"
+      "MongoDB",
+      "Express",
+      "React",
+      "Node.js"
     ],
-    "accentColor": "#D9480F",
-    "githubLink": "https://github.com/dev-x-mohit/opti-kit",
-    "liveLink": "https://opti-kit-showcase.vercel.app",
-    "npmLink": "https://www.npmjs.com/package/@dev_x_mohit/opti-kit",
-    "coverImage": "/portfolio_projects/optikit/desktop_latest.png",
+    "accentColor": "#0D9488",
+    "githubLink": "https://github.com/dev-x-mohit/boardify",
+    "liveLink": "https://boardify-swart.vercel.app",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/boardify",
     "type": "web",
-    "status": "Open Source",
     "stats": {
-      "commits": 65,
-      "stars": 3,
-      "issues": 0,
-      "topLanguage": "TypeScript"
+      "commits": 7,
+      "stars": 1,
+      "topLanguage": "JavaScript",
+      "issues": 0
     },
     "features": [
-      "Open Source on NPM & GitHub",
-      "1,280+ Pure Utility Functions",
-      "108 Isomorphic Modules & 641 Tests",
-      "100/100 Socket Security Audit"
+      "Kanban Columns\n",
+      "Task Priority Tagging\n",
+      "MongoDB Persistence\n",
+      "Cloud Board Sync\n"
     ],
-    "screenshots": [
-      "/portfolio_projects/optikit/desktop_latest.png",
-      "/portfolio_projects/optikit/mobile_latest.png"
-    ],
-    "codeSnippet": "// OptiKit: Custom Isomorphic safeStorage\nexport const safeStorage = {\n  getItem(key: string) {\n    if (typeof window === 'undefined') return null;\n    try {\n      const item = window.localStorage.getItem(key);\n      return item ? JSON.parse(item) : null;\n    } catch { return null; }\n  }\n};",
+    "codeSnippet": "// Boardify (JavaScript)\n// Repo: https://github.com/dev-x-mohit/boardify",
     "learned": [
-      "Designing clean API boundaries for standalone distribution",
-      "Optimizing bundler configurations for simultaneous CJS/ESM compilation",
-      "Setting up comprehensive unit test suites with Vitest"
+      "Modeling ordered Kanban columns and task positions in MongoDB\n",
+      "Deploying a split MERN frontend and API cleanly to Vercel\n",
+      "Keeping drag-and-drop state responsive before API confirmation\n"
     ],
     "challenges": [
-      "Ensuring isomorphic code compatibility preventing crash triggers under Server-Side Rendering (SSR) environments.",
-      "Configuring typing export condition precedence so consumers resolve typings first."
+      "Recomputing column order cleanly when cards move between lists.\n",
+      "Handling CORS and environment config between local dev and Vercel.\n"
     ],
     "techEvolution": [
-      "Developed hand-crafted utilities to replace heavy lodash/ramda function bundles.",
-      "Used TSup (esbuild-based compiler) to optimize final bundle sizes down to 38KB."
+      "Refined card density and teal contrast after early dark-mode tests felt cramped\n"
+    ]
+  },
+  {
+    "id": "proj-28",
+    "title": "Nexo Shop",
+    "year": "2026",
+    "category": "Web Platforms",
+    "summary": "A full-stack MERN e-commerce store with cart state, auth, and compressed Express APIs.",
+    "description": "# Nexo Shop\n\nNexo Shop is a full-stack store I built with Node.js, Express, MongoDB, and React (7 commits). It handles user accounts with bcrypt and compresses Express JSON payloads.\n\nFast catalog filtering, warm amber UI.",
+    "techStack": [
+      "MongoDB",
+      "Express",
+      "React",
+      "Node.js",
+      "JWT"
+    ],
+    "accentColor": "#D97706",
+    "githubLink": "https://github.com/dev-x-mohit/nexo-shop",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/nexo-shop",
+    "type": "web",
+    "stats": {
+      "commits": 7,
+      "stars": 1,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Product Catalog & Filters\n",
+      "Persistent Shopping Cart\n",
+      "Bcrypt User Auth\n",
+      "Compressed Express API\n"
+    ],
+    "codeSnippet": "// Nexo Shop (JavaScript)\n// Repo: https://github.com/dev-x-mohit/nexo-shop",
+    "learned": [
+      "Adding Express compression middleware and cookie-parser for faster API responses\n",
+      "Designing MongoDB schemas for products, carts and user orders\n",
+      "Handling protected checkout routes with token verification\n"
+    ],
+    "challenges": [
+      "Keeping cart totals consistent between client state and server validation.\n",
+      "Handling CORS across local dev ports cleanly.\n"
+    ],
+    "techEvolution": [
+      "Added Express compression middleware to shrink catalog JSON payloads\n"
+    ]
+  },
+  {
+    "id": "proj-30",
+    "title": "CodeHug",
+    "year": "2026",
+    "category": "Web Platforms",
+    "summary": "A Next.js and Neon serverless Postgres app with theme switching and Vercel Analytics.",
+    "description": "# CodeHug\n\nI built CodeHug with Next.js, TypeScript, and `@neondatabase/serverless` (5 commits). Pairing Neon's HTTP driver with `next-themes` and Vercel Analytics keeps cold starts low.\n\nIt's live on Vercel.",
+    "techStack": [
+      "Next.js",
+      "TypeScript",
+      "NeonDB",
+      "Vercel Analytics"
+    ],
+    "accentColor": "#2563EB",
+    "githubLink": "https://github.com/dev-x-mohit/codehug",
+    "liveLink": "https://codehug.vercel.app",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/codehug",
+    "type": "web",
+    "stats": {
+      "commits": 5,
+      "stars": 1,
+      "topLanguage": "TypeScript",
+      "issues": 0
+    },
+    "features": [
+      "Neon Serverless Postgres\n",
+      "Theme Switching\n",
+      "Vercel Analytics\n",
+      "Next.js App Router\n"
+    ],
+    "codeSnippet": "// CodeHug (TypeScript)\n// Repo: https://github.com/dev-x-mohit/codehug",
+    "learned": [
+      "Querying Neon Postgres over HTTP/serverless drivers from Next.js\n",
+      "Preventing theme flash on load with next-themes\n",
+      "Tracking page vitals via @vercel/analytics\n"
+    ],
+    "challenges": [
+      "Configuring serverless database pooling without exhausting connections in dev.\n"
+    ],
+    "techEvolution": [
+      "Switched to @neondatabase/serverless for edge-compatible Postgres queries\n"
+    ]
+  },
+  {
+    "id": "proj-31",
+    "title": "Quotes API",
+    "year": "2026",
+    "category": "Algorithms & Utilities",
+    "summary": "A TypeScript serverless REST API on Vercel serving filtered quotes.",
+    "description": "# Quotes API\n\nI built Quotes API with TypeScript and `@vercel/node` (7 commits) as a lightweight serverless endpoint. You can fetch random quotes or filter by topic with low latency.\n\nNo heavy server framework. Just typed handlers.",
+    "techStack": [
+      "TypeScript",
+      "Vercel Serverless",
+      "Node.js",
+      "REST API"
+    ],
+    "accentColor": "#14B8A6",
+    "githubLink": "https://github.com/dev-x-mohit/quotes-api",
+    "liveLink": "https://quotes-api-silk.vercel.app",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/quotes-api",
+    "type": "web",
+    "stats": {
+      "commits": 7,
+      "stars": 0,
+      "topLanguage": "TypeScript",
+      "issues": 0
+    },
+    "features": [
+      "Serverless TypeScript Handlers\n",
+      "Random & Filtered Endpoints\n",
+      "Zero-Framework Footprint\n",
+      "Live JSON Docs\n"
+    ],
+    "codeSnippet": "// Quotes API (TypeScript)\n// Repo: https://github.com/dev-x-mohit/quotes-api",
+    "learned": [
+      "Writing typed serverless functions with @vercel/node\n",
+      "Setting clean CORS and cache-control headers for public JSON APIs\n"
+    ],
+    "challenges": [
+      "Keeping cold-start bundle size tiny by avoiding unnecessary runtime packages.\n"
+    ],
+    "techEvolution": [
+      "Replaced Express boilerplate with direct @vercel/node serverless handlers\n"
+    ]
+  },
+  {
+    "id": "proj-44",
+    "title": "A* Labyrinth: Neon Runner",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D cyberpunk pathfinding game powered by A* search on a live grid.",
+    "description": "# A* Labyrinth: Neon Runner\n\nI built A* Labyrinth in plain JS (5 commits). Navigate a neon grid while A* pathfinding routes around moving walls in real time.\n\nNo frameworks. Just canvas.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#22D3EE",
+    "githubLink": "https://github.com/dev-x-mohit/astar-neon-runner",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/astar-neon-runner",
+    "type": "web",
+    "stats": {
+      "commits": 5,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// A* Labyrinth: Neon Runner (JavaScript)\n// Repo: https://github.com/dev-x-mohit/astar-neon-runner",
+    "learned": [
+      "Implementing A* Labyrinth logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-45",
+    "title": "Binary Sniper",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D tactical range-finder game that teaches binary search through target narrowing.",
+    "description": "# Binary Sniper\n\nYou've got a hidden target and a shrinking range. Every shot halves the search interval, turning binary search into a fast 2D arcade loop I built in 6 commits.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#F43F5E",
+    "githubLink": "https://github.com/dev-x-mohit/binary-sniper-range",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/binary-sniper-range",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// Binary Sniper (JavaScript)\n// Repo: https://github.com/dev-x-mohit/binary-sniper-range",
+    "learned": [
+      "Implementing Binary Sniper logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-46",
+    "title": "Boids Sky Flock",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D flocking sandbox simulating Craig Reynolds' boids steering rules.",
+    "description": "# Boids Sky Flock\n\nWatch autonomous flocks steer around wind currents and obstacles using Craig Reynolds' separation and alignment rules. I built it in vanilla JS (6 commits). It's 60fps in the browser.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#38BDF8",
+    "githubLink": "https://github.com/dev-x-mohit/boids-sky-flock",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/boids-sky-flock",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// Boids Sky Flock (JavaScript)\n// Repo: https://github.com/dev-x-mohit/boids-sky-flock",
+    "learned": [
+      "Implementing Boids Sky Flock logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-47",
+    "title": "Conway's Bio-Lab",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D Conway's Game of Life cellular automaton lab with interactive pattern seeding.",
+    "description": "# Conway's Bio-Lab\n\nSeed gliders and oscillators on a fast HTML5 canvas running Conway's cellular rules. I wrote the simulation loop from scratch in 6 commits.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#10B981",
+    "githubLink": "https://github.com/dev-x-mohit/conway-biolab-sim",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/conway-biolab-sim",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// Conway's Bio-Lab (JavaScript)\n// Repo: https://github.com/dev-x-mohit/conway-biolab-sim",
+    "learned": [
+      "Implementing Conway's Bio-Lab logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-48",
+    "title": "Dijkstra's Courier",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D transit-dispatch game visualizing Dijkstra's shortest-path algorithm.",
+    "description": "# Dijkstra's Courier\n\nRoute couriers across traffic-weighted city nodes while watching Dijkstra's algorithm relax edges step by step. Built in vanilla JS across 6 commits.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#F59E0B",
+    "githubLink": "https://github.com/dev-x-mohit/dijkstra-courier",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/dijkstra-courier",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// Dijkstra's Courier (JavaScript)\n// Repo: https://github.com/dev-x-mohit/dijkstra-courier",
+    "learned": [
+      "Implementing Dijkstra's Courier logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-49",
+    "title": "Elastic Pool Physics",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D billiards and elastic collision simulator with momentum conservation.",
+    "description": "# Elastic Pool Physics\n\nStrike cue balls across a friction-tuned table with impulse-based 2D elastic collisions. I didn't use a physics engine here, just raw vector math in 6 commits.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#14B8A6",
+    "githubLink": "https://github.com/dev-x-mohit/elastic-pool-physics",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/elastic-pool-physics",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// Elastic Pool Physics (JavaScript)\n// Repo: https://github.com/dev-x-mohit/elastic-pool-physics",
+    "learned": [
+      "Implementing Elastic Pool Physics logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-50",
+    "title": "Flood-Fill Chromatics",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D Pop-Art graph puzzle built around BFS and DFS flood-fill merging.",
+    "description": "# Flood-Fill Chromatics\n\nUnify a mosaic within a strict move budget by triggering flood-fill waves across adjacent color regions. Six commits of pure HTML5 Canvas.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#EC4899",
+    "githubLink": "https://github.com/dev-x-mohit/flood-fill-chromatics",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/flood-fill-chromatics",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// Flood-Fill Chromatics (JavaScript)\n// Repo: https://github.com/dev-x-mohit/flood-fill-chromatics",
+    "learned": [
+      "Implementing Flood-Fill Chromatics logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-51",
+    "title": "FSM Guard Chase",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D tactical stealth game driven by Finite State Machine AI guards.",
+    "description": "# FSM Guard Chase\n\nOutmaneuver patrolling guards that flip between Patrol, Alert, and Chase states. I wired the state machine in vanilla JS (6 commits).",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#EF4444",
+    "githubLink": "https://github.com/dev-x-mohit/fsm-guard-chase",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/fsm-guard-chase",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// FSM Guard Chase (JavaScript)\n// Repo: https://github.com/dev-x-mohit/fsm-guard-chase",
+    "learned": [
+      "Implementing FSM Guard Chase logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-52",
+    "title": "Hanoi Rush",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D Tower of Hanoi recursive puzzle with move tracking and hints.",
+    "description": "# Hanoi Rush\n\nSolve classic Tower of Hanoi stacks under move limits while watching recursive disk transfers play out live. Built in 6 commits with zero dependencies.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#A855F7",
+    "githubLink": "https://github.com/dev-x-mohit/hanoi-rush-zen",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/hanoi-rush-zen",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// Hanoi Rush (JavaScript)\n// Repo: https://github.com/dev-x-mohit/hanoi-rush-zen",
+    "learned": [
+      "Implementing Hanoi Rush logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-53",
+    "title": "Knapsack Vault",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A Noir heist puzzle built around the 0/1 Knapsack dynamic programming problem.",
+    "description": "# Knapsack Vault\n\nPack the highest-value loot into a weight-limited bag, then compare your haul against the DP optimal solution. I built this Noir puzzle in 6 commits.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#EAB308",
+    "githubLink": "https://github.com/dev-x-mohit/knapsack-vault-heist",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/knapsack-vault-heist",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// Knapsack Vault (JavaScript)\n// Repo: https://github.com/dev-x-mohit/knapsack-vault-heist",
+    "learned": [
+      "Implementing Knapsack Vault logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-54",
+    "title": "LCS Codebreaker",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D cipher-cracking game powered by Longest Common Subsequence DP.",
+    "description": "# LCS Codebreaker\n\nDecode intercepted strings by aligning matching character subsequences on an interactive DP matrix. Pure JS, 6 commits, zero bloat.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#06B6D4",
+    "githubLink": "https://github.com/dev-x-mohit/lcs-codebreaker",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/lcs-codebreaker",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// LCS Codebreaker (JavaScript)\n// Repo: https://github.com/dev-x-mohit/lcs-codebreaker",
+    "learned": [
+      "Implementing LCS Codebreaker logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-55",
+    "title": "MST Grid Linker",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D CAD power-grid puzzle built around Minimum Spanning Tree algorithms.",
+    "description": "# MST Grid Linker\n\nWire every substation at the lowest cable cost using Kruskal and Prim minimum spanning tree logic. I built the CAD canvas in 6 commits.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#3B82F6",
+    "githubLink": "https://github.com/dev-x-mohit/mst-grid-linker",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/mst-grid-linker",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// MST Grid Linker (JavaScript)\n// Repo: https://github.com/dev-x-mohit/mst-grid-linker",
+    "learned": [
+      "Implementing MST Grid Linker logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-56",
+    "title": "Nim-XOR Duel",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D strategy duel built around the Nim-sum (XOR) winning invariant.",
+    "description": "# Nim-XOR Duel\n\nFace an optimal AI opponent in Nim piles and see how XOR nim-sums decide every winning move. Built in vanilla JS (6 commits).",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#8B5CF6",
+    "githubLink": "https://github.com/dev-x-mohit/nim-xor-duel",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/nim-xor-duel",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// Nim-XOR Duel (JavaScript)\n// Repo: https://github.com/dev-x-mohit/nim-xor-duel",
+    "learned": [
+      "Implementing Nim-XOR Duel logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-57",
+    "title": "Quadtree Swarm",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D bioluminescent spatial-partitioning simulation powered by a live Quadtree.",
+    "description": "# Quadtree Swarm\n\nTrack hundreds of moving particles with real-time Quadtree bounding-box subdivisions and collision queries. Runs at 60fps in 6 commits.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#34D399",
+    "githubLink": "https://github.com/dev-x-mohit/quadtree-swarm",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/quadtree-swarm",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// Quadtree Swarm (JavaScript)\n// Repo: https://github.com/dev-x-mohit/quadtree-swarm",
+    "learned": [
+      "Implementing Quadtree Swarm logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-58",
+    "title": "Raycast Stealth",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D top-down stealth game with real-time raycasted line-of-sight cones.",
+    "description": "# Raycast Stealth\n\nSlip past security spotlights computed with 2D ray-segment intersection against level walls. I wrote the raycaster from scratch in 6 commits.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#F97316",
+    "githubLink": "https://github.com/dev-x-mohit/raycast-stealth-2d",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/raycast-stealth-2d",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// Raycast Stealth (JavaScript)\n// Repo: https://github.com/dev-x-mohit/raycast-stealth-2d",
+    "learned": [
+      "Implementing Raycast Stealth logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-59",
+    "title": "Sort Stacker",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D Vaporwave sorting algorithm arcade comparing classic sorts.",
+    "description": "# Sort Stacker\n\nStack and race sorting passes on a neon canvas to see swap counts and time complexity side by side. Built in 6 commits.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#EC4899",
+    "githubLink": "https://github.com/dev-x-mohit/sort-stacker-arcade",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/sort-stacker-arcade",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// Sort Stacker (JavaScript)\n// Repo: https://github.com/dev-x-mohit/sort-stacker-arcade",
+    "learned": [
+      "Implementing Sort Stacker logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-60",
+    "title": "Topo-Sort Reactor",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D nuclear reactor boot-sequence puzzle powered by Kahn's topological sort.",
+    "description": "# Topo-Sort Reactor\n\nActivate interdependent reactor subsystems in valid DAG order without triggering dependency deadlocks. I built it in plain JS (6 commits).",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#22C55E",
+    "githubLink": "https://github.com/dev-x-mohit/topo-sort-reactor",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/topo-sort-reactor",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// Topo-Sort Reactor (JavaScript)\n// Repo: https://github.com/dev-x-mohit/topo-sort-reactor",
+    "learned": [
+      "Implementing Topo-Sort Reactor logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-61",
+    "title": "Verlet Bridge",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D structural engineering lab using Verlet integration and distance constraints.",
+    "description": "# Verlet Bridge\n\nBuild truss bridges and stress-test them under gravity using Verlet particle physics and stick constraints. Six commits, zero external libraries.",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#0EA5E9",
+    "githubLink": "https://github.com/dev-x-mohit/verlet-bridge-physics",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/verlet-bridge-physics",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// Verlet Bridge (JavaScript)\n// Repo: https://github.com/dev-x-mohit/verlet-bridge-physics",
+    "learned": [
+      "Implementing Verlet Bridge logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
+    ]
+  },
+  {
+    "id": "proj-62",
+    "title": "WFC Island Architect",
+    "year": "2026",
+    "category": "Games",
+    "summary": "A 2D isometric cartography game powered by Wave Function Collapse.",
+    "description": "# WFC Island Architect\n\nGenerate coherent coastlines and villages tile-by-tile using Wave Function Collapse entropy rules. Built in HTML5 Canvas (6 commits).",
+    "techStack": [
+      "JavaScript",
+      "HTML5 Canvas",
+      "CSS3",
+      "Algorithms"
+    ],
+    "accentColor": "#10B981",
+    "githubLink": "https://github.com/dev-x-mohit/wfc-island-architect",
+    "liveLink": "",
+    "coverImage": "https://opengraph.githubassets.com/1/dev-x-mohit/wfc-island-architect",
+    "type": "web",
+    "stats": {
+      "commits": 6,
+      "stars": 0,
+      "topLanguage": "JavaScript",
+      "issues": 0
+    },
+    "features": [
+      "Zero-Dependency JS\n",
+      "60fps HTML5 Canvas\n",
+      "Interactive Algorithm Viz\n",
+      "Playable Browser Loop\n"
+    ],
+    "codeSnippet": "// WFC Island Architect (JavaScript)\n// Repo: https://github.com/dev-x-mohit/wfc-island-architect",
+    "learned": [
+      "Implementing WFC Island Architect logic from scratch in vanilla JavaScript\n",
+      "Rendering crisp 60fps 2D canvas visuals with requestAnimationFrame\n"
+    ],
+    "challenges": [
+      "Keeping canvas coordinates and hit-testing sharp across high-DPI displays.\n"
+    ],
+    "techEvolution": [
+      "Decoupled simulation step logic from canvas draw calls for steady frame pacing\n"
     ]
   }
 ];
+
+export const projectPortfolioStats = {
+  "totalProjects": 34,
+  "totalCommits": 417,
+  "totalStars": 14,
+  "totalIssues": 0,
+  "languages": {
+    "TypeScript": 7,
+    "JavaScript": 27
+  },
+  "categories": {
+    "Web Platforms": 9,
+    "Algorithms & Utilities": 3,
+    "Web & Mobile Apps": 1,
+    "Mobile Apps": 1,
+    "Frontend Projects": 1,
+    "Games": 19
+  }
+} as const;
