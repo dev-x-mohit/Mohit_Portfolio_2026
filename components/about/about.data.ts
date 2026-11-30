@@ -394,7 +394,7 @@ export const ABOUT_DATA: AboutData = {
     headlineAccent: 'something.',
     ctaLabel: "Let's talk",
     ctaHref: '/contact',
-    email: 'mohitlakhara78500@gmail.com',
+    email: 'dev@mohitlakhara.pro',
     githubUrl: 'https://github.com/dev-x-mohit',
     linkedinUrl: 'https://linkedin.com/in/dev-x-mohit',
     footerStatus: 'Available for work',

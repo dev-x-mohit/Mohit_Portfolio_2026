@@ -182,7 +182,7 @@ export default function AdminSettingsPage() {
                     adminNotificationEmail: e.target.value,
                   })
                 }
-                placeholder="mohitlakhara78500@gmail.com"
+                placeholder="dev@mohitlakhara.pro"
                 className="w-full rounded-xl border border-[var(--line)] bg-[#090D22]/80 px-3.5 py-2.5 text-sm text-white"
               />
             </div>

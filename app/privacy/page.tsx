@@ -76,10 +76,10 @@ export default function PrivacyPage() {
             You may request access to, correction of, or deletion of your inquiry data at any time
             by emailing{' '}
             <a
-              href="mailto:mohitlakhara78500@gmail.com"
+              href="mailto:dev@mohitlakhara.pro"
               className="text-[var(--sunset-peach)] underline underline-offset-4"
             >
-              mohitlakhara78500@gmail.com
+              dev@mohitlakhara.pro
             </a>
             .
           </p>

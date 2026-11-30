@@ -42,7 +42,7 @@ export const LETS_BUILD_DATA: LetsBuildData = {
     href: '/contact',
   },
   links: {
-    email: 'mohitlakhara78500@gmail.com',
+    email: 'dev@mohitlakhara.pro',
     resumeUrl: '/resume.pdf',
     resumeFilename: 'Mohit_Lakhara_Resume.pdf',
     githubUrl: 'https://github.com/dev-x-mohit',

@@ -381,7 +381,7 @@ export default function Hero() {
             </Link>
             </MagneticButton>
 
-            <a href="mailto:mohitlakhara78500@gmail.com" className="btn-ghost group w-full sm:w-auto sm:min-w-[11.5rem] !pr-2">
+            <a href="mailto:dev@mohitlakhara.pro" className="btn-ghost group w-full sm:w-auto sm:min-w-[11.5rem] !pr-2">
               <span
                 aria-hidden="true"
                 className="h-2 w-2 rounded-full bg-[#FFAA91] transition-transform duration-300 group-hover:scale-125"

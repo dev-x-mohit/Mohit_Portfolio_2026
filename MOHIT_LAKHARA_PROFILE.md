@@ -13,7 +13,7 @@
 | **Role** | Full Stack Developer & UI/UX Engineer (Freelance & Open Source) |
 | **Location** | Jaipur, Rajasthan, India (`IST` / `Asia/Kolkata`, `26.91° N, 75.79° E`) |
 | **Availability** | Open for freelance projects, full-time roles, and collaborations |
-| **Email** | [mohitlakhara78500@gmail.com](mailto:mohitlakhara78500@gmail.com) |
+| **Email** | [dev@mohitlakhara.pro](mailto:dev@mohitlakhara.pro) |
 | **Portfolio** | [https://mohitlakhara.vercel.app/](https://mohitlakhara.vercel.app/) |
 | **GitHub** | [https://github.com/dev-x-mohit](https://github.com/dev-x-mohit) |
 | **LinkedIn** | [https://linkedin.com/in/dev-x-mohit](https://linkedin.com/in/dev-x-mohit) |
