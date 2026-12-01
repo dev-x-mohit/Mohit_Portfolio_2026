@@ -10,7 +10,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { LEAD_PRIORITIES, LEAD_STATUSES } from '@/lib/leads/schema';
+import { LEAD_PRIORITIES, LEAD_STATUSES, PROJECT_TYPES } from '@/lib/leads/schema';
 
 interface LeadSummary {
   id: string;
@@ -67,6 +67,8 @@ export default function AdminLeadsPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [priorityFilter, setPriorityFilter] = useState('ALL');
+  const [projectTypeFilter, setProjectTypeFilter] = useState('ALL');
+  const [tagFilter, setTagFilter] = useState('');
   const [showArchived, setShowArchived] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -83,9 +85,11 @@ export default function AdminLeadsPage() {
       pageSize: '15',
       status: statusFilter,
       priority: priorityFilter,
+      projectType: projectTypeFilter,
       archived: String(showArchived),
     });
     if (search.trim()) params.set('search', search.trim());
+    if (tagFilter.trim()) params.set('tag', tagFilter.trim());
 
     try {
       const res = await fetch(`/api/admin/leads?${params.toString()}`);
@@ -97,7 +101,7 @@ export default function AdminLeadsPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, statusFilter, priorityFilter, showArchived, search]);
+  }, [page, statusFilter, priorityFilter, projectTypeFilter, tagFilter, showArchived, search]);
 
   useEffect(() => {
     loadLeads();
@@ -232,6 +236,34 @@ export default function AdminLeadsPage() {
             </option>
           ))}
         </select>
+
+        <select
+          value={projectTypeFilter}
+          onChange={(e) => {
+            setPage(1);
+            setProjectTypeFilter(e.target.value);
+          }}
+          className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900"
+        >
+          <option value="ALL">All Types</option>
+          <option value="General Inquiry">General Inquiry</option>
+          {PROJECT_TYPES.map((t) => (
+            <option key={t} value={t}>
+              {t}
+            </option>
+          ))}
+        </select>
+
+        <input
+          type="text"
+          placeholder="Filter by tag..."
+          value={tagFilter}
+          onChange={(e) => {
+            setPage(1);
+            setTagFilter(e.target.value);
+          }}
+          className="w-36 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 outline-none focus:border-indigo-500"
+        />
 
         <label className="inline-flex cursor-pointer items-center gap-2 font-mono text-sm text-slate-600">
           <input

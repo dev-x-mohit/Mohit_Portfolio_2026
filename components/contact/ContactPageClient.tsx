@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowUpRight,
   Check,
-  ChevronDown,
   Mail,
   MapPin,
   RefreshCw,
@@ -20,9 +19,7 @@ import { LETS_BUILD_DATA } from '@/components/lets-build/lets-build.data';
 import { analytics, getAttributionSnapshot } from '@/lib/analytics/client';
 import {
   BUDGET_RANGES,
-  PREFERRED_CONTACT_METHODS,
   PROJECT_TYPES,
-  TIMELINES,
 } from '@/lib/leads/schema';
 
 const SOCIAL_LINKS = [
@@ -38,7 +35,6 @@ export default function ContactPageClient() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submissionRef, setSubmissionRef] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [showOptionalScope, setShowOptionalScope] = useState(false);
   const formStartedRef = useRef(false);
   const idempotencyKeyRef = useRef<string>('');
 
@@ -46,7 +42,7 @@ export default function ContactPageClient() {
     name: '',
     email: '',
     organization: '',
-    projectType: 'SaaS / Web App',
+    projectType: 'General Inquiry',
     budgetRange: '',
     timeline: '',
     preferredContactMethod: 'Email',
@@ -84,10 +80,6 @@ export default function ContactPageClient() {
         message: prev.message || (prefillLines ? `${prefillLines}\n\n` : ''),
       };
     });
-
-    if (budgetParam) {
-      setShowOptionalScope(true);
-    }
   }, []);
 
   const markFormStarted = () => {
@@ -204,7 +196,7 @@ export default function ContactPageClient() {
           name: '',
           email: '',
           organization: '',
-          projectType: 'SaaS / Web App',
+          projectType: 'General Inquiry',
           budgetRange: '',
           timeline: '',
           preferredContactMethod: 'Email',
@@ -239,10 +231,7 @@ export default function ContactPageClient() {
   };
 
   const inputClasses =
-    'w-full bg-transparent border-b border-[var(--line)] py-2.5 lg:py-3.5 outline-none transition-all duration-300 placeholder:text-[var(--muted-blue-gray)]/35 text-base sm:text-lg lg:text-xl font-light text-[var(--soft-mist)] focus:ring-0';
-
-  const selectClasses =
-    'w-full rounded-xl border border-[var(--line)] bg-[#090D22]/80 px-3.5 py-2.5 text-sm text-[var(--soft-mist)] outline-none transition-colors focus:border-[var(--sunset-peach)]';
+    'w-full bg-transparent border-b border-[var(--line)] py-2.5 lg:py-3.5 outline-none focus:outline-none focus-visible:outline-none transition-all duration-300 placeholder:text-[var(--muted-blue-gray)]/35 text-base sm:text-lg lg:text-xl font-light text-[var(--soft-mist)] focus:ring-0';
 
   return (
     <main id="main-content" tabIndex={-1} className="relative min-h-screen w-full overflow-hidden bg-transparent text-[var(--soft-mist)] outline-none flex flex-col lg:flex-row selection:bg-[var(--sunset-peach)]/25 selection:text-white">
@@ -443,7 +432,7 @@ export default function ContactPageClient() {
                             setFormData({ ...formData, name: e.target.value })
                           }
                         />
-                        <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-[url('https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099164/portfolio_2026/images/watercolor-texture.webp')] bg-cover bg-center transition-all duration-500 ease-out group-focus-within:w-full" />
+                        <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-[var(--sunset-peach)] to-[var(--lunar-lavender)] transition-all duration-500 ease-out group-focus-within:w-full" />
                       </div>
                     </div>
 
@@ -467,160 +456,18 @@ export default function ContactPageClient() {
                             setFormData({ ...formData, email: e.target.value })
                           }
                         />
-                        <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-[url('https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099164/portfolio_2026/images/watercolor-texture.webp')] bg-cover bg-center transition-all duration-500 ease-out group-focus-within:w-full" />
+                        <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-[var(--sunset-peach)] to-[var(--lunar-lavender)] transition-all duration-500 ease-out group-focus-within:w-full" />
                       </div>
                     </div>
                   </div>
 
-                  {/* 03 / Project Type */}
-                  <div className="space-y-3">
-                    <span className="block font-mono text-xs font-bold uppercase tracking-widest text-[var(--muted-blue-gray)]">
-                      03 / What are we building? *
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {PROJECT_TYPES.map((type) => {
-                        const active = formData.projectType === type;
-                        return (
-                          <button
-                            key={type}
-                            type="button"
-                            onClick={() => {
-                              markFormStarted();
-                              setFormData({ ...formData, projectType: type });
-                            }}
-                            className={`min-h-[40px] rounded-full border px-4 py-2 font-mono text-xs transition-all lg:min-h-0 ${active
-                                ? 'border-[var(--sunset-peach)] bg-[var(--sunset-peach)]/15 text-[var(--sunset-peach)]'
-                                : 'border-[var(--line)] bg-[var(--cosmic-navy)]/50 text-[var(--muted-blue-gray)] hover:border-[var(--lunar-lavender)]/40 hover:text-[var(--soft-mist)]'
-                              }`}
-                          >
-                            {type}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Optional Scope Toggle */}
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setShowOptionalScope((v) => !v)}
-                      className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--powder-blue)] transition-colors hover:text-[var(--sunset-peach)]"
-                    >
-                      <ChevronDown
-                        className={`h-3.5 w-3.5 transition-transform ${showOptionalScope ? 'rotate-180' : ''
-                          }`}
-                      />
-                      {showOptionalScope
-                        ? 'Hide optional project scope'
-                        : 'Add organization, budget, or timeline (optional)'}
-                    </button>
-
-                    {showOptionalScope && (
-                      <div className="mt-4 grid gap-4 rounded-2xl border border-[var(--line)] bg-[var(--cosmic-navy)]/45 p-5 sm:grid-cols-2">
-                        <div>
-                          <label
-                            htmlFor="contact-org"
-                            className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[var(--muted-blue-gray)]"
-                          >
-                            Company / Organization
-                          </label>
-                          <input
-                            id="contact-org"
-                            type="text"
-                            placeholder="Acme Labs"
-                            className={selectClasses}
-                            value={formData.organization}
-                            onChange={(e) =>
-                              setFormData({ ...formData, organization: e.target.value })
-                            }
-                          />
-                        </div>
-
-                        <div>
-                          <label
-                            htmlFor="contact-budget"
-                            className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[var(--muted-blue-gray)]"
-                          >
-                            Budget Range
-                          </label>
-                          <select
-                            id="contact-budget"
-                            className={selectClasses}
-                            value={formData.budgetRange}
-                            onChange={(e) =>
-                              setFormData({ ...formData, budgetRange: e.target.value })
-                            }
-                          >
-                            <option value="">Prefer not to say</option>
-                            {BUDGET_RANGES.map((b) => (
-                              <option key={b} value={b}>
-                                {b}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label
-                            htmlFor="contact-timeline"
-                            className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[var(--muted-blue-gray)]"
-                          >
-                            Target Timeline
-                          </label>
-                          <select
-                            id="contact-timeline"
-                            className={selectClasses}
-                            value={formData.timeline}
-                            onChange={(e) =>
-                              setFormData({ ...formData, timeline: e.target.value })
-                            }
-                          >
-                            <option value="">Flexible</option>
-                            {TIMELINES.map((t) => (
-                              <option key={t} value={t}>
-                                {t}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label
-                            htmlFor="contact-method"
-                            className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[var(--muted-blue-gray)]"
-                          >
-                            Preferred Contact
-                          </label>
-                          <select
-                            id="contact-method"
-                            className={selectClasses}
-                            value={formData.preferredContactMethod}
-                            onChange={(e) =>
-                              setFormData({
-                                ...formData,
-                                preferredContactMethod: e.target.value,
-                              })
-                            }
-                          >
-                            {PREFERRED_CONTACT_METHODS.map((m) => (
-                              <option key={m} value={m}>
-                                {m}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* 04 / Message */}
+                  {/* 03 / Message */}
                   <div className="group relative space-y-2">
                     <label
                       htmlFor="contact-message"
                       className="block font-mono text-xs font-bold uppercase tracking-widest text-[var(--muted-blue-gray)] transition-colors group-focus-within:text-[var(--sunset-peach)]"
                     >
-                      04 / Tell me about your project *
+                      03 / Tell me about your project *
                     </label>
                     <div className="relative">
                       <textarea
@@ -635,7 +482,7 @@ export default function ContactPageClient() {
                           setFormData({ ...formData, message: e.target.value })
                         }
                       />
-                      <div className="absolute bottom-1 left-0 h-[2px] w-0 bg-[url('https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099164/portfolio_2026/images/watercolor-texture.webp')] bg-cover bg-center transition-all duration-500 ease-out group-focus-within:w-full" />
+                      <div className="absolute bottom-1 left-0 h-[2px] w-0 bg-gradient-to-r from-[var(--sunset-peach)] to-[var(--lunar-lavender)] transition-all duration-500 ease-out group-focus-within:w-full" />
                     </div>
                   </div>
 

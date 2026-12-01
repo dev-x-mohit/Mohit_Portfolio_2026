@@ -19,6 +19,8 @@ export async function GET(request: Request) {
   const search = searchParams.get('search')?.trim() || '';
   const status = searchParams.get('status')?.trim() || '';
   const priority = searchParams.get('priority')?.trim() || '';
+  const projectType = searchParams.get('projectType')?.trim() || '';
+  const tag = searchParams.get('tag')?.trim() || '';
   const includeArchived = searchParams.get('archived') === 'true';
   const format = searchParams.get('format');
   const sortBy = searchParams.get('sortBy') || 'createdAt';
@@ -30,6 +32,8 @@ export async function GET(request: Request) {
     ...(includeArchived ? {} : { archivedAt: null }),
     ...(status && status !== 'ALL' ? { status } : {}),
     ...(priority && priority !== 'ALL' ? { priority } : {}),
+    ...(projectType && projectType !== 'ALL' ? { projectType } : {}),
+    ...(tag && tag !== 'ALL' ? { tagsJson: { contains: tag } } : {}),
     ...(search
       ? {
           OR: [
@@ -38,6 +42,7 @@ export async function GET(request: Request) {
             { organization: { contains: search } },
             { submissionReference: { contains: search } },
             { projectType: { contains: search } },
+            { tagsJson: { contains: search } },
           ],
         }
       : {}),
