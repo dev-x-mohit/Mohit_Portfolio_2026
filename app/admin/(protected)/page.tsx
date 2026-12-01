@@ -18,6 +18,7 @@ import {
   Inbox,
 } from 'lucide-react';
 import { AdminCardGridSkeleton } from '@/components/admin/AdminSkeletons';
+import { DonutChart } from '@/components/admin/CosmicCharts';
 
 interface MetricWithDelta {
   value: number;
@@ -354,6 +355,53 @@ export default function AdminOverviewPage() {
             <p className="mt-0.5 font-mono text-xs text-slate-500">
               {m.returningVisitors} returning
             </p>
+          </div>
+        </section>
+      )}
+
+      {/* Visual Session & Visitor Mix */}
+      {m && (
+        <section className="grid gap-4 lg:grid-cols-2">
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2
+              className="mb-4 text-lg font-bold text-slate-900"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              Session Engagement Mix
+            </h2>
+            <DonutChart
+              centerLabel="Sessions"
+              emptyLabel="No session data recorded in this window."
+              slices={[
+                { label: 'Engaged', value: m.engagedSessions.value, color: '#4F46E5' },
+                {
+                  label: 'Unengaged',
+                  value: Math.max(0, m.totalSessions.value - m.engagedSessions.value),
+                  color: '#CBD5E1',
+                },
+              ]}
+            />
+          </div>
+
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2
+              className="mb-4 text-lg font-bold text-slate-900"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              Visitor Retention Split
+            </h2>
+            <DonutChart
+              centerLabel="Sessions"
+              emptyLabel="No visitor split data recorded in this window."
+              slices={[
+                {
+                  label: 'New Visitors',
+                  value: Math.max(0, m.totalSessions.value - m.returningVisitors),
+                  color: '#0284C7',
+                },
+                { label: 'Returning', value: m.returningVisitors, color: '#7C3AED' },
+              ]}
+            />
           </div>
         </section>
       )}

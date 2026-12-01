@@ -417,6 +417,18 @@ export async function getAnalyticsBreakdown(
     leads: 0,
   }));
 
+  const timeBlocks = ['00-04', '04-08', '08-12', '12-16', '16-20', '20-24'];
+  // 7 days (Sun..Sat) x 6 four-hour blocks
+  const heatmapGrid = weekdayNames.map((day) =>
+    timeBlocks.map((block, blockIndex) => ({
+      day,
+      block,
+      blockIndex,
+      sessions: 0,
+      leads: 0,
+    }))
+  );
+
   let engagedCount = 0;
   let bouncedCount = 0;
   let returningSessions = 0;
@@ -466,6 +478,8 @@ export async function getAnalyticsBreakdown(
     hourlyBuckets[utcHour].sessions += 1;
     const utcDay = s.startedAt.getUTCDay();
     weekdayBuckets[utcDay].sessions += 1;
+    const blockIdx = Math.min(5, Math.floor(utcHour / 4));
+    heatmapGrid[utcDay][blockIdx].sessions += 1;
   }
 
   const statusMap = new Map<string, number>();
@@ -479,8 +493,11 @@ export async function getAnalyticsBreakdown(
     }
     dailyMap.get(day)!.leads += 1;
 
-    hourlyBuckets[l.createdAt.getUTCHours()].leads += 1;
-    weekdayBuckets[l.createdAt.getUTCDay()].leads += 1;
+    const leadHour = l.createdAt.getUTCHours();
+    const leadDay = l.createdAt.getUTCDay();
+    hourlyBuckets[leadHour].leads += 1;
+    weekdayBuckets[leadDay].leads += 1;
+    heatmapGrid[leadDay][Math.min(5, Math.floor(leadHour / 4))].leads += 1;
 
     statusMap.set(l.status, (statusMap.get(l.status) ?? 0) + 1);
     projectTypeMap.set(l.projectType, (projectTypeMap.get(l.projectType) ?? 0) + 1);
@@ -554,6 +571,10 @@ export async function getAnalyticsBreakdown(
       ...weekdayBuckets.slice(1),
       weekdayBuckets[0],
     ],
+    activityHeatmap: [
+      ...heatmapGrid.slice(1),
+      heatmapGrid[0],
+    ].flat(),
     trafficSeries,
     sources: sources.map((s) => ({ source: s.referrerCategory, count: s._count._all })),
     landingPages: landingPages.map((p) => ({ path: p.landingPage, count: p._count._all })),

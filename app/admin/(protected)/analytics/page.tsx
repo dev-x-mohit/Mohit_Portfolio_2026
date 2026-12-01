@@ -3,9 +3,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Check, Copy, Download, Link2, RefreshCw, TrendingDown } from 'lucide-react';
 import {
+  ActivityHeatmap,
+  BubbleEfficiencyChart,
+  DonutChart,
   HorizontalBarList,
   HourlyActivityChart,
   PerformanceTrendChart,
+  RadarHealthChart,
+  StackedEngagementChart,
   TrafficAreaChart,
 } from '@/components/admin/CosmicCharts';
 import {
@@ -59,6 +64,13 @@ interface AnalyticsResponse {
     };
     peakHours: { hour: number; label: string; sessions: number; leads: number }[];
     weekdayDistribution: { day: string; sessions: number; leads: number }[];
+    activityHeatmap: {
+      day: string;
+      block: string;
+      blockIndex: number;
+      sessions: number;
+      leads: number;
+    }[];
     trafficSeries: {
       date: string;
       sessions: number;
@@ -329,14 +341,26 @@ export default function AdminAnalyticsPage() {
         </div>
       </section>
 
-      <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-        <h2
-          className="mb-4 text-xl font-bold text-slate-900"
-          style={{ fontFamily: 'var(--font-display)' }}
-        >
-          Traffic &amp; Unique Visitors Over Time
-        </h2>
-        <TrafficAreaChart data={b?.trafficSeries || []} />
+      <section className="grid gap-4 lg:grid-cols-2">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          <h2
+            className="mb-4 text-xl font-bold text-slate-900"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            Traffic &amp; Unique Visitors Over Time
+          </h2>
+          <TrafficAreaChart data={b?.trafficSeries || []} />
+        </div>
+
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          <h2
+            className="mb-4 text-xl font-bold text-slate-900"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            Daily Engagement Quality &amp; Lead Days
+          </h2>
+          <StackedEngagementChart data={b?.trafficSeries || []} />
+        </div>
       </section>
 
       {/* Conversion Funnel */}
@@ -409,11 +433,12 @@ export default function AdminAnalyticsPage() {
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-sky-700">
-            Traffic Sources
+            Traffic Sources Share
           </h3>
-          <HorizontalBarList
-            accent="#4F46E5"
-            items={(b?.sources || []).map((s) => ({
+          <DonutChart
+            centerLabel="Sessions"
+            emptyLabel="No traffic sources recorded yet."
+            slices={(b?.sources || []).map((s) => ({
               label: s.source,
               value: s.count,
             }))}
@@ -494,10 +519,11 @@ export default function AdminAnalyticsPage() {
             Devices &amp; Browsers
           </h3>
           <div className="grid gap-6 md:grid-cols-2">
-            <HorizontalBarList
-              accent="#4F46E5"
-              items={(b?.devices || []).map((d) => ({
-                label: `Device: ${d.device}`,
+            <DonutChart
+              centerLabel="Devices"
+              emptyLabel="No device telemetry recorded yet."
+              slices={(b?.devices || []).map((d) => ({
+                label: d.device,
                 value: d.count,
               }))}
             />
@@ -516,42 +542,12 @@ export default function AdminAnalyticsPage() {
       <section className="grid gap-4 lg:grid-cols-5">
         <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-3">
           <h3 className="mb-1 font-mono text-sm uppercase tracking-wider text-indigo-600">
-            Source Conversion Efficiency
+            Source Efficiency Quadrant (Bubble)
           </h3>
-          <p className="mb-4 text-xs text-slate-500">
-            Engagement and lead conversion rate across traffic referrers
+          <p className="mb-3 text-xs text-slate-500">
+            Engagement rate (X) vs Lead conversion rate (Y); bubble size = sessions
           </p>
-          {!b?.sourceConversion || b.sourceConversion.length === 0 ? (
-            <div className="flex h-36 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 font-mono text-sm text-slate-500">
-              No referrer conversion data recorded yet.
-            </div>
-          ) : (
-            <div className="space-y-2.5">
-              {b.sourceConversion.map((src) => (
-                <div
-                  key={src.source}
-                  className="flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-semibold capitalize text-slate-900">
-                      {src.source}
-                    </span>
-                    <span className="font-mono text-xs text-slate-500">
-                      {src.sessions} sessions
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
-                    <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-indigo-700">
-                      {src.engagementPct}% engaged
-                    </span>
-                    <span className="rounded-md bg-orange-50 px-2 py-0.5 text-orange-700">
-                      {src.leads} leads ({src.conversionPct}%)
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          <BubbleEfficiencyChart data={b?.sourceConversion || []} />
         </div>
 
         <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
@@ -599,29 +595,25 @@ export default function AdminAnalyticsPage() {
       </section>
 
       {/* Peak Activity Windows */}
-      <section className="grid gap-4 lg:grid-cols-5">
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-3">
+      <section className="grid gap-4 lg:grid-cols-2">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="mb-1 font-mono text-sm uppercase tracking-wider text-indigo-600">
+            Weekly Activity Heatmap (UTC)
+          </h3>
+          <p className="mb-4 text-xs text-slate-500">
+            Day-of-week × 4-hour UTC blocks showing traffic intensity &amp; lead conversions
+          </p>
+          <ActivityHeatmap cells={b?.activityHeatmap || []} />
+        </div>
+
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="mb-1 font-mono text-sm uppercase tracking-wider text-sky-700">
             Peak Activity by Hour (UTC)
           </h3>
           <p className="mb-4 text-xs text-slate-500">
             24-hour session distribution with lead-converting hours highlighted
           </p>
           <HourlyActivityChart data={b?.peakHours || []} />
-        </div>
-
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
-          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-sky-700">
-            Traffic by Day of Week
-          </h3>
-          <HorizontalBarList
-            accent="#0284C7"
-            items={(b?.weekdayDistribution || []).map((w) => ({
-              label: w.day,
-              value: w.sessions,
-              sub: w.leads > 0 ? `${w.leads} leads` : undefined,
-            }))}
-          />
         </div>
       </section>
 
@@ -631,10 +623,10 @@ export default function AdminAnalyticsPage() {
           <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-indigo-600">
             Leads by Status
           </h3>
-          <HorizontalBarList
-            accent="#4F46E5"
+          <DonutChart
+            centerLabel="Leads"
             emptyLabel="No leads in this date window."
-            items={(b?.leadPipeline?.byStatus || []).map((s) => ({
+            slices={(b?.leadPipeline?.byStatus || []).map((s) => ({
               label: s.status,
               value: s.count,
             }))}
@@ -913,32 +905,47 @@ export default function AdminAnalyticsPage() {
           </div>
 
           <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/50 p-4 lg:col-span-2">
-            <h3 className="mb-3 font-mono text-sm uppercase tracking-wider text-violet-700">
-              Performance by Route (P75)
+            <h3 className="mb-2 font-mono text-sm uppercase tracking-wider text-emerald-700">
+              Vitals Health Radar (% Good)
             </h3>
-            {perf?.byRoute && perf.byRoute.length > 0 ? (
-              <div className="space-y-2.5">
-                {perf.byRoute.map((r) => (
-                  <div
-                    key={r.path}
-                    className="flex flex-col gap-1 rounded-lg border border-slate-200/60 bg-slate-100 px-3 py-2 font-mono text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-2"
-                  >
-                    <span className="truncate text-slate-800" title={r.path}>
-                      {r.path}
-                    </span>
-                    <span className="shrink-0 text-xs sm:text-sm text-slate-600">
-                      LCP {r.lcpP75 !== null ? `${r.lcpP75}ms` : '—'} · TTFB{' '}
-                      {r.ttfbP75 !== null ? `${r.ttfbP75}ms` : '—'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 font-mono text-sm text-slate-600">
-                No route latency data recorded yet.
-              </div>
-            )}
+            <RadarHealthChart
+              color="#059669"
+              emptyLabel="No Web Vitals samples recorded yet."
+              axes={(perf?.vitals || []).map((v) => ({
+                label: v.metric,
+                value: v.samples > 0 ? v.goodPct : 0,
+                detail: v.samples > 0 ? `${v.goodPct}% good (${v.samples} samples)` : 'No data',
+              }))}
+            />
           </div>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+          <h3 className="mb-3 font-mono text-sm uppercase tracking-wider text-violet-700">
+            Performance by Route (P75)
+          </h3>
+          {perf?.byRoute && perf.byRoute.length > 0 ? (
+            <div className="grid gap-2.5 md:grid-cols-2">
+              {perf.byRoute.map((r) => (
+                <div
+                  key={r.path}
+                  className="flex flex-col gap-1 rounded-lg border border-slate-200/60 bg-white px-3 py-2 font-mono text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-2"
+                >
+                  <span className="truncate text-slate-800" title={r.path}>
+                    {r.path}
+                  </span>
+                  <span className="shrink-0 text-xs sm:text-sm text-slate-600">
+                    LCP {r.lcpP75 !== null ? `${r.lcpP75}ms` : '—'} · TTFB{' '}
+                    {r.ttfbP75 !== null ? `${r.ttfbP75}ms` : '—'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex h-32 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 font-mono text-sm text-slate-600">
+              No route latency data recorded yet.
+            </div>
+          )}
         </div>
       </section>
         </>
