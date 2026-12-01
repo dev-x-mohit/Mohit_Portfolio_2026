@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { LEAD_PRIORITIES, LEAD_STATUSES, PROJECT_TYPES } from '@/lib/leads/schema';
+import { AdminTableSkeleton } from '@/components/admin/AdminSkeletons';
 
 interface LeadSummary {
   id: string;
@@ -294,13 +295,15 @@ export default function AdminLeadsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--line)]">
-              {items.length === 0 ? (
+              {loading && items.length === 0 ? (
+                <AdminTableSkeleton rows={6} cols={6} />
+              ) : items.length === 0 ? (
                 <tr>
                   <td
                     colSpan={6}
                     className="px-4 py-12 text-center font-mono text-sm text-slate-600"
                   >
-                    {loading ? 'Loading leads...' : 'No leads match the current filters.'}
+                    No leads match the current filters.
                   </td>
                 </tr>
               ) : (

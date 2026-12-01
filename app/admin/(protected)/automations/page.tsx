@@ -9,6 +9,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { AdminCardGridSkeleton } from '@/components/admin/AdminSkeletons';
 
 interface WorkflowRow {
   id: string;
@@ -235,6 +236,9 @@ export default function AdminAutomationsPage() {
         <h2 className="font-mono text-sm uppercase tracking-wider text-slate-600">
           Configured Workflows
         </h2>
+        {loading && workflows.length === 0 ? (
+          <AdminCardGridSkeleton count={4} columnsClass="md:grid-cols-2" heightClass="h-36" />
+        ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {workflows.map((wf) => (
             <div
@@ -296,6 +300,7 @@ export default function AdminAutomationsPage() {
             </div>
           ))}
         </div>
+        )}
       </section>
 
       {/* Execution History */}

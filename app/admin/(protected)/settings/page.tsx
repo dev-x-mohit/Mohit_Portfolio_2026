@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Check, RefreshCw, Save, Trash2 } from 'lucide-react';
+import { AdminChartSkeleton } from '@/components/admin/AdminSkeletons';
 
 interface SiteSettingsData {
   adminNotificationEmail: string;
@@ -135,7 +136,9 @@ export default function AdminSettingsPage() {
       )}
 
       {/* General & Privacy Settings */}
-      {settings && (
+      {!settings ? (
+        <AdminChartSkeleton heightClass="h-72" />
+      ) : (
         <form
           onSubmit={saveSettings}
           className="space-y-5 rounded-2xl border border-slate-200 bg-white shadow-sm p-6"

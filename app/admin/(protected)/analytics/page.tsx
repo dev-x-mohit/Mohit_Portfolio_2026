@@ -7,6 +7,10 @@ import {
   PerformanceTrendChart,
   TrafficAreaChart,
 } from '@/components/admin/CosmicCharts';
+import {
+  AdminCardGridSkeleton,
+  AdminChartSkeleton,
+} from '@/components/admin/AdminSkeletons';
 
 interface VitalSummary {
   metric: 'LCP' | 'FCP' | 'TTFB' | 'INP' | 'CLS' | 'LOAD';
@@ -197,6 +201,14 @@ export default function AdminAnalyticsPage() {
       </div>
 
       {/* Traffic Over Time */}
+      {loading && !data ? (
+        <>
+          <AdminChartSkeleton heightClass="h-64" />
+          <AdminCardGridSkeleton count={4} />
+          <AdminCardGridSkeleton count={2} columnsClass="lg:grid-cols-2" heightClass="h-56" />
+        </>
+      ) : (
+        <>
       <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6">
         <h2
           className="mb-4 text-xl font-bold text-slate-900"
@@ -631,6 +643,8 @@ export default function AdminAnalyticsPage() {
           </div>
         </div>
       </section>
+        </>
+      )}
     </div>
   );
 }
