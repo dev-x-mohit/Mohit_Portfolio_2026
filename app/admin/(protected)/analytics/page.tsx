@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, Link2, RefreshCw, TrendingDown } from 'lucide-react';
+import { Check, Copy, Download, Link2, RefreshCw, TrendingDown } from 'lucide-react';
 import {
   HorizontalBarList,
+  HourlyActivityChart,
   PerformanceTrendChart,
   TrafficAreaChart,
 } from '@/components/admin/CosmicCharts';
@@ -27,6 +28,37 @@ interface VitalSummary {
 
 interface AnalyticsResponse {
   breakdown: {
+    summary: {
+      totalSessions: number;
+      uniqueVisitors: number;
+      engagedSessions: number;
+      engagementRatePct: number;
+      bounceRatePct: number;
+      returningRatePct: number;
+      avgDurationMs: number;
+      avgPagesPerSession: number;
+      totalLeads: number;
+      conversionRatePct: number;
+    };
+    visitorSplit: {
+      newVisitors: { sessions: number; leads: number; conversionPct: number };
+      returningVisitors: { sessions: number; leads: number; conversionPct: number };
+    };
+    sourceConversion: {
+      source: string;
+      sessions: number;
+      engaged: number;
+      leads: number;
+      engagementPct: number;
+      conversionPct: number;
+    }[];
+    leadPipeline: {
+      byStatus: { status: string; count: number }[];
+      byProjectType: { projectType: string; count: number }[];
+      byBudget: { budget: string; count: number }[];
+    };
+    peakHours: { hour: number; label: string; sessions: number; leads: number }[];
+    weekdayDistribution: { day: string; sessions: number; leads: number }[];
     trafficSeries: {
       date: string;
       sessions: number;
@@ -77,6 +109,15 @@ interface AnalyticsResponse {
       loadP75: number | null;
     }[];
   };
+}
+
+function formatDuration(ms: number): string {
+  if (!ms || ms <= 0) return '0s';
+  const totalSec = Math.round(ms / 1000);
+  if (totalSec < 60) return `${totalSec}s`;
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
 }
 
 export default function AdminAnalyticsPage() {
@@ -148,15 +189,37 @@ export default function AdminAnalyticsPage() {
   const f = data?.funnel;
   const perf = data?.performance;
 
+  const exportCsvReport = () => {
+    if (!b) return;
+    const rows = [
+      ['Date', 'Sessions', 'Unique Visitors', 'Engaged', 'Leads'],
+      ...b.trafficSeries.map((pt) => [
+        pt.date,
+        String(pt.sessions),
+        String(pt.uniqueVisitors),
+        String(pt.engaged),
+        String(pt.leads),
+      ]),
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${v.replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `portfolio-analytics-${range}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <p className="font-mono text-sm uppercase tracking-[0.2em] text-sky-700">
             [ 02 / VISITOR INTELLIGENCE ]
           </p>
           <h1
-            className="mt-1 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl"
+            className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl md:text-4xl"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             Analytics &amp; Conversion Funnels
@@ -164,13 +227,13 @@ export default function AdminAnalyticsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white shadow-sm p-1">
+          <div className="flex flex-wrap rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
             {(['today', '7d', '30d', '90d'] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRange(r)}
-                className={`rounded-lg px-3 py-1.5 font-mono text-sm uppercase ${
+                className={`rounded-lg px-2.5 py-1.5 font-mono text-xs uppercase sm:px-3 sm:text-sm ${
                   range === r
                     ? 'bg-indigo-600 text-white'
                     : 'text-slate-600 hover:text-slate-900'
@@ -186,13 +249,23 @@ export default function AdminAnalyticsPage() {
             placeholder="Filter UTM campaign..."
             value={campaign}
             onChange={(e) => setCampaign(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white shadow-sm px-3 py-2 font-mono text-sm text-slate-900 placeholder:text-slate-600/50"
+            className="w-full min-w-[160px] flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 shadow-sm placeholder:text-slate-600/50 sm:w-52 sm:flex-none"
           />
 
           <button
             type="button"
+            onClick={exportCsvReport}
+            disabled={!b}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-sky-700 shadow-sm hover:border-indigo-300 disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </button>
+
+          <button
+            type="button"
             onClick={load}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white shadow-sm px-3 py-2 font-mono text-sm text-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-800 shadow-sm hover:border-indigo-300"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -209,7 +282,54 @@ export default function AdminAnalyticsPage() {
         </>
       ) : (
         <>
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="font-mono text-xs uppercase tracking-wider text-slate-500">Sessions</p>
+          <p className="mt-1 text-2xl font-bold text-slate-900" style={{ fontFamily: 'var(--font-display)' }}>
+            {b?.summary?.totalSessions ?? 0}
+          </p>
+          <p className="font-mono text-xs text-slate-500">{b?.summary?.uniqueVisitors ?? 0} unique</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="font-mono text-xs uppercase tracking-wider text-slate-500">Engagement Rate</p>
+          <p className="mt-1 text-2xl font-bold text-indigo-700" style={{ fontFamily: 'var(--font-display)' }}>
+            {b?.summary?.engagementRatePct ?? 0}%
+          </p>
+          <p className="font-mono text-xs text-slate-500">{b?.summary?.engagedSessions ?? 0} engaged</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="font-mono text-xs uppercase tracking-wider text-slate-500">Bounce Rate</p>
+          <p className="mt-1 text-2xl font-bold text-slate-900" style={{ fontFamily: 'var(--font-display)' }}>
+            {b?.summary?.bounceRatePct ?? 0}%
+          </p>
+          <p className="font-mono text-xs text-slate-500">Single-page exit</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="font-mono text-xs uppercase tracking-wider text-slate-500">Avg Duration</p>
+          <p className="mt-1 text-2xl font-bold text-slate-900" style={{ fontFamily: 'var(--font-display)' }}>
+            {formatDuration(b?.summary?.avgDurationMs ?? 0)}
+          </p>
+          <p className="font-mono text-xs text-slate-500">{b?.summary?.avgPagesPerSession ?? 0} pages/ses</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="font-mono text-xs uppercase tracking-wider text-slate-500">Returning</p>
+          <p className="mt-1 text-2xl font-bold text-sky-700" style={{ fontFamily: 'var(--font-display)' }}>
+            {b?.summary?.returningRatePct ?? 0}%
+          </p>
+          <p className="font-mono text-xs text-slate-500">
+            {b?.visitorSplit?.returningVisitors.sessions ?? 0} sessions
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="font-mono text-xs uppercase tracking-wider text-slate-500">Lead Conv.</p>
+          <p className="mt-1 text-2xl font-bold text-orange-600" style={{ fontFamily: 'var(--font-display)' }}>
+            {b?.summary?.conversionRatePct ?? 0}%
+          </p>
+          <p className="font-mono text-xs text-slate-500">{b?.summary?.totalLeads ?? 0} leads</p>
+        </div>
+      </section>
+
+      <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <h2
           className="mb-4 text-xl font-bold text-slate-900"
           style={{ fontFamily: 'var(--font-display)' }}
@@ -235,10 +355,12 @@ export default function AdminAnalyticsPage() {
           </div>
 
           {f?.biggestDropOff && (
-            <div className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 font-mono text-sm text-rose-700">
-              <TrendingDown className="h-3.5 w-3.5" />
-              Biggest drop-off: {f.biggestDropOff.from} → {f.biggestDropOff.to} (
-              -{f.biggestDropOff.dropOffPct}%)
+            <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 font-mono text-xs sm:text-sm text-rose-700">
+              <TrendingDown className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                Biggest drop-off: {f.biggestDropOff.from} → {f.biggestDropOff.to} (
+                -{f.biggestDropOff.dropOffPct}%)
+              </span>
             </div>
           )}
         </div>
@@ -285,7 +407,7 @@ export default function AdminAnalyticsPage() {
 
       {/* Breakdown Grid */}
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-sky-700">
             Traffic Sources
           </h3>
@@ -298,7 +420,7 @@ export default function AdminAnalyticsPage() {
           />
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-indigo-600">
             Popular Projects
           </h3>
@@ -312,7 +434,7 @@ export default function AdminAnalyticsPage() {
           />
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-violet-700">
             Section Engagement
           </h3>
@@ -325,7 +447,7 @@ export default function AdminAnalyticsPage() {
           />
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-sky-700">
             Top Landing Pages
           </h3>
@@ -338,7 +460,22 @@ export default function AdminAnalyticsPage() {
           />
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-rose-700">
+            Top Exit Pages
+          </h3>
+          <HorizontalBarList
+            accent="#E11D48"
+            emptyLabel="Exit page telemetry will appear as sessions end."
+            items={(b?.exitPages || []).map((p) => ({
+              label: p.path,
+              value: p.count,
+              sub: 'exits',
+            }))}
+          />
+        </div>
+
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-indigo-600">
             CTA &amp; Link Performance
           </h3>
@@ -352,22 +489,183 @@ export default function AdminAnalyticsPage() {
           />
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:col-span-2 xl:col-span-3">
           <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-violet-700">
             Devices &amp; Browsers
           </h3>
-          <HorizontalBarList
-            accent="#4F46E5"
-            items={[
-              ...(b?.devices || []).map((d) => ({
+          <div className="grid gap-6 md:grid-cols-2">
+            <HorizontalBarList
+              accent="#4F46E5"
+              items={(b?.devices || []).map((d) => ({
                 label: `Device: ${d.device}`,
                 value: d.count,
-              })),
-              ...(b?.browsers || []).slice(0, 4).map((br) => ({
+              }))}
+            />
+            <HorizontalBarList
+              accent="#0284C7"
+              items={(b?.browsers || []).slice(0, 6).map((br) => ({
                 label: `Browser: ${br.browser}`,
                 value: br.count,
-              })),
-            ]}
+              }))}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Source Conversion Efficiency & Visitor Cohort Split */}
+      <section className="grid gap-4 lg:grid-cols-5">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-3">
+          <h3 className="mb-1 font-mono text-sm uppercase tracking-wider text-indigo-600">
+            Source Conversion Efficiency
+          </h3>
+          <p className="mb-4 text-xs text-slate-500">
+            Engagement and lead conversion rate across traffic referrers
+          </p>
+          {!b?.sourceConversion || b.sourceConversion.length === 0 ? (
+            <div className="flex h-36 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 font-mono text-sm text-slate-500">
+              No referrer conversion data recorded yet.
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {b.sourceConversion.map((src) => (
+                <div
+                  key={src.source}
+                  className="flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-sm font-semibold capitalize text-slate-900">
+                      {src.source}
+                    </span>
+                    <span className="font-mono text-xs text-slate-500">
+                      {src.sessions} sessions
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
+                    <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-indigo-700">
+                      {src.engagementPct}% engaged
+                    </span>
+                    <span className="rounded-md bg-orange-50 px-2 py-0.5 text-orange-700">
+                      {src.leads} leads ({src.conversionPct}%)
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+          <h3 className="mb-1 font-mono text-sm uppercase tracking-wider text-sky-700">
+            New vs Returning Cohort
+          </h3>
+          <p className="mb-4 text-xs text-slate-500">
+            Conversion comparison between first-time and repeat visitors
+          </p>
+          <div className="space-y-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs uppercase text-slate-600">New Visitors</span>
+                <span className="font-mono text-xs font-semibold text-indigo-700">
+                  {b?.visitorSplit?.newVisitors.conversionPct ?? 0}% conv
+                </span>
+              </div>
+              <div className="mt-1.5 flex items-baseline justify-between">
+                <span className="text-2xl font-bold text-slate-900">
+                  {b?.visitorSplit?.newVisitors.sessions ?? 0}
+                </span>
+                <span className="font-mono text-xs text-slate-600">
+                  {b?.visitorSplit?.newVisitors.leads ?? 0} leads
+                </span>
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs uppercase text-slate-600">Returning Visitors</span>
+                <span className="font-mono text-xs font-semibold text-sky-700">
+                  {b?.visitorSplit?.returningVisitors.conversionPct ?? 0}% conv
+                </span>
+              </div>
+              <div className="mt-1.5 flex items-baseline justify-between">
+                <span className="text-2xl font-bold text-slate-900">
+                  {b?.visitorSplit?.returningVisitors.sessions ?? 0}
+                </span>
+                <span className="font-mono text-xs text-slate-600">
+                  {b?.visitorSplit?.returningVisitors.leads ?? 0} leads
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Peak Activity Windows */}
+      <section className="grid gap-4 lg:grid-cols-5">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-3">
+          <h3 className="mb-1 font-mono text-sm uppercase tracking-wider text-indigo-600">
+            Peak Activity by Hour (UTC)
+          </h3>
+          <p className="mb-4 text-xs text-slate-500">
+            24-hour session distribution with lead-converting hours highlighted
+          </p>
+          <HourlyActivityChart data={b?.peakHours || []} />
+        </div>
+
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-sky-700">
+            Traffic by Day of Week
+          </h3>
+          <HorizontalBarList
+            accent="#0284C7"
+            items={(b?.weekdayDistribution || []).map((w) => ({
+              label: w.day,
+              value: w.sessions,
+              sub: w.leads > 0 ? `${w.leads} leads` : undefined,
+            }))}
+          />
+        </div>
+      </section>
+
+      {/* Lead Pipeline Intelligence */}
+      <section className="grid gap-4 md:grid-cols-3">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-indigo-600">
+            Leads by Status
+          </h3>
+          <HorizontalBarList
+            accent="#4F46E5"
+            emptyLabel="No leads in this date window."
+            items={(b?.leadPipeline?.byStatus || []).map((s) => ({
+              label: s.status,
+              value: s.count,
+            }))}
+          />
+        </div>
+
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-orange-600">
+            Leads by Project Type
+          </h3>
+          <HorizontalBarList
+            accent="#EA580C"
+            emptyLabel="No leads in this date window."
+            items={(b?.leadPipeline?.byProjectType || []).map((p) => ({
+              label: p.projectType,
+              value: p.count,
+            }))}
+          />
+        </div>
+
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-violet-700">
+            Leads by Budget Range
+          </h3>
+          <HorizontalBarList
+            accent="#7C3AED"
+            emptyLabel="No leads in this date window."
+            items={(b?.leadPipeline?.byBudget || []).map((bg) => ({
+              label: bg.budget,
+              value: bg.count,
+            }))}
           />
         </div>
       </section>
@@ -498,7 +796,7 @@ export default function AdminAnalyticsPage() {
           </div>
 
           <div className="mt-4 flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <code className="truncate font-mono text-sm text-indigo-700" title={builtTrackedUrl}>
+            <code className="min-w-0 break-all font-mono text-sm text-indigo-700 sm:truncate" title={builtTrackedUrl}>
               {builtTrackedUrl}
             </code>
             <button
@@ -607,14 +905,14 @@ export default function AdminAnalyticsPage() {
         </div>
 
         <div className="grid gap-4 lg:grid-cols-5">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 lg:col-span-3">
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/50 p-4 lg:col-span-3">
             <h3 className="mb-3 font-mono text-sm uppercase tracking-wider text-sky-700">
               P75 Latency Trend (LCP / FCP / TTFB)
             </h3>
             <PerformanceTrendChart data={perf?.series || []} />
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 lg:col-span-2">
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/50 p-4 lg:col-span-2">
             <h3 className="mb-3 font-mono text-sm uppercase tracking-wider text-violet-700">
               Performance by Route (P75)
             </h3>
@@ -623,12 +921,12 @@ export default function AdminAnalyticsPage() {
                 {perf.byRoute.map((r) => (
                   <div
                     key={r.path}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/60 bg-slate-200 px-3 py-2 font-mono text-sm"
+                    className="flex flex-col gap-1 rounded-lg border border-slate-200/60 bg-slate-100 px-3 py-2 font-mono text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-2"
                   >
                     <span className="truncate text-slate-800" title={r.path}>
                       {r.path}
                     </span>
-                    <span className="shrink-0 text-sm text-slate-600">
+                    <span className="shrink-0 text-xs sm:text-sm text-slate-600">
                       LCP {r.lcpP75 !== null ? `${r.lcpP75}ms` : '—'} · TTFB{' '}
                       {r.ttfbP75 !== null ? `${r.ttfbP75}ms` : '—'}
                     </span>

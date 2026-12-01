@@ -149,7 +149,7 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-base text-slate-900">
+    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-base text-slate-900">
       {/* Subtle Light Ambient Backdrop */}
       <div
         aria-hidden="true"
@@ -157,11 +157,11 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
       />
 
       {/* Mobile Header */}
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3.5 backdrop-blur-md lg:hidden">
-        <div className="flex items-center gap-2.5">
-          <Activity className="h-5 w-5 text-indigo-600" />
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Activity className="h-5 w-5 shrink-0 text-indigo-600" />
           <span
-            className="text-base font-bold text-slate-900"
+            className="truncate text-base font-bold text-slate-900"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             OPS CONSOLE
@@ -170,7 +170,7 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
-          className="rounded-lg border border-slate-200 p-2 text-slate-800 hover:bg-slate-100"
+          className="shrink-0 rounded-lg border border-slate-200 p-2 text-slate-800 hover:bg-slate-100"
           aria-label="Open navigation"
         >
           <Menu className="h-5 w-5" />
@@ -184,7 +184,7 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
             className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 w-72 border-r border-slate-200 bg-white shadow-xl">
+          <aside className="relative z-10 h-full w-72 max-w-[85vw] overflow-y-auto border-r border-slate-200 bg-white shadow-xl">
             {SidebarContent}
           </aside>
         </div>
@@ -192,12 +192,12 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
 
       <div className="relative z-10 mx-auto flex max-w-[1600px]">
         {/* Desktop Sidebar */}
-        <aside className="sticky top-0 hidden h-screen w-72 shrink-0 border-r border-slate-200 bg-white lg:block">
+        <aside className="sticky top-0 hidden h-screen w-72 shrink-0 overflow-y-auto border-r border-slate-200 bg-white lg:block">
           {SidebarContent}
         </aside>
 
         {/* Main Content */}
-        <main className="min-w-0 flex-1 p-5 md:p-8">{children}</main>
+        <main className="min-w-0 flex-1 p-3.5 sm:p-5 md:p-8">{children}</main>
       </div>
     </div>
   );

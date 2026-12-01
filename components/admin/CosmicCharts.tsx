@@ -41,10 +41,10 @@ export function TrafficAreaChart({ data }: { data: TrafficPoint[] }) {
   const lineUnique = points.map((p) => `${p.x},${p.yUnique}`).join(' ');
 
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="w-full">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="h-60 w-full min-w-[460px]"
+        className="h-auto min-h-[170px] w-full sm:h-60"
         role="img"
         aria-label="Traffic over time chart"
       >
@@ -218,10 +218,10 @@ export function PerformanceTrendChart({ data }: { data: PerformancePoint[] }) {
   const ttfbLine = buildPolyline('ttfbMs');
 
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="w-full">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="h-60 w-full min-w-[460px]"
+        className="h-auto min-h-[170px] w-full sm:h-60"
         role="img"
         aria-label="Core Web Vitals P75 latency trend chart"
       >
@@ -327,7 +327,7 @@ export function PerformanceTrendChart({ data }: { data: PerformancePoint[] }) {
         )}
       </svg>
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-6 font-mono text-xs text-slate-600">
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-6 gap-y-1.5 font-mono text-xs text-slate-600">
         <span className="inline-flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full bg-[#EA580C]" /> LCP P75 (ms)
         </span>
@@ -336,6 +336,69 @@ export function PerformanceTrendChart({ data }: { data: PerformancePoint[] }) {
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full bg-[#059669]" /> TTFB P75 (ms)
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export interface HourlyActivityPoint {
+  hour: number;
+  label: string;
+  sessions: number;
+  leads: number;
+}
+
+export function HourlyActivityChart({ data }: { data: HourlyActivityPoint[] }) {
+  const totalSessions = data.reduce((sum, d) => sum + d.sessions, 0);
+  if (!data || data.length === 0 || totalSessions === 0) {
+    return (
+      <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 font-mono text-sm text-slate-500">
+        No hourly session activity recorded yet.
+      </div>
+    );
+  }
+
+  const maxSessions = Math.max(1, ...data.map((d) => d.sessions));
+
+  return (
+    <div>
+      <div className="grid h-40 grid-cols-12 items-end gap-1 sm:grid-cols-24 sm:gap-1.5">
+        {data.map((pt) => {
+          const heightPct = pt.sessions === 0 ? 4 : Math.max(10, Math.round((pt.sessions / maxSessions) * 100));
+          return (
+            <div
+              key={pt.hour}
+              className="group relative flex h-full flex-col items-center justify-end"
+              title={`${pt.label} UTC: ${pt.sessions} sessions, ${pt.leads} leads`}
+            >
+              <div
+                className={`w-full rounded-t-md transition-all ${
+                  pt.leads > 0
+                    ? 'bg-gradient-to-t from-indigo-600 to-orange-500'
+                    : pt.sessions > 0
+                      ? 'bg-indigo-500/85 hover:bg-indigo-600'
+                      : 'bg-slate-100'
+                }`}
+                style={{ height: `${heightPct}%` }}
+              />
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-2 flex items-center justify-between font-mono text-[11px] text-slate-500">
+        <span>00:00 UTC</span>
+        <span>06:00</span>
+        <span>12:00</span>
+        <span>18:00</span>
+        <span>23:00</span>
+      </div>
+      <div className="mt-2.5 flex flex-wrap items-center gap-4 font-mono text-xs text-slate-600">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-indigo-500" /> Sessions
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-gradient-to-t from-indigo-600 to-orange-500" /> Includes Leads
         </span>
       </div>
     </div>

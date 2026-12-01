@@ -100,7 +100,8 @@ export async function getOverviewMetrics(window: DateRangeWindow) {
     engagedCurr,
     engagedPrev,
     returningCurr,
-    avgDurationCurr,
+    bouncedCurr,
+    sessionAveragesCurr,
     leadsCurr,
     leadsPrev,
     qualifiedCurr,
@@ -127,9 +128,12 @@ export async function getOverviewMetrics(window: DateRangeWindow) {
     prisma.analyticsSession.count({ where: { ...sessionWhereCurrent, engaged: true } }),
     prisma.analyticsSession.count({ where: { ...sessionWherePrev, engaged: true } }),
     prisma.analyticsSession.count({ where: { ...sessionWhereCurrent, isReturning: true } }),
+    prisma.analyticsSession.count({
+      where: { ...sessionWhereCurrent, engaged: false, pageViewCount: { lte: 1 } },
+    }),
     prisma.analyticsSession.aggregate({
       where: sessionWhereCurrent,
-      _avg: { engagementDurationMs: true },
+      _avg: { engagementDurationMs: true, pageViewCount: true },
     }),
     prisma.lead.count({
       where: { createdAt: { gte: window.start, lte: window.end }, archivedAt: null },
@@ -203,13 +207,33 @@ export async function getOverviewMetrics(window: DateRangeWindow) {
       ? Math.round((leadsPrev / totalSessionsPrev) * 1000) / 10
       : 0;
 
+  const engagementRatePct =
+    totalSessionsCurr > 0
+      ? Math.round((engagedCurr / totalSessionsCurr) * 1000) / 10
+      : 0;
+  const bounceRatePct =
+    totalSessionsCurr > 0
+      ? Math.round((bouncedCurr / totalSessionsCurr) * 1000) / 10
+      : 0;
+  const returningRatePct =
+    totalSessionsCurr > 0
+      ? Math.round((returningCurr / totalSessionsCurr) * 1000) / 10
+      : 0;
+
   return {
     totalVisitors: withDelta(totalSessionsCurr, totalSessionsPrev),
     uniqueVisitors: withDelta(uniqueCurr, uniquePrev),
     totalSessions: withDelta(totalSessionsCurr, totalSessionsPrev),
     engagedSessions: withDelta(engagedCurr, engagedPrev),
     returningVisitors: returningCurr,
-    avgEngagementDurationMs: Math.round(avgDurationCurr._avg.engagementDurationMs ?? 0),
+    returningRatePct,
+    engagementRatePct,
+    bounceRatePct,
+    avgPagesPerSession:
+      Math.round((sessionAveragesCurr._avg.pageViewCount ?? 0) * 10) / 10,
+    avgEngagementDurationMs: Math.round(
+      sessionAveragesCurr._avg.engagementDurationMs ?? 0
+    ),
     contactSubmissions: withDelta(leadsCurr, leadsPrev),
     qualifiedLeads: withDelta(qualifiedCurr, qualifiedPrev),
     conversionRate: withDelta(convRateCurr, convRatePrev),
@@ -220,16 +244,40 @@ export async function getOverviewMetrics(window: DateRangeWindow) {
   };
 }
 
-export async function getAnalyticsBreakdown(window: DateRangeWindow) {
+export async function getAnalyticsBreakdown(
+  window: DateRangeWindow,
+  campaignFilter?: string | null
+) {
+  const cleanCampaign = campaignFilter?.trim() || null;
   const sessionWhere = {
     startedAt: { gte: window.start, lte: window.end },
     isBot: false,
     isInternal: false,
+    ...(cleanCampaign ? { utmCampaign: cleanCampaign } : {}),
+  };
+
+  const leadWhere = {
+    createdAt: { gte: window.start, lte: window.end },
+    archivedAt: null,
+    ...(cleanCampaign
+      ? {
+          OR: [
+            { lastTouchCampaign: cleanCampaign },
+            { firstTouchCampaign: cleanCampaign },
+          ],
+        }
+      : {}),
+  };
+
+  const eventSessionFilter = {
+    isBot: false,
+    isInternal: false,
+    ...(cleanCampaign ? { utmCampaign: cleanCampaign } : {}),
   };
 
   const [
-    sessionsForSeries,
-    leadsForSeries,
+    sessionsForAnalysis,
+    leadsForAnalysis,
     sources,
     landingPages,
     exitPages,
@@ -242,12 +290,27 @@ export async function getAnalyticsBreakdown(window: DateRangeWindow) {
   ] = await Promise.all([
     prisma.analyticsSession.findMany({
       where: sessionWhere,
-      select: { startedAt: true, visitorToken: true, engaged: true },
+      select: {
+        id: true,
+        startedAt: true,
+        visitorToken: true,
+        engaged: true,
+        isReturning: true,
+        engagementDurationMs: true,
+        pageViewCount: true,
+        referrerCategory: true,
+        leads: { select: { id: true } },
+      },
       orderBy: { startedAt: 'asc' },
     }),
     prisma.lead.findMany({
-      where: { createdAt: { gte: window.start, lte: window.end }, archivedAt: null },
-      select: { createdAt: true },
+      where: leadWhere,
+      select: {
+        createdAt: true,
+        status: true,
+        projectType: true,
+        budgetRange: true,
+      },
       orderBy: { createdAt: 'asc' },
     }),
     prisma.analyticsSession.groupBy({
@@ -285,7 +348,7 @@ export async function getAnalyticsBreakdown(window: DateRangeWindow) {
         name: 'project_view',
         projectSlug: { not: null },
         createdAt: { gte: window.start, lte: window.end },
-        session: { isBot: false, isInternal: false },
+        session: eventSessionFilter,
       },
       _count: { _all: true },
       orderBy: { _count: { projectSlug: 'desc' } },
@@ -297,7 +360,7 @@ export async function getAnalyticsBreakdown(window: DateRangeWindow) {
         name: 'section_view',
         sectionId: { not: null },
         createdAt: { gte: window.start, lte: window.end },
-        session: { isBot: false, isInternal: false },
+        session: eventSessionFilter,
       },
       _count: { _all: true },
       orderBy: { _count: { sectionId: 'desc' } },
@@ -309,7 +372,7 @@ export async function getAnalyticsBreakdown(window: DateRangeWindow) {
         name: { in: ['contact_cta_click', 'resume_download', 'social_link_click', 'project_link_click'] },
         ctaId: { not: null },
         createdAt: { gte: window.start, lte: window.end },
-        session: { isBot: false, isInternal: false },
+        session: eventSessionFilter,
       },
       _count: { _all: true },
       orderBy: { _count: { ctaId: 'desc' } },
@@ -327,14 +390,43 @@ export async function getAnalyticsBreakdown(window: DateRangeWindow) {
     }),
   ]);
 
-  // Bucket daily traffic & leads
+  // Bucket daily traffic & leads + compute deeper engagement, cohort & time-of-day analytics
   const dailyMap = new Map<
     string,
     { date: string; sessions: number; uniqueVisitors: number; leads: number; engaged: number }
   >();
   const dayVisitors = new Map<string, Set<string>>();
+  const uniqueVisitorSet = new Set<string>();
 
-  for (const s of sessionsForSeries) {
+  const sourceEfficiencyMap = new Map<
+    string,
+    { source: string; sessions: number; engaged: number; leads: number }
+  >();
+
+  const hourlyBuckets = Array.from({ length: 24 }, (_, hour) => ({
+    hour,
+    label: `${String(hour).padStart(2, '0')}:00`,
+    sessions: 0,
+    leads: 0,
+  }));
+
+  const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const weekdayBuckets = weekdayNames.map((day) => ({
+    day,
+    sessions: 0,
+    leads: 0,
+  }));
+
+  let engagedCount = 0;
+  let bouncedCount = 0;
+  let returningSessions = 0;
+  let returningLeads = 0;
+  let newSessions = 0;
+  let newLeads = 0;
+  let totalDurationMs = 0;
+  let totalPageViews = 0;
+
+  for (const s of sessionsForAnalysis) {
     const day = s.startedAt.toISOString().slice(0, 10);
     if (!dailyMap.has(day)) {
       dailyMap.set(day, { date: day, sessions: 0, uniqueVisitors: 0, leads: 0, engaged: 0 });
@@ -345,21 +437,123 @@ export async function getAnalyticsBreakdown(window: DateRangeWindow) {
     if (s.engaged) row.engaged += 1;
     dayVisitors.get(day)!.add(s.visitorToken);
     row.uniqueVisitors = dayVisitors.get(day)!.size;
+    uniqueVisitorSet.add(s.visitorToken);
+
+    if (s.engaged) engagedCount += 1;
+    if (!s.engaged && s.pageViewCount <= 1) bouncedCount += 1;
+    totalDurationMs += s.engagementDurationMs;
+    totalPageViews += s.pageViewCount;
+
+    const leadCount = s.leads.length;
+    if (s.isReturning) {
+      returningSessions += 1;
+      returningLeads += leadCount;
+    } else {
+      newSessions += 1;
+      newLeads += leadCount;
+    }
+
+    const srcKey = s.referrerCategory || 'direct';
+    if (!sourceEfficiencyMap.has(srcKey)) {
+      sourceEfficiencyMap.set(srcKey, { source: srcKey, sessions: 0, engaged: 0, leads: 0 });
+    }
+    const srcEntry = sourceEfficiencyMap.get(srcKey)!;
+    srcEntry.sessions += 1;
+    if (s.engaged) srcEntry.engaged += 1;
+    srcEntry.leads += leadCount;
+
+    const utcHour = s.startedAt.getUTCHours();
+    hourlyBuckets[utcHour].sessions += 1;
+    const utcDay = s.startedAt.getUTCDay();
+    weekdayBuckets[utcDay].sessions += 1;
   }
 
-  for (const l of leadsForSeries) {
+  const statusMap = new Map<string, number>();
+  const projectTypeMap = new Map<string, number>();
+  const budgetMap = new Map<string, number>();
+
+  for (const l of leadsForAnalysis) {
     const day = l.createdAt.toISOString().slice(0, 10);
     if (!dailyMap.has(day)) {
       dailyMap.set(day, { date: day, sessions: 0, uniqueVisitors: 0, leads: 0, engaged: 0 });
     }
     dailyMap.get(day)!.leads += 1;
+
+    hourlyBuckets[l.createdAt.getUTCHours()].leads += 1;
+    weekdayBuckets[l.createdAt.getUTCDay()].leads += 1;
+
+    statusMap.set(l.status, (statusMap.get(l.status) ?? 0) + 1);
+    projectTypeMap.set(l.projectType, (projectTypeMap.get(l.projectType) ?? 0) + 1);
+    const budgetKey = l.budgetRange?.trim() || 'Unspecified';
+    budgetMap.set(budgetKey, (budgetMap.get(budgetKey) ?? 0) + 1);
   }
+
+  const totalSessions = sessionsForAnalysis.length;
+  const totalLeads = leadsForAnalysis.length;
 
   const trafficSeries = Array.from(dailyMap.values()).sort((a, b) =>
     a.date.localeCompare(b.date)
   );
 
+  const sourceConversion = Array.from(sourceEfficiencyMap.values())
+    .map((s) => ({
+      ...s,
+      engagementPct: s.sessions > 0 ? Math.round((s.engaged / s.sessions) * 1000) / 10 : 0,
+      conversionPct: s.sessions > 0 ? Math.round((s.leads / s.sessions) * 1000) / 10 : 0,
+    }))
+    .sort((a, b) => b.sessions - a.sessions);
+
   return {
+    summary: {
+      totalSessions,
+      uniqueVisitors: uniqueVisitorSet.size,
+      engagedSessions: engagedCount,
+      engagementRatePct:
+        totalSessions > 0 ? Math.round((engagedCount / totalSessions) * 1000) / 10 : 0,
+      bounceRatePct:
+        totalSessions > 0 ? Math.round((bouncedCount / totalSessions) * 1000) / 10 : 0,
+      returningRatePct:
+        totalSessions > 0 ? Math.round((returningSessions / totalSessions) * 1000) / 10 : 0,
+      avgDurationMs: totalSessions > 0 ? Math.round(totalDurationMs / totalSessions) : 0,
+      avgPagesPerSession:
+        totalSessions > 0 ? Math.round((totalPageViews / totalSessions) * 10) / 10 : 0,
+      totalLeads,
+      conversionRatePct:
+        totalSessions > 0 ? Math.round((totalLeads / totalSessions) * 1000) / 10 : 0,
+    },
+    visitorSplit: {
+      newVisitors: {
+        sessions: newSessions,
+        leads: newLeads,
+        conversionPct:
+          newSessions > 0 ? Math.round((newLeads / newSessions) * 1000) / 10 : 0,
+      },
+      returningVisitors: {
+        sessions: returningSessions,
+        leads: returningLeads,
+        conversionPct:
+          returningSessions > 0
+            ? Math.round((returningLeads / returningSessions) * 1000) / 10
+            : 0,
+      },
+    },
+    sourceConversion,
+    leadPipeline: {
+      byStatus: Array.from(statusMap.entries())
+        .map(([status, count]) => ({ status, count }))
+        .sort((a, b) => b.count - a.count),
+      byProjectType: Array.from(projectTypeMap.entries())
+        .map(([projectType, count]) => ({ projectType, count }))
+        .sort((a, b) => b.count - a.count),
+      byBudget: Array.from(budgetMap.entries())
+        .map(([budget, count]) => ({ budget, count }))
+        .sort((a, b) => b.count - a.count),
+    },
+    peakHours: hourlyBuckets,
+    weekdayDistribution: [
+      ...weekdayBuckets.slice(1),
+      weekdayBuckets[0],
+    ],
     trafficSeries,
     sources: sources.map((s) => ({ source: s.referrerCategory, count: s._count._all })),
     landingPages: landingPages.map((p) => ({ path: p.landingPage, count: p._count._all })),

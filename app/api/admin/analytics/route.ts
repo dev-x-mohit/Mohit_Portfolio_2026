@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   const window = resolveDateRange(preset, start, end);
 
   const [breakdown, funnel, performance] = await Promise.all([
-    getAnalyticsBreakdown(window),
+    getAnalyticsBreakdown(window, campaign),
     getConversionFunnel(window, campaign),
     getPerformanceMetrics(window),
   ]);

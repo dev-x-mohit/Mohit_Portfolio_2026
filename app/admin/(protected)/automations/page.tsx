@@ -243,12 +243,12 @@ export default function AdminAutomationsPage() {
           {workflows.map((wf) => (
             <div
               key={wf.id}
-              className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5"
+              className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-slate-900">{wf.name}</h3>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="break-words font-semibold text-slate-900">{wf.name}</h3>
                     <span
                       className={`rounded-full px-2 py-0.5 font-mono text-sm ${
                         wf.enabled
@@ -316,8 +316,52 @@ export default function AdminAutomationsPage() {
             No workflow executions recorded yet.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <>
+            {/* Mobile Execution Cards */}
+            <div className="space-y-3 md:hidden">
+              {executions.map((ex) => (
+                <div
+                  key={ex.id}
+                  className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 text-sm"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-slate-900">{ex.workflow?.name}</p>
+                      <p className="font-mono text-xs text-sky-700">
+                        {ex.lead?.submissionReference || '—'} · {ex.attempts}/{ex.maxAttempts} attempts
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-xs ${
+                        ex.status === 'succeeded'
+                          ? 'bg-emerald-50 border border-emerald-200 text-emerald-700'
+                          : ex.status === 'failed'
+                            ? 'bg-rose-50 border border-rose-200 text-rose-700'
+                            : 'bg-amber-500/15 text-amber-700'
+                      }`}
+                    >
+                      {ex.status.toUpperCase()}
+                    </span>
+                  </div>
+                  <p className="mt-2 break-words text-xs text-slate-600">
+                    {ex.errorMessage || 'Completed cleanly'}
+                  </p>
+                  {ex.status !== 'succeeded' && (
+                    <button
+                      type="button"
+                      onClick={() => retryExecution(ex.id)}
+                      className="mt-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-xs text-indigo-600"
+                    >
+                      Retry
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Execution Table */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 font-mono text-sm uppercase text-slate-600">
                 <tr>
                   <th className="py-2 pr-4">Workflow</th>
@@ -372,6 +416,7 @@ export default function AdminAutomationsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
 
@@ -394,13 +439,13 @@ export default function AdminAutomationsPage() {
                 key={d.id}
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5"
               >
-                <div>
-                  <p className="font-medium text-slate-900">{d.subject}</p>
-                  <p className="font-mono text-sm text-slate-600">
+                <div className="min-w-0 flex-1">
+                  <p className="break-words font-medium text-slate-900">{d.subject}</p>
+                  <p className="break-all font-mono text-xs sm:text-sm text-slate-600">
                     {d.templateKey} → {d.recipientEmail} · Provider: {d.provider}
                   </p>
                   {d.errorMessage && (
-                    <p className="mt-0.5 font-mono text-sm text-rose-700">
+                    <p className="mt-0.5 break-words font-mono text-xs sm:text-sm text-rose-700">
                       {d.errorMessage}
                     </p>
                   )}
@@ -425,7 +470,7 @@ export default function AdminAutomationsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
           <form
             onSubmit={createWorkflow}
-            className="w-full max-w-lg space-y-4 rounded-3xl border border-slate-200 bg-slate-50 p-6"
+            className="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-3xl border border-slate-200 bg-slate-50 p-5 sm:p-6"
           >
             <div className="flex items-center justify-between">
               <h2

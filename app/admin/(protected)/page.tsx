@@ -32,6 +32,10 @@ interface OverviewPayload {
     totalSessions: MetricWithDelta;
     engagedSessions: MetricWithDelta;
     returningVisitors: number;
+    returningRatePct: number;
+    engagementRatePct: number;
+    bounceRatePct: number;
+    avgPagesPerSession: number;
     avgEngagementDurationMs: number;
     contactSubmissions: MetricWithDelta;
     qualifiedLeads: MetricWithDelta;
@@ -66,6 +70,15 @@ const RANGE_OPTIONS = [
   { key: '90d', label: '90D' },
   { key: 'custom', label: 'Custom' },
 ] as const;
+
+function formatDuration(ms: number): string {
+  if (!ms || ms <= 0) return '0s';
+  const totalSec = Math.round(ms / 1000);
+  if (totalSec < 60) return `${totalSec}s`;
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
+}
 
 function DeltaBadge({ delta }: { delta: number | null }) {
   if (delta === null) {
@@ -203,13 +216,13 @@ export default function AdminOverviewPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white shadow-sm p-1">
+          <div className="flex flex-wrap rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
             {RANGE_OPTIONS.map((opt) => (
               <button
                 key={opt.key}
                 type="button"
                 onClick={() => setRange(opt.key)}
-                className={`rounded-lg px-3 py-1.5 font-mono text-sm transition-colors ${
+                className={`rounded-lg px-2.5 py-1.5 font-mono text-xs sm:px-3 sm:text-sm transition-colors ${
                   range === opt.key
                     ? 'bg-indigo-600 text-white'
                     : 'text-slate-600 hover:text-slate-900'
@@ -221,7 +234,7 @@ export default function AdminOverviewPage() {
           </div>
 
           {range === 'custom' && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 type="date"
                 value={customStart}
@@ -240,7 +253,7 @@ export default function AdminOverviewPage() {
           <button
             type="button"
             onClick={loadOverview}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white shadow-sm px-3 py-2 font-mono text-sm text-slate-800 hover:border-indigo-300"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-800 shadow-sm hover:border-indigo-300"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -282,6 +295,68 @@ export default function AdminOverviewPage() {
           </div>
         )}
       </section>
+
+      {/* Engagement & Retention Depth */}
+      {m && (
+        <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="font-mono text-xs uppercase tracking-wider text-slate-500">
+              Avg. Engagement
+            </p>
+            <p
+              className="mt-1.5 text-2xl font-bold text-slate-900"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {formatDuration(m.avgEngagementDurationMs)}
+            </p>
+            <p className="mt-0.5 font-mono text-xs text-slate-500">
+              {m.avgPagesPerSession} pages / session
+            </p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="font-mono text-xs uppercase tracking-wider text-slate-500">
+              Engagement Rate
+            </p>
+            <p
+              className="mt-1.5 text-2xl font-bold text-indigo-700"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {m.engagementRatePct}%
+            </p>
+            <p className="mt-0.5 font-mono text-xs text-slate-500">
+              {m.engagedSessions.value} engaged
+            </p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="font-mono text-xs uppercase tracking-wider text-slate-500">
+              Bounce Rate
+            </p>
+            <p
+              className="mt-1.5 text-2xl font-bold text-slate-900"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {m.bounceRatePct}%
+            </p>
+            <p className="mt-0.5 font-mono text-xs text-slate-500">
+              Single-page unengaged
+            </p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="font-mono text-xs uppercase tracking-wider text-slate-500">
+              Returning Visitors
+            </p>
+            <p
+              className="mt-1.5 text-2xl font-bold text-sky-700"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {m.returningRatePct}%
+            </p>
+            <p className="mt-0.5 font-mono text-xs text-slate-500">
+              {m.returningVisitors} returning
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* Operational Alerts + Health */}
       <section className="grid gap-4 lg:grid-cols-3">
@@ -336,20 +411,20 @@ export default function AdminOverviewPage() {
             System Connectivity
           </span>
           <div className="mt-3 space-y-2 text-sm">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-slate-800">
                 <Database className="h-3.5 w-3.5 text-sky-700" /> Database
               </span>
-              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-sm text-emerald-700">
+              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-xs sm:text-sm text-emerald-700">
                 {data?.health.database === 'connected' ? 'HEALTHY' : 'ERROR'}
               </span>
             </div>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 text-slate-800">
                 <Mail className="h-3.5 w-3.5 text-indigo-600" /> Email Provider
               </span>
               <span
-                className={`rounded-full px-2.5 py-0.5 font-mono text-sm ${
+                className={`rounded-full px-2.5 py-0.5 font-mono text-xs sm:text-sm ${
                   data?.health.email.configured
                     ? 'bg-emerald-50 border border-emerald-200 text-emerald-700'
                     : 'bg-amber-500/15 text-amber-700'
@@ -418,16 +493,16 @@ export default function AdminOverviewPage() {
                 key={item.id}
                 className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="flex items-center gap-3">
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#0284C7]" />
-                  <div>
-                    <p className="text-sm font-medium text-slate-800">{item.label}</p>
-                    <p className="font-mono text-sm text-slate-600">
+                <div className="flex min-w-0 items-start gap-3 sm:items-center">
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0284C7] sm:mt-0" />
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words text-sm font-medium text-slate-800">{item.label}</p>
+                    <p className="break-all font-mono text-xs sm:text-sm text-slate-600">
                       {item.path} · {item.deviceCategory} · {item.referrerCategory}
                     </p>
                   </div>
                 </div>
-                <span className="font-mono text-sm text-slate-600">
+                <span className="shrink-0 pl-5 font-mono text-xs sm:pl-0 sm:text-sm text-slate-600">
                   {new Date(item.createdAt).toLocaleString()}
                 </span>
               </div>

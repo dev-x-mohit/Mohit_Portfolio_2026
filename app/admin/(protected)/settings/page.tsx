@@ -143,7 +143,7 @@ export default function AdminSettingsPage() {
           onSubmit={saveSettings}
           className="space-y-5 rounded-2xl border border-slate-200 bg-white shadow-sm p-6"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2
               className="text-xl font-bold text-slate-900"
               style={{ fontFamily: 'var(--font-display)' }}
@@ -213,7 +213,7 @@ export default function AdminSettingsPage() {
               <label className="mb-1.5 block font-mono text-sm uppercase text-slate-600">
                 Consent Mode &amp; Timezone
               </label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <select
                   value={settings.consentMode}
                   onChange={(e) =>
@@ -339,7 +339,7 @@ export default function AdminSettingsPage() {
 
         {activeTemplate && (
           <div className="space-y-3">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <input
                 value={activeTemplate.subject}
                 onChange={(e) =>
@@ -413,12 +413,12 @@ export default function AdminSettingsPage() {
               key={log.id}
               className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50/50 px-4 py-2.5"
             >
-              <div>
+              <div className="min-w-0 flex-1 break-words">
                 <span className="font-mono text-sky-700">{log.action}</span>
                 <span className="mx-2 text-slate-600">·</span>
                 <span className="text-slate-800">{log.summary}</span>
               </div>
-              <span className="font-mono text-sm text-slate-600">
+              <span className="shrink-0 font-mono text-xs sm:text-sm text-slate-600">
                 {log.adminUser?.email || 'system'} ·{' '}
                 {new Date(log.createdAt).toLocaleString()}
               </span>

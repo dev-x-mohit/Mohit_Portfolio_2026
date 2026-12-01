@@ -1,90 +1,136 @@
 import { prisma } from '@/lib/db';
 
 interface BrandedEmailOptions {
-  eyebrow: string;
-  accentColor?: string;
-  headline: string;
-  bodyHtml: string;
+  title: string;
+  preheader: string;
+  headlineHtml: string;
+  leadHtml: string;
+  sectionsHtml?: string;
+  ctaNoteHtml?: string;
   ctaLabel?: string;
   ctaHref?: string;
-  footerNote?: string;
+  footerRef?: string;
 }
 
 /**
- * Wraps email body HTML in a table-based Cosmic Luxury branded layout
- * compatible with Gmail, Apple Mail, and Outlook.
+ * Wraps email content in a responsive, table-based Cosmic Luxury layout
+ * compatible with Gmail, Apple Mail, and Outlook (including MSO).
  */
 function wrapBrandedEmail({
-  eyebrow,
-  accentColor = '#FFAA91',
-  headline,
-  bodyHtml,
+  title,
+  preheader,
+  headlineHtml,
+  leadHtml,
+  sectionsHtml = '',
+  ctaNoteHtml,
   ctaLabel = 'Explore Portfolio',
   ctaHref = 'https://mohitlakhara.vercel.app',
-  footerNote = 'Sent from Mohit Lakhara Portfolio · Jaipur, India',
+  footerRef = 'Reference: {{submissionReference}}',
 }: BrandedEmailOptions): string {
   return `<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head>
-<body style="margin:0; padding:0; background-color:#090D22; color:#EAE9FF; font-family:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#090D22; padding:32px 16px;">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="x-apple-disable-message-reformatting" />
+  <meta name="format-detection" content="telephone=no, date=no, address=no, email=no" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="supported-color-schemes" content="dark light" />
+  <title>${title}</title>
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+  <style>table,td,a{font-family:Arial,Helvetica,sans-serif !important;}</style>
+  <![endif]-->
+  <style>
+    html, body { margin:0 !important; padding:0 !important; width:100% !important; }
+    * { -ms-text-size-adjust:100%; -webkit-text-size-adjust:100%; }
+    table, td { mso-table-lspace:0pt; mso-table-rspace:0pt; border-collapse:collapse; }
+    img { -ms-interpolation-mode:bicubic; border:0; outline:none; text-decoration:none; display:block; }
+    a { text-decoration:none; }
+    a[x-apple-data-detectors] { color:inherit !important; text-decoration:none !important; }
+    u + #body a { color:inherit; text-decoration:none; }
+
+    /* Desktop / large screens: wide card, tight side padding */
+    .container { width:680px; max-width:680px; }
+    .px { padding-left:28px !important; padding-right:28px !important; }
+    .btn a:hover { opacity:.88; }
+
+    @media only screen and (min-width:1100px) {
+      .container { width:720px !important; max-width:720px !important; }
+      .h1 { font-size:34px !important; }
+      .lead { font-size:18px !important; }
+    }
+
+    /* Phones: card fills the screen edge to edge */
+    @media only screen and (max-width:700px) {
+      .container { width:100% !important; max-width:100% !important; border-radius:0 !important; border-left:0 !important; border-right:0 !important; }
+      .outer-pad { padding:0 !important; }
+      .px { padding-left:16px !important; padding-right:16px !important; }
+      .h1 { font-size:26px !important; }
+      .btn-full { width:100% !important; }
+      .btn-full a { display:block !important; text-align:center !important; }
+    }
+  </style>
+</head>
+<body id="body" style="margin:0; padding:0; background-color:#070A1C; color:#EAE9FF; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased;">
+
+  <!-- Preheader -->
+  <div style="display:none; font-size:1px; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all;">
+    ${preheader}
+    &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
+  </div>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#070A1C" style="background-color:#070A1C;">
     <tr>
-      <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px; background-color:#151B3B; border:1px solid #2A3264; border-radius:16px; overflow:hidden;">
-          <!-- Top Gradient Accent Bar -->
+      <td align="center" class="outer-pad" style="padding:24px 8px;">
+
+        <table role="presentation" class="container" cellspacing="0" cellpadding="0" border="0" width="680" bgcolor="#121734" style="width:680px; max-width:680px; background-color:#121734; border:1px solid #2A3264; border-radius:16px; overflow:hidden;">
+
+          <!-- Accent bar -->
           <tr>
-            <td style="height:4px; background:linear-gradient(90deg,#FFAA91 0%,#7279F7 55%,#91C9FF 100%); font-size:0; line-height:0;">&nbsp;</td>
+            <td height="4" bgcolor="#7279F7" style="height:4px; line-height:4px; font-size:0; background-color:#7279F7; background-image:linear-gradient(90deg,#FFAA91 0%,#7279F7 55%,#91C9FF 100%);">&nbsp;</td>
           </tr>
 
-          <!-- Brand Header -->
+          <!-- Logo -->
           <tr>
-            <td style="padding:28px 32px 20px; border-bottom:1px solid #252C59;">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
-                <tr>
-                  <td align="left" style="vertical-align:middle;">
-                    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
-                      <tr>
-                        <td style="vertical-align:middle; padding-right:10px;">
-                          <a href="https://mohitlakhara.vercel.app" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
-                            <img src="https://res.cloudinary.com/dhjkbcdfm/image/upload/f_png,q_auto,w_128/portfolio_2026/Logo-transparent" alt="DEV × MOHIT" width="32" height="32" style="display:block; width:32px; height:32px; border:0; outline:none;" />
-                          </a>
-                        </td>
-                        <td style="vertical-align:middle;">
-                          <span style="display:inline-block; padding:6px 12px; border-radius:999px; background-color:#090D22; border:1px solid #353F7E; font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:0.14em; color:#FFAA91; text-transform:uppercase;">
-                            DEV &times; MOHIT
-                          </span>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                  <td align="right" style="vertical-align:middle; font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; letter-spacing:0.1em; color:#A0A8C8; text-transform:uppercase;">
-                    Full Stack &amp; UI/UX
-                  </td>
-                </tr>
-              </table>
+            <td class="px" align="left" style="padding:24px 28px 8px;">
+              <a href="https://mohitlakhara.vercel.app" target="_blank" rel="noopener noreferrer">
+                <img src="https://res.cloudinary.com/dhjkbcdfm/image/upload/f_png,q_auto,w_256/portfolio_2026/Logo-transparent" alt="DEV &times; MOHIT" width="56" height="56" style="width:56px; height:56px;" />
+              </a>
             </td>
           </tr>
 
-          <!-- Main Content -->
+          <!-- Heading + intro -->
           <tr>
-            <td style="padding:32px;">
-              <p style="margin:0 0 10px; font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; font-weight:600; letter-spacing:0.16em; text-transform:uppercase; color:${accentColor};">
-                ${eyebrow}
-              </p>
-              <h1 style="margin:0 0 18px; font-size:24px; line-height:1.25; font-weight:700; color:#FFFFFF;">
-                ${headline}
+            <td class="px" style="padding:12px 28px 4px;">
+              <h1 class="h1" style="margin:0 0 14px; font-size:30px; line-height:1.25; font-weight:800; color:#FFFFFF;">
+                ${headlineHtml}
               </h1>
+              <p class="lead" style="margin:0; font-size:17px; line-height:1.7; color:#D5DAF0;">
+                ${leadHtml}
+              </p>
+            </td>
+          </tr>
 
-              ${bodyHtml}
+          ${sectionsHtml}
 
+          <!-- Reply note + CTA -->
+          <tr>
+            <td class="px" style="padding:22px 28px 28px;">
+              ${
+                ctaNoteHtml
+                  ? `<p style="margin:0 0 18px; font-size:16px; line-height:1.65; color:#D5DAF0;">
+                ${ctaNoteHtml}
+              </p>`
+                  : ''
+              }
               ${
                 ctaHref
-                  ? `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:28px;">
+                  ? `<table role="presentation" class="btn-full" cellspacing="0" cellpadding="0" border="0">
                 <tr>
-                  <td style="border-radius:999px; background-color:#FFAA91;">
-                    <a href="${ctaHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block; padding:12px 24px; font-size:14px; font-weight:700; color:#090D22; text-decoration:none; letter-spacing:0.02em;">
-                      ${ctaLabel} &rarr;
-                    </a>
+                  <td class="btn" bgcolor="#FFAA91" style="border-radius:999px; background-color:#FFAA91;">
+                    <a href="${ctaHref}" target="_blank" rel="noopener noreferrer" style="display:inline-block; padding:14px 28px; font-size:15px; font-weight:800; color:#070A1C; text-decoration:none; border-radius:999px;">${ctaLabel} &rarr;</a>
                   </td>
                 </tr>
               </table>`
@@ -93,26 +139,23 @@ function wrapBrandedEmail({
             </td>
           </tr>
 
-          <!-- Branded Footer -->
+          <!-- Footer -->
           <tr>
-            <td style="padding:22px 32px; background-color:#0D122C; border-top:1px solid #252C59;">
-              <p style="margin:0 0 8px; font-size:13px; font-weight:600; color:#EAE9FF;">
-                Mohit Lakhara &middot; Full Stack &amp; UI/UX Engineer
-              </p>
-              <p style="margin:0 0 10px; font-size:12px; color:#A0A8C8;">
-                <a href="mailto:dev@mohitlakhara.pro" style="color:#91C9FF; text-decoration:none;">dev@mohitlakhara.pro</a>
+            <td class="px" bgcolor="#0B1030" style="padding:20px 28px; background-color:#0B1030; border-top:1px solid #252C59;">
+              <p style="margin:0 0 4px; font-size:15px; font-weight:700; color:#EAE9FF;">Mohit Lakhara</p>
+              <p style="margin:0 0 10px; font-size:13px; color:#A0A8C8;">Full Stack &amp; UI/UX Engineer</p>
+              <p style="margin:0 0 10px; font-size:14px; line-height:2; color:#A0A8C8;">
+                <a href="mailto:dev@mohitlakhara.pro" style="color:#91C9FF;">dev@mohitlakhara.pro</a><br />
+                <a href="https://mohitlakhara.vercel.app" style="color:#91C9FF;">Portfolio</a>
                 &nbsp;&middot;&nbsp;
-                <a href="https://mohitlakhara.vercel.app" style="color:#91C9FF; text-decoration:none;">mohitlakhara.vercel.app</a>
+                <a href="https://github.com/dev-x-mohit" style="color:#C9B9FF;">GitHub</a>
                 &nbsp;&middot;&nbsp;
-                <a href="https://github.com/dev-x-mohit" style="color:#C9B9FF; text-decoration:none;">GitHub</a>
-                &nbsp;&middot;&nbsp;
-                <a href="https://linkedin.com/in/dev-x-mohit" style="color:#C9B9FF; text-decoration:none;">LinkedIn</a>
+                <a href="https://linkedin.com/in/dev-x-mohit" style="color:#C9B9FF;">LinkedIn</a>
               </p>
-              <p style="margin:0; font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#6E779C;">
-                ${footerNote}
-              </p>
+              <p style="margin:0; font-size:12px; color:#7D86AB;">${footerRef}</p>
             </td>
           </tr>
+
         </table>
       </td>
     </tr>
@@ -127,28 +170,32 @@ export const DEFAULT_EMAIL_TEMPLATES = [
     name: 'Visitor Inquiry Acknowledgment',
     subject: 'Inquiry received ({{submissionReference}}) — Mohit Lakhara',
     bodyHtml: wrapBrandedEmail({
-      eyebrow: 'INQUIRY RECEIVED · {{submissionReference}}',
-      accentColor: '#FFAA91',
-      headline: 'Thanks for reaching out, {{name}}.',
-      bodyHtml: `<p style="margin:0 0 18px; font-size:15px; line-height:1.65; color:#C8CEE8;">
-  I&rsquo;ve received your inquiry regarding <strong style="color:#FFFFFF;">{{projectType}}</strong> and will review the details personally. You can expect a reply within <strong style="color:#91C9FF;">24 hours</strong>.
-</p>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0; background-color:#090D22; border:1px solid #2A3264; border-left:3px solid #7279F7; border-radius:10px;">
-  <tr>
-    <td style="padding:18px 20px;">
-      <p style="margin:0 0 8px; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#91C9FF;">
-        Your Submitted Brief
-      </p>
-      <p style="margin:0; font-size:14px; line-height:1.6; color:#EAE9FF; white-space:pre-wrap;">{{message}}</p>
-    </td>
-  </tr>
-</table>
-<p style="margin:0; font-size:13px; color:#A0A8C8;">
-  Need to add more context? Simply reply directly to this email.
-</p>`,
-      ctaLabel: 'View Selected Work',
+      title: 'Inquiry received &middot; {{submissionReference}}',
+      preheader:
+        'Got it, {{name}}. I&rsquo;ll reply within 24 hours. Ref {{submissionReference}}.',
+      headlineHtml:
+        'Thanks for reaching out, <span style="color:#FFAA91;">{{name}}.</span>',
+      leadHtml:
+        'I&rsquo;ve received your inquiry about <strong style="color:#FFFFFF;">{{projectType}}</strong>. I&rsquo;ll read it personally and reply within <strong style="color:#91C9FF;">24 hours</strong>.',
+      sectionsHtml: `
+          <!-- Brief -->
+          <tr>
+            <td class="px" style="padding:22px 28px 4px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#0B1030" style="background-color:#0B1030; border:1px solid #2A3264; border-left:3px solid #7279F7; border-radius:10px;">
+                <tr>
+                  <td style="padding:16px 18px;">
+                    <p style="margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#91C9FF;">Your message</p>
+                    <p style="margin:0; font-size:16px; line-height:1.65; color:#EAE9FF; white-space:pre-wrap; word-break:break-word;">{{message}}</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>`,
+      ctaNoteHtml:
+        'Want to add something? Just <strong style="color:#FFFFFF;">reply to this email</strong>.',
+      ctaLabel: 'View selected work',
       ctaHref: 'https://mohitlakhara.vercel.app/projects',
-      footerNote: 'Reference {{submissionReference}} · Replies within 24 hours',
+      footerRef: 'Reference: {{submissionReference}}',
     }),
     bodyText: `Reference: {{submissionReference}}
 
@@ -170,34 +217,49 @@ dev@mohitlakhara.pro · https://mohitlakhara.vercel.app`,
     name: 'New Lead Owner Notification',
     subject: '[New Lead] {{name}} — {{projectType}} ({{submissionReference}})',
     bodyHtml: wrapBrandedEmail({
-      eyebrow: 'NEW PORTFOLIO LEAD · {{submissionReference}}',
-      accentColor: '#91C9FF',
-      headline: '{{name}} ({{email}})',
-      bodyHtml: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 20px; background-color:#090D22; border:1px solid #2A3264; border-radius:10px;">
-  <tr>
-    <td style="padding:16px 20px;">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="font-size:14px; color:#EAE9FF;">
-        <tr><td style="padding:6px 0; color:#A0A8C8; width:130px;">Project Type</td><td style="padding:6px 0; font-weight:600; color:#FFAA91;">{{projectType}}</td></tr>
-        <tr><td style="padding:6px 0; color:#A0A8C8;">Organization</td><td style="padding:6px 0;">{{organization}}</td></tr>
-        <tr><td style="padding:6px 0; color:#A0A8C8;">Budget</td><td style="padding:6px 0;">{{budgetRange}}</td></tr>
-        <tr><td style="padding:6px 0; color:#A0A8C8;">Timeline</td><td style="padding:6px 0;">{{timeline}}</td></tr>
-      </table>
-    </td>
-  </tr>
-</table>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#090D22; border:1px solid #2A3264; border-left:3px solid #FFAA91; border-radius:10px;">
-  <tr>
-    <td style="padding:18px 20px;">
-      <p style="margin:0 0 8px; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#FFAA91;">
-        Inquiry Message
-      </p>
-      <p style="margin:0; font-size:14px; line-height:1.6; color:#EAE9FF; white-space:pre-wrap;">{{message}}</p>
-    </td>
-  </tr>
-</table>`,
+      title: 'New lead &middot; {{name}} ({{submissionReference}})',
+      preheader:
+        'New {{projectType}} inquiry from {{name}} ({{email}}). Ref {{submissionReference}}.',
+      headlineHtml:
+        'New inquiry from <span style="color:#FFAA91;">{{name}}.</span>',
+      leadHtml:
+        '<a href="mailto:{{email}}" style="color:#91C9FF;">{{email}}</a> reached out about <strong style="color:#FFFFFF;">{{projectType}}</strong>.',
+      sectionsHtml: `
+          <!-- Lead Details -->
+          <tr>
+            <td class="px" style="padding:22px 28px 4px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#0B1030" style="background-color:#0B1030; border:1px solid #2A3264; border-left:3px solid #91C9FF; border-radius:10px;">
+                <tr>
+                  <td style="padding:16px 18px;">
+                    <p style="margin:0 0 10px; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#91C9FF;">Lead details</p>
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="font-size:15px; line-height:1.5; color:#EAE9FF;">
+                      <tr><td style="padding:5px 12px 5px 0; color:#A0A8C8; width:120px;">Project Type</td><td style="padding:5px 0; font-weight:700; color:#FFAA91;">{{projectType}}</td></tr>
+                      <tr><td style="padding:5px 12px 5px 0; color:#A0A8C8;">Organization</td><td style="padding:5px 0;">{{organization}}</td></tr>
+                      <tr><td style="padding:5px 12px 5px 0; color:#A0A8C8;">Budget</td><td style="padding:5px 0;">{{budgetRange}}</td></tr>
+                      <tr><td style="padding:5px 12px 5px 0; color:#A0A8C8;">Timeline</td><td style="padding:5px 0;">{{timeline}}</td></tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Message -->
+          <tr>
+            <td class="px" style="padding:14px 28px 4px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#0B1030" style="background-color:#0B1030; border:1px solid #2A3264; border-left:3px solid #FFAA91; border-radius:10px;">
+                <tr>
+                  <td style="padding:16px 18px;">
+                    <p style="margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#FFAA91;">Inquiry message</p>
+                    <p style="margin:0; font-size:16px; line-height:1.65; color:#EAE9FF; white-space:pre-wrap; word-break:break-word;">{{message}}</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>`,
       ctaLabel: 'Open Leads CRM',
       ctaHref: 'https://mohitlakhara.vercel.app/admin/leads',
-      footerNote: 'Portfolio Intelligence · Lead Alert',
+      footerRef: 'Reference: {{submissionReference}} &middot; Lead Alert',
     }),
     bodyText: `New Portfolio Lead ({{submissionReference}})
 Name: {{name}}
@@ -216,23 +278,31 @@ Message:
     name: 'Follow-Up Reminder',
     subject: 'Follow-up reminder: {{name}} ({{submissionReference}})',
     bodyHtml: wrapBrandedEmail({
-      eyebrow: 'FOLLOW-UP REMINDER · {{submissionReference}}',
-      accentColor: '#C9B9FF',
-      headline: 'Time to follow up with {{name}}',
-      bodyHtml: `<p style="margin:0 0 16px; font-size:15px; line-height:1.65; color:#C8CEE8;">
-  Scheduled 48-hour follow-up reminder for <strong style="color:#FFFFFF;">{{name}}</strong> regarding <strong style="color:#91C9FF;">{{projectType}}</strong>.
-</p>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#090D22; border:1px solid #2A3264; border-left:3px solid #C9B9FF; border-radius:10px;">
-  <tr>
-    <td style="padding:16px 20px; font-size:14px; color:#EAE9FF;">
-      <p style="margin:0 0 6px;"><span style="color:#A0A8C8;">Reference:</span> <strong>{{submissionReference}}</strong></p>
-      <p style="margin:0;"><span style="color:#A0A8C8;">Email:</span> <a href="mailto:{{email}}" style="color:#91C9FF; text-decoration:none;">{{email}}</a></p>
-    </td>
-  </tr>
-</table>`,
-      ctaLabel: 'Review Lead in CRM',
+      title: 'Follow-up reminder &middot; {{submissionReference}}',
+      preheader:
+        '48-hour follow-up reminder for {{name}} ({{projectType}}). Ref {{submissionReference}}.',
+      headlineHtml:
+        'Time to follow up with <span style="color:#FFAA91;">{{name}}.</span>',
+      leadHtml:
+        'Scheduled 48-hour follow-up reminder regarding <strong style="color:#FFFFFF;">{{projectType}}</strong>.',
+      sectionsHtml: `
+          <!-- Lead Contact -->
+          <tr>
+            <td class="px" style="padding:22px 28px 4px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#0B1030" style="background-color:#0B1030; border:1px solid #2A3264; border-left:3px solid #C9B9FF; border-radius:10px;">
+                <tr>
+                  <td style="padding:16px 18px;">
+                    <p style="margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#C9B9FF;">Lead contact</p>
+                    <p style="margin:0 0 6px; font-size:15px; line-height:1.6; color:#EAE9FF;"><span style="color:#A0A8C8;">Reference:</span> <strong>{{submissionReference}}</strong></p>
+                    <p style="margin:0; font-size:15px; line-height:1.6; color:#EAE9FF;"><span style="color:#A0A8C8;">Email:</span> <a href="mailto:{{email}}" style="color:#91C9FF;">{{email}}</a></p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>`,
+      ctaLabel: 'Review lead in CRM',
       ctaHref: 'https://mohitlakhara.vercel.app/admin/leads',
-      footerNote: 'Portfolio Intelligence · Automated Follow-Up',
+      footerRef: 'Reference: {{submissionReference}} &middot; Automated Follow-Up',
     }),
     bodyText: `Follow-up reminder for {{name}} ({{email}})
 Reference: {{submissionReference}}
@@ -244,25 +314,32 @@ Project Type: {{projectType}}`,
     name: 'Lead Status Update',
     subject: 'Update on your inquiry ({{submissionReference}})',
     bodyHtml: wrapBrandedEmail({
-      eyebrow: 'STATUS UPDATE · {{submissionReference}}',
-      accentColor: '#91C9FF',
-      headline: 'Hi {{name}},',
-      bodyHtml: `<p style="margin:0 0 18px; font-size:15px; line-height:1.65; color:#C8CEE8;">
-  Your inquiry for <strong style="color:#FFFFFF;">{{projectType}}</strong> has been updated to:
-</p>
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 18px;">
-  <tr>
-    <td style="padding:10px 18px; border-radius:10px; background-color:#090D22; border:1px solid #7279F7; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:13px; font-weight:700; color:#FFAA91; text-transform:uppercase; letter-spacing:0.08em;">
-      {{status}}
-    </td>
-  </tr>
-</table>
-<p style="margin:0; font-size:14px; line-height:1.6; color:#A0A8C8;">
-  If you have any questions or updates on your timeline, feel free to reply directly to this email.
-</p>`,
-      ctaLabel: 'Visit Portfolio',
+      title: 'Status update &middot; {{submissionReference}}',
+      preheader:
+        'Your inquiry ({{submissionReference}}) for {{projectType}} is now {{status}}.',
+      headlineHtml:
+        'Update on your inquiry, <span style="color:#FFAA91;">{{name}}.</span>',
+      leadHtml:
+        'Your inquiry about <strong style="color:#FFFFFF;">{{projectType}}</strong> has been updated.',
+      sectionsHtml: `
+          <!-- Status -->
+          <tr>
+            <td class="px" style="padding:22px 28px 4px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#0B1030" style="background-color:#0B1030; border:1px solid #2A3264; border-left:3px solid #7279F7; border-radius:10px;">
+                <tr>
+                  <td style="padding:16px 18px;">
+                    <p style="margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#91C9FF;">Current status</p>
+                    <p style="margin:0; font-size:18px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#FFAA91;">{{status}}</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>`,
+      ctaNoteHtml:
+        'Questions or timeline updates? Just <strong style="color:#FFFFFF;">reply to this email</strong>.',
+      ctaLabel: 'Visit portfolio',
       ctaHref: 'https://mohitlakhara.vercel.app',
-      footerNote: 'Reference {{submissionReference}} · Mohit Lakhara',
+      footerRef: 'Reference: {{submissionReference}}',
     }),
     bodyText: `Hi {{name}},
 Your inquiry ({{submissionReference}}) for {{projectType}} is now in status: {{status}}.

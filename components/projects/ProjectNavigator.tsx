@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  ChevronLeft,
   ChevronRight,
   Code2,
   Download,
@@ -41,7 +42,7 @@ function getCategoryCharacter(category: string): {
     return {
       tag: 'EVERY BUILD',
       motto:
-        "34 shipped builds. SaaS apps, developer tools, mobile products, and a few weekend games I couldn't stop tweaking.",
+        '15 shipped builds. SaaS apps, developer tools, mobile products, and frontends built from scratch.',
     };
   }
   if (lower.includes('web platforms')) {
@@ -77,17 +78,104 @@ function getCategoryCharacter(category: string): {
         'Clean layouts, sharp type, and CSS motion that stays out of the way.',
     };
   }
-  if (lower.includes('games')) {
-    return {
-      tag: 'ARCADE & CANVAS',
-      motto:
-        'HTML5 Canvas experiments and quick arcade loops built for instant feedback.',
-    };
-  }
   return {
     tag: 'CATEGORY',
     motto: 'Focused builds from this corner of my work.',
   };
+}
+
+const PROJECTS_PER_PAGE = 8;
+
+interface ProjectStepperProps {
+  page: number;
+  totalPages: number;
+  totalItems: number;
+  pageSize: number;
+  onPageChange: (nextPage: number) => void;
+  variant?: 'desktop' | 'mobile';
+}
+
+/**
+ * Paginated stepper for navigating project slices of 8 items at a time.
+ */
+function ProjectStepper({
+  page,
+  totalPages,
+  totalItems,
+  pageSize,
+  onPageChange,
+  variant = 'desktop',
+}: ProjectStepperProps) {
+  if (totalPages <= 1) return null;
+
+  const startItem = page * pageSize + 1;
+  const endItem = Math.min((page + 1) * pageSize, totalItems);
+  const isMobile = variant === 'mobile';
+  const btnSize = isMobile ? 'h-9 min-w-9 text-xs' : 'h-7 min-w-7 text-[11px]';
+
+  return (
+    <nav
+      aria-label="Projects pagination"
+      className={
+        isMobile
+          ? 'mt-4 flex flex-col gap-3 rounded-2xl border border-[#C9B9FF]/16 bg-[#0D122A]/80 p-3.5'
+          : 'mt-3 flex flex-col gap-2.5 border-t border-[#C9B9FF]/14 pt-3'
+      }
+    >
+      <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#A0A8C8]">
+        <span>
+          {String(startItem).padStart(2, '0')}–{String(endItem).padStart(2, '0')} OF{' '}
+          {String(totalItems).padStart(2, '0')}
+        </span>
+        <span className="text-[#FFAA91]">
+          STEP {page + 1} / {totalPages}
+        </span>
+      </div>
+
+      <div className="flex items-center justify-between gap-1.5">
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.max(0, page - 1))}
+          disabled={page === 0}
+          aria-label="Previous 8 projects"
+          className={`inline-flex ${btnSize} items-center justify-center rounded-lg border border-[#C9B9FF]/20 bg-[#090D22]/75 px-2 font-mono text-[#EAE9FF] transition-colors hover:border-[#FFAA91]/55 hover:text-[#FFAA91] disabled:cursor-not-allowed disabled:opacity-35`}
+        >
+          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+
+        <div className="flex flex-wrap items-center justify-center gap-1">
+          {Array.from({ length: totalPages }, (_, idx) => {
+            const isCurrent = idx === page;
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => onPageChange(idx)}
+                aria-label={`Projects page ${idx + 1}`}
+                aria-current={isCurrent ? 'page' : undefined}
+                className={`inline-flex ${btnSize} items-center justify-center rounded-lg px-2 font-mono transition-colors ${isCurrent
+                    ? 'bg-[#FFAA91] font-semibold text-[#090D22]'
+                    : 'border border-[#C9B9FF]/16 bg-[#090D22]/60 text-[#A0A8C8] hover:border-[#C9B9FF]/40 hover:text-[#EAE9FF]'
+                  }`}
+              >
+                {idx + 1}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onPageChange(Math.min(totalPages - 1, page + 1))}
+          disabled={page >= totalPages - 1}
+          aria-label="Next 8 projects"
+          className={`inline-flex ${btnSize} items-center justify-center rounded-lg border border-[#C9B9FF]/20 bg-[#090D22]/75 px-2 font-mono text-[#EAE9FF] transition-colors hover:border-[#FFAA91]/55 hover:text-[#FFAA91] disabled:cursor-not-allowed disabled:opacity-35`}
+        >
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
+    </nav>
+  );
 }
 
 export default function ProjectNavigator({
@@ -109,8 +197,8 @@ export default function ProjectNavigator({
   const [atlasOpen, setAtlasOpen] = useState<boolean>(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState<boolean>(false);
   const [mobileQuery, setMobileQuery] = useState<string>('');
-  const [mobileVisibleCount, setMobileVisibleCount] = useState<number>(4);
-  const [desktopVisibleCount, setDesktopVisibleCount] = useState<number>(4);
+  const [mobilePage, setMobilePage] = useState<number>(0);
+  const [desktopPage, setDesktopPage] = useState<number>(0);
 
   const dockItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -138,25 +226,27 @@ export default function ProjectNavigator({
     setActiveIndex(0);
     setActiveSurfaceIdx(0);
     setDirection(1);
-    setMobileVisibleCount(4);
-    setDesktopVisibleCount(4);
+    setMobilePage(0);
+    setDesktopPage(0);
   }, []);
 
   const stepPrev = useCallback(() => {
     if (categoryProjects.length <= 1) return;
+    const nextIdx = (safeIndex - 1 + categoryProjects.length) % categoryProjects.length;
     setDirection(-1);
     setActiveSurfaceIdx(0);
-    setActiveIndex(
-      (prev) => (prev - 1 + categoryProjects.length) % categoryProjects.length
-    );
-  }, [categoryProjects.length]);
+    setActiveIndex(nextIdx);
+    setDesktopPage(Math.floor(nextIdx / PROJECTS_PER_PAGE));
+  }, [categoryProjects.length, safeIndex]);
 
   const stepNext = useCallback(() => {
     if (categoryProjects.length <= 1) return;
+    const nextIdx = (safeIndex + 1) % categoryProjects.length;
     setDirection(1);
     setActiveSurfaceIdx(0);
-    setActiveIndex((prev) => (prev + 1) % categoryProjects.length);
-  }, [categoryProjects.length]);
+    setActiveIndex(nextIdx);
+    setDesktopPage(Math.floor(nextIdx / PROJECTS_PER_PAGE));
+  }, [categoryProjects.length, safeIndex]);
 
   // Keyboard navigation: ArrowLeft/Right for projects, Escape for Atlas, Cmd/Ctrl+K for Atlas
   useEffect(() => {
@@ -228,22 +318,30 @@ export default function ProjectNavigator({
     );
   }, [categoryProjects, mobileQuery]);
 
-  const mobileVisibleProjects = mobileQuery.trim()
-    ? mobileFilteredProjects
-    : mobileFilteredProjects.slice(0, mobileVisibleCount);
-  const mobileRemainingCount = Math.max(
-    0,
-    mobileFilteredProjects.length - mobileVisibleProjects.length
+  const mobileTotalPages = Math.max(
+    1,
+    Math.ceil(mobileFilteredProjects.length / PROJECTS_PER_PAGE)
+  );
+  const safeMobilePage = Math.min(mobilePage, mobileTotalPages - 1);
+  const mobilePageStart = safeMobilePage * PROJECTS_PER_PAGE;
+  const mobileVisibleProjects = mobileFilteredProjects.slice(
+    mobilePageStart,
+    mobilePageStart + PROJECTS_PER_PAGE
   );
   const mobileSubtitle =
     selectedCategory === 'All Projects'
-      ? "SaaS apps, developer tools, mobile products, and a few weekend games I couldn't stop tweaking."
+      ? 'SaaS apps, developer tools, mobile products, and frontends built from scratch.'
       : categoryMeta.motto;
 
-  const desktopVisibleProjects = categoryProjects.slice(0, desktopVisibleCount);
-  const desktopRemainingCount = Math.max(
-    0,
-    categoryProjects.length - desktopVisibleProjects.length
+  const desktopTotalPages = Math.max(
+    1,
+    Math.ceil(categoryProjects.length / PROJECTS_PER_PAGE)
+  );
+  const safeDesktopPage = Math.min(desktopPage, desktopTotalPages - 1);
+  const desktopPageStart = safeDesktopPage * PROJECTS_PER_PAGE;
+  const desktopVisibleProjects = categoryProjects.slice(
+    desktopPageStart,
+    desktopPageStart + PROJECTS_PER_PAGE
   );
 
   return (
@@ -270,7 +368,10 @@ export default function ProjectNavigator({
             aria-label={mobileSearchOpen ? 'Close search' : 'Search projects'}
             onClick={() => {
               setMobileSearchOpen((prev) => {
-                if (prev) setMobileQuery('');
+                if (prev) {
+                  setMobileQuery('');
+                  setMobilePage(0);
+                }
                 return !prev;
               });
             }}
@@ -291,7 +392,10 @@ export default function ProjectNavigator({
               type="search"
               autoFocus
               value={mobileQuery}
-              onChange={(e) => setMobileQuery(e.target.value)}
+              onChange={(e) => {
+                setMobileQuery(e.target.value);
+                setMobilePage(0);
+              }}
               placeholder="Search projects, stack, category..."
               className="w-full rounded-xl border border-[#C9B9FF]/22 bg-[#0D122A]/90 px-4 py-2.5 text-sm text-[#EAE9FF] placeholder:text-[#A0A8C8]/60 outline-none focus:border-[#FFAA91]"
             />
@@ -329,17 +433,15 @@ export default function ProjectNavigator({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleSelectCategory(category)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                  isActive
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${isActive
                     ? 'bg-[#EAE9FF] text-[#090D22]'
                     : 'border border-[#C9B9FF]/20 bg-[#151B3B]/45 text-[#EAE9FF]/85 hover:border-[#C9B9FF]/40'
-                }`}
+                  }`}
               >
                 <span>{category}</span>
                 <span
-                  className={`font-mono text-[11px] ${
-                    isActive ? 'text-[#090D22]/70' : 'text-[#A0A8C8]/75'
-                  }`}
+                  className={`font-mono text-[11px] ${isActive ? 'text-[#090D22]/70' : 'text-[#A0A8C8]/75'
+                    }`}
                 >
                   {String(count).padStart(2, '0')}
                 </span>
@@ -398,16 +500,15 @@ export default function ProjectNavigator({
           )}
         </div>
 
-        {/* Show More Button */}
-        {mobileRemainingCount > 0 && (
-          <button
-            type="button"
-            onClick={() => setMobileVisibleCount(mobileFilteredProjects.length)}
-            className="mt-3 w-full rounded-2xl border border-dashed border-[#C9B9FF]/25 bg-transparent py-4 font-mono text-xs uppercase tracking-[0.2em] text-[#A0A8C8] transition-colors hover:border-[#FFAA91]/50 hover:text-[#EAE9FF]"
-          >
-            SHOW {mobileRemainingCount} MORE
-          </button>
-        )}
+        {/* Stepper for next 8 projects */}
+        <ProjectStepper
+          page={safeMobilePage}
+          totalPages={mobileTotalPages}
+          totalItems={mobileFilteredProjects.length}
+          pageSize={PROJECTS_PER_PAGE}
+          onPageChange={setMobilePage}
+          variant="mobile"
+        />
       </div>
 
       {/* DESKTOP PROJECTS NAVIGATOR (lg+) */}
@@ -490,17 +591,15 @@ export default function ProjectNavigator({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleSelectCategory(category)}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors ${
-                  isActive
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors ${isActive
                     ? 'bg-[#EAE9FF] text-[#090D22]'
                     : 'border border-[#C9B9FF]/20 bg-[#0D122A]/75 text-[#EAE9FF]/85 hover:border-[#C9B9FF]/40'
-                }`}
+                  }`}
               >
                 <span>{category}</span>
                 <span
-                  className={`font-mono text-[11px] ${
-                    isActive ? 'text-[#090D22]/70' : 'text-[#A0A8C8]/75'
-                  }`}
+                  className={`font-mono text-[11px] ${isActive ? 'text-[#090D22]/70' : 'text-[#A0A8C8]/75'
+                    }`}
                 >
                   {String(count).padStart(2, '0')}
                 </span>
@@ -523,28 +622,28 @@ export default function ProjectNavigator({
               <span className="text-[#A0A8C8]/70">↑ ↓ TO STEP</span>
             </div>
 
-            <div className="flex max-h-[540px] flex-col gap-2.5 overflow-y-auto pr-0.5 [scrollbar-width:thin]">
+            <div className="flex flex-col gap-2.5">
               {desktopVisibleProjects.map((project, index) => {
-                const isCurrent = index === safeIndex;
+                const globalIndex = desktopPageStart + index;
+                const isCurrent = globalIndex === safeIndex;
                 return (
                   <button
                     key={project.id}
                     ref={(el) => {
-                      dockItemRefs.current[index] = el;
+                      dockItemRefs.current[globalIndex] = el;
                     }}
                     type="button"
                     aria-current={isCurrent ? 'true' : undefined}
                     onClick={() => {
-                      if (index === safeIndex) return;
-                      setDirection(index > safeIndex ? 1 : -1);
+                      if (globalIndex === safeIndex) return;
+                      setDirection(globalIndex > safeIndex ? 1 : -1);
                       setActiveSurfaceIdx(0);
-                      setActiveIndex(index);
+                      setActiveIndex(globalIndex);
                     }}
-                    className={`group flex w-full items-center gap-3 rounded-xl border p-2.5 text-left transition-all ${
-                      isCurrent
+                    className={`group flex w-full items-center gap-3 rounded-xl border p-2.5 text-left transition-all ${isCurrent
                         ? 'border-[#FFAA91]/55 bg-[#151B3B]/90'
                         : 'border-[#C9B9FF]/14 bg-[#090D22]/65 hover:border-[#C9B9FF]/35 hover:bg-[#151B3B]/55'
-                    }`}
+                      }`}
                   >
                     <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-[#C9B9FF]/15 bg-[#020617]">
                       {project.coverImage ? (
@@ -562,9 +661,8 @@ export default function ProjectNavigator({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div
-                        className={`font-mono text-[10.5px] ${
-                          isCurrent ? 'text-[#FFAA91]' : 'text-[#A0A8C8]'
-                        }`}
+                        className={`font-mono text-[10.5px] ${isCurrent ? 'text-[#FFAA91]' : 'text-[#A0A8C8]'
+                          }`}
                       >
                         {project.indexLabel} · {project.year}
                       </div>
@@ -577,15 +675,14 @@ export default function ProjectNavigator({
               })}
             </div>
 
-            {desktopRemainingCount > 0 && (
-              <button
-                type="button"
-                onClick={() => setDesktopVisibleCount(categoryProjects.length)}
-                className="mt-3 w-full rounded-xl border border-dashed border-[#C9B9FF]/22 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#A0A8C8] transition-colors hover:border-[#FFAA91]/50 hover:text-[#EAE9FF]"
-              >
-                SHOW {desktopRemainingCount} MORE
-              </button>
-            )}
+            <ProjectStepper
+              page={safeDesktopPage}
+              totalPages={desktopTotalPages}
+              totalItems={categoryProjects.length}
+              pageSize={PROJECTS_PER_PAGE}
+              onPageChange={setDesktopPage}
+              variant="desktop"
+            />
           </aside>
 
           {/* Right Stage: Preview Frame + Split Details */}
@@ -677,11 +774,10 @@ export default function ProjectNavigator({
                                 key={shot}
                                 type="button"
                                 onClick={() => setActiveSurfaceIdx(idx)}
-                                className={`shrink-0 rounded-full px-3 py-1 font-mono text-[11px] transition-colors ${
-                                  active
+                                className={`shrink-0 rounded-full px-3 py-1 font-mono text-[11px] transition-colors ${active
                                     ? 'bg-[#7279F7]/30 text-[#EAE9FF] ring-1 ring-[#91C9FF]/35'
                                     : 'text-[#A0A8C8] hover:text-[#EAE9FF]'
-                                }`}
+                                  }`}
                               >
                                 {String(idx + 1).padStart(2, '0')}{' '}
                                 {getScreenshotShortLabel(shot)}
@@ -828,6 +924,7 @@ export default function ProjectNavigator({
           setSelectedCategory('All Projects');
           setActiveIndex(idx);
           setActiveSurfaceIdx(0);
+          setDesktopPage(Math.floor(idx / PROJECTS_PER_PAGE));
         }}
       />
     </div>

@@ -191,8 +191,8 @@ export default function AdminLeadsPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white shadow-sm p-4">
-        <div className="relative min-w-[220px] flex-1">
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex sm:flex-wrap sm:items-center">
+        <div className="relative w-full sm:min-w-[220px] sm:flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600" />
           <input
             type="text"
@@ -212,7 +212,7 @@ export default function AdminLeadsPage() {
             setPage(1);
             setStatusFilter(e.target.value);
           }}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900"
+          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 sm:w-auto"
         >
           <option value="ALL">All Statuses</option>
           {LEAD_STATUSES.map((s) => (
@@ -228,7 +228,7 @@ export default function AdminLeadsPage() {
             setPage(1);
             setPriorityFilter(e.target.value);
           }}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900"
+          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 sm:w-auto"
         >
           <option value="ALL">All Priorities</option>
           {LEAD_PRIORITIES.map((p) => (
@@ -244,7 +244,7 @@ export default function AdminLeadsPage() {
             setPage(1);
             setProjectTypeFilter(e.target.value);
           }}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900"
+          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 sm:w-auto"
         >
           <option value="ALL">All Types</option>
           <option value="General Inquiry">General Inquiry</option>
@@ -263,7 +263,7 @@ export default function AdminLeadsPage() {
             setPage(1);
             setTagFilter(e.target.value);
           }}
-          className="w-36 rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 outline-none focus:border-indigo-500"
+          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900 outline-none focus:border-indigo-500 sm:w-36"
         />
 
         <label className="inline-flex cursor-pointer items-center gap-2 font-mono text-sm text-slate-600">
@@ -280,9 +280,51 @@ export default function AdminLeadsPage() {
         </label>
       </div>
 
-      {/* Leads Table */}
+      {/* Leads List (Mobile Cards + Desktop Table) */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="divide-y divide-slate-200 md:hidden">
+          {loading && items.length === 0 ? (
+            <div className="space-y-3 p-4">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div key={idx} className="h-24 animate-pulse rounded-xl bg-slate-100" />
+              ))}
+            </div>
+          ) : items.length === 0 ? (
+            <div className="px-4 py-10 text-center font-mono text-sm text-slate-600">
+              No leads match the current filters.
+            </div>
+          ) : (
+            items.map((lead) => (
+              <button
+                key={lead.id}
+                type="button"
+                onClick={() => openLeadDetail(lead.id)}
+                className="block w-full p-4 text-left transition-colors hover:bg-slate-50"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-slate-900">{lead.name}</p>
+                    <p className="truncate font-mono text-xs text-slate-600">{lead.email}</p>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-[#7279F7]/40 bg-indigo-50 px-2.5 py-0.5 font-mono text-xs text-violet-700">
+                    {lead.status}
+                  </span>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-slate-600">
+                  <span className="text-slate-800">{lead.projectType}</span>
+                  {lead.budgetRange && <span className="text-sky-700">{lead.budgetRange}</span>}
+                  <span className="text-indigo-600">{lead.priority}</span>
+                  <span>{lead.lastTouchSource || lead.referrerCategory || 'direct'}</span>
+                  <span>{new Date(lead.createdAt).toLocaleDateString()}</span>
+                </div>
+              </button>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 font-mono text-sm uppercase tracking-wider text-slate-600">
               <tr>
@@ -378,19 +420,19 @@ export default function AdminLeadsPage() {
       {/* Lead Detail Drawer */}
       {selectedLead && (
         <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-sm">
-          <div className="h-full w-full max-w-2xl overflow-y-auto border-l border-slate-200 bg-slate-50 p-6 md:p-8">
+          <div className="h-full w-full max-w-2xl overflow-y-auto border-l border-slate-200 bg-slate-50 p-4 sm:p-6 md:p-8">
             <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
-              <div>
+              <div className="min-w-0">
                 <p className="font-mono text-sm text-sky-700">
                   {selectedLead.submissionReference}
                 </p>
                 <h2
-                  className="mt-1 text-3xl font-bold text-slate-900"
+                  className="mt-1 break-words text-2xl font-bold text-slate-900 sm:text-3xl"
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
                   {selectedLead.name}
                 </h2>
-                <p className="text-sm text-slate-600">
+                <p className="break-all text-sm text-slate-600">
                   {selectedLead.email}
                   {selectedLead.organization ? ` · ${selectedLead.organization}` : ''}
                 </p>
@@ -398,7 +440,7 @@ export default function AdminLeadsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedLead(null)}
-                className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:text-slate-900"
+                className="shrink-0 rounded-lg border border-slate-200 p-2 text-slate-600 hover:text-slate-900"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -604,10 +646,10 @@ export default function AdminLeadsPage() {
                 {selectedLead.activities.map((a) => (
                   <div
                     key={a.id}
-                    className="flex items-center justify-between rounded-lg bg-white/35 px-3 py-2"
+                    className="flex flex-col gap-1 rounded-lg bg-white/60 px-3 py-2 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <span className="text-slate-800">{a.summary}</span>
-                    <span className="font-mono text-sm text-slate-600">
+                    <span className="break-words text-slate-800">{a.summary}</span>
+                    <span className="shrink-0 font-mono text-xs sm:text-sm text-slate-600">
                       {new Date(a.createdAt).toLocaleString()}
                     </span>
                   </div>
@@ -616,7 +658,7 @@ export default function AdminLeadsPage() {
             </div>
 
             {/* Danger / Archive Actions */}
-            <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-5">
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
               {selectedLead.archivedAt ? (
                 <button
                   type="button"
