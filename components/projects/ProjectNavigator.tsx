@@ -10,18 +10,10 @@ import {
   ArrowUpRight,
   ChevronRight,
   Code2,
-  Compass,
-  Cpu,
   Download,
   ExternalLink,
-  Gamepad2,
-  Globe,
-  Layers,
   Package,
-  Palette,
   Search,
-  Smartphone,
-  Sparkles,
   X,
 } from 'lucide-react';
 import ProjectCosmicBackdrop from '@/components/projects/ProjectCosmicBackdrop';
@@ -98,18 +90,6 @@ function getCategoryCharacter(category: string): {
   };
 }
 
-function getCategoryIcon(category: string) {
-  const lower = category.toLowerCase();
-  if (lower.includes('all')) return Sparkles;
-  if (lower.includes('web & mobile')) return Layers;
-  if (lower.includes('web platforms')) return Globe;
-  if (lower.includes('algorithms')) return Cpu;
-  if (lower.includes('mobile')) return Smartphone;
-  if (lower.includes('frontend')) return Palette;
-  if (lower.includes('games')) return Gamepad2;
-  return Compass;
-}
-
 export default function ProjectNavigator({
   projects,
   categories,
@@ -130,8 +110,8 @@ export default function ProjectNavigator({
   const [mobileSearchOpen, setMobileSearchOpen] = useState<boolean>(false);
   const [mobileQuery, setMobileQuery] = useState<string>('');
   const [mobileVisibleCount, setMobileVisibleCount] = useState<number>(4);
+  const [desktopVisibleCount, setDesktopVisibleCount] = useState<number>(4);
 
-  const touchStartXRef = useRef<number | null>(null);
   const dockItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const categoryCounts = useMemo(() => {
@@ -159,6 +139,7 @@ export default function ProjectNavigator({
     setActiveSurfaceIdx(0);
     setDirection(1);
     setMobileVisibleCount(4);
+    setDesktopVisibleCount(4);
   }, []);
 
   const stepPrev = useCallback(() => {
@@ -195,10 +176,10 @@ export default function ProjectNavigator({
       const target = e.target as HTMLElement | null;
       if (target?.closest('input, textarea, select')) return;
 
-      if (e.key === 'ArrowLeft') {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault();
         stepPrev();
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
         stepNext();
       }
@@ -259,8 +240,14 @@ export default function ProjectNavigator({
       ? "SaaS apps, developer tools, mobile products, and a few weekend games I couldn't stop tweaking."
       : categoryMeta.motto;
 
+  const desktopVisibleProjects = categoryProjects.slice(0, desktopVisibleCount);
+  const desktopRemainingCount = Math.max(
+    0,
+    categoryProjects.length - desktopVisibleProjects.length
+  );
+
   return (
-    <div className="relative flex min-h-[100svh] flex-col bg-transparent text-[#EAE9FF] lg:h-[100svh] lg:overflow-hidden">
+    <div className="relative flex min-h-[100svh] flex-col bg-transparent text-[#EAE9FF]">
       <ProjectCosmicBackdrop />
       <HeroNavigation />
       <CustomCursor />
@@ -424,247 +411,186 @@ export default function ProjectNavigator({
       </div>
 
       {/* DESKTOP PROJECTS NAVIGATOR (lg+) */}
-      <div className="relative z-10 mx-auto hidden w-full max-w-[1440px] flex-1 flex-col px-4 pt-6 pb-24 sm:px-6 sm:pt-8 lg:flex lg:flex-row lg:gap-8 lg:px-10 lg:pt-24 lg:pb-6">
-        {/* LEFT PERSISTENT VERTICAL CATEGORY NAVIGATOR (Desktop) / HORIZONTAL (Mobile) */}
-        <aside
-          aria-label="Project categories"
-          className="relative flex shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#C9B9FF]/16 bg-[#090D22]/65 p-4 backdrop-blur-md lg:w-[270px] lg:p-5 xl:w-[300px]"
-        >
-          {/* Cosmic Luxury Marble Texture Backdrop */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[url('https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099166/portfolio_2026/images/cosmic-marble-bg.jpg')] bg-cover bg-center opacity-[0.42]"
-            style={{
-              maskImage:
-                'radial-gradient(ellipse at 20% 25%, black 0%, transparent 80%)',
-              WebkitMaskImage:
-                'radial-gradient(ellipse at 20% 25%, black 0%, transparent 80%)',
-            }}
-          />
-          <div className="relative z-10">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-[#C9B9FF]">
-                <Compass className="h-4 w-4 text-[#FFAA91]" aria-hidden="true" />
-                <span>BROWSE</span>
-              </div>
-              <span className="font-mono text-xs text-[#91C9FF]">
-                {projects.length} PROJECTS
-              </span>
-            </div>
-
-            {/* Category Rail */}
-            <nav
-              aria-label="Category territories"
-              className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden lg:mt-6 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0"
-            >
-              {normalizedCategories.map((category) => {
-                const isActive = selectedCategory === category;
-                const count = categoryCounts[category] ?? 0;
-                const CategoryIcon = getCategoryIcon(category);
-
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    aria-current={isActive ? 'true' : undefined}
-                    onClick={() => handleSelectCategory(category)}
-                    className={`group relative flex shrink-0 items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFAA91] lg:w-full ${isActive
-                        ? 'text-[#EAE9FF]'
-                        : 'text-[#A0A8C8] hover:bg-[#151B3B]/40 hover:text-[#EAE9FF]'
-                      }`}
-                  >
-                    {/* Expressive animated indicator */}
-                    {isActive && (
-                      <motion.span
-                        layoutId="category-rail-indicator"
-                        transition={
-                          reducedMotion
-                            ? { duration: 0 }
-                            : { type: 'spring', stiffness: 380, damping: 32 }
-                        }
-                        className="absolute inset-0 -z-10 rounded-xl border border-[#FFAA91]/40 bg-[#151B3B]/85"
-                      >
-                        <span
-                          className="absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-gradient-to-b from-[#FFAA91] to-[#91C9FF]"
-                          aria-hidden="true"
-                        />
-                      </motion.span>
-                    )}
-
-                    <span className="flex items-center gap-2.5">
-                      <CategoryIcon
-                        className={`h-4 w-4 shrink-0 transition-colors ${
-                          isActive
-                            ? 'text-[#FFAA91]'
-                            : 'text-[#91C9FF]/75 group-hover:text-[#91C9FF]'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span className="font-display text-[15px] font-semibold tracking-tight sm:text-base">
-                        {category}
-                      </span>
-                    </span>
-
-                    <span
-                      className={`font-mono text-xs ${isActive ? 'text-[#FFAA91]' : 'text-[#A0A8C8]/70'
-                        }`}
-                    >
-                      {String(count).padStart(2, '0')}
-                    </span>
-                  </button>
-                );
-              })}
-            </nav>
+      <div className="relative z-10 mx-auto hidden w-full max-w-[1360px] flex-1 flex-col px-8 pt-24 pb-12 lg:flex">
+        {/* Top Hero Header Row */}
+        <div className="flex items-end justify-between gap-8">
+          <div className="min-w-0 max-w-2xl">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[#FFAA91]">
+              {categoryMeta.tag}
+            </p>
+            <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-[#EAE9FF] xl:text-[2.75rem] xl:leading-[1.05]">
+              {selectedCategory === 'All Projects'
+                ? `${projects.length} shipped builds.`
+                : `${categoryProjects.length} ${selectedCategory.toLowerCase()}.`}
+            </h1>
+            <p className="mt-2.5 text-[15px] leading-relaxed text-[#A0A8C8]">
+              {mobileSubtitle}
+            </p>
           </div>
 
-          {/* Rail Footer: Quick Atlas Search */}
-          <div className="relative z-10 mt-4 hidden border-t border-[#C9B9FF]/14 pt-4 lg:block">
+          <div className="flex shrink-0 items-center gap-4">
             <button
               type="button"
               onClick={() => setAtlasOpen(true)}
-              className="group flex w-full items-center justify-between rounded-xl border border-[#C9B9FF]/20 bg-[#090D22]/80 px-3.5 py-3 font-mono text-[13px] text-[#A0A8C8] transition-colors hover:border-[#FFAA91]/55 hover:text-[#EAE9FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFAA91]"
+              className="group inline-flex items-center gap-6 rounded-full border border-[#C9B9FF]/20 bg-[#0D122A]/85 px-4 py-2.5 font-mono text-xs text-[#A0A8C8] transition-colors hover:border-[#FFAA91]/55 hover:text-[#EAE9FF]"
             >
-              <span className="inline-flex items-center gap-2.5">
+              <span className="inline-flex items-center gap-2">
                 <Search
-                  className="h-4 w-4 text-[#91C9FF] transition-colors group-hover:text-[#FFAA91]"
+                  className="h-3.5 w-3.5 text-[#91C9FF] transition-colors group-hover:text-[#FFAA91]"
                   aria-hidden="true"
                 />
                 <span>Search Atlas</span>
               </span>
-              <kbd className="rounded border border-[#C9B9FF]/20 bg-[#151B3B]/80 px-1.5 py-0.5 text-[11px] text-[#C9B9FF]">
+              <kbd className="rounded border border-[#C9B9FF]/20 bg-[#151B3B]/90 px-1.5 py-0.5 text-[10px] text-[#C9B9FF]">
                 ⌘K
               </kbd>
             </button>
+
+            <span className="font-mono text-xs tracking-wider text-[#A0A8C8]">
+              {String(safeIndex + 1).padStart(2, '0')} /{' '}
+              {String(categoryProjects.length).padStart(2, '0')}
+            </span>
+
+            {categoryProjects.length > 1 && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={stepPrev}
+                  aria-label="Previous project in category"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#C9B9FF]/22 bg-[#0D122A]/85 text-[#EAE9FF] transition-colors hover:border-[#FFAA91] hover:text-[#FFAA91]"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={stepNext}
+                  aria-label="Next project in category"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#FFAA91] text-[#090D22] transition-transform hover:scale-105"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
           </div>
-        </aside>
+        </div>
 
-        {/* RIGHT MAIN DYNAMIC STAGE */}
-        <main
-        id="main-content"
-        tabIndex={-1}
-          className="flex min-w-0 flex-1 flex-col justify-between gap-4 pt-4 lg:pt-0"
-          onTouchStart={(e) => {
-            touchStartXRef.current = e.changedTouches[0]?.clientX ?? null;
-          }}
-          onTouchEnd={(e) => {
-            const start = touchStartXRef.current;
-            const end = e.changedTouches[0]?.clientX ?? null;
-            touchStartXRef.current = null;
-            if (start === null || end === null) return;
-            const delta = end - start;
-            if (Math.abs(delta) > 52) {
-              if (delta > 0) stepPrev();
-              else stepNext();
-            }
-          }}
+        {/* Horizontal Category Filter Pills */}
+        <div
+          role="tablist"
+          aria-label="Category territories"
+          className="mt-6 flex flex-wrap items-center gap-2"
         >
-          {/* Animated Category Territory Header */}
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#C9B9FF]/14 pb-3">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={selectedCategory}
-                initial={reducedMotion ? false : { opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={reducedMotion ? undefined : { opacity: 0, x: 8 }}
-                transition={reducedMotion ? { duration: 0 } : { duration: 0.22 }}
+          {normalizedCategories.map((category) => {
+            const isActive = selectedCategory === category;
+            const count = categoryCounts[category] ?? 0;
+            return (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => handleSelectCategory(category)}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors ${
+                  isActive
+                    ? 'bg-[#EAE9FF] text-[#090D22]'
+                    : 'border border-[#C9B9FF]/20 bg-[#0D122A]/75 text-[#EAE9FF]/85 hover:border-[#C9B9FF]/40'
+                }`}
               >
-                <div className="font-mono text-xs uppercase tracking-[0.18em] text-[#91C9FF]">
-                  {categoryMeta.tag}
-                </div>
-                <p className="mt-0.5 text-sm text-[#A0A8C8] sm:text-[15px]">
-                  {categoryMeta.motto}
-                </p>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Territory Progress Pips & Stepper */}
-            <div className="flex items-center gap-3">
-              {categoryProjects.length > 1 && categoryProjects.length <= 14 && (
-                <div
-                  role="tablist"
-                  aria-label={`Projects in ${selectedCategory}`}
-                  className="hidden items-center gap-1 sm:flex"
+                <span>{category}</span>
+                <span
+                  className={`font-mono text-[11px] ${
+                    isActive ? 'text-[#090D22]/70' : 'text-[#A0A8C8]/75'
+                  }`}
                 >
-                  {categoryProjects.map((proj, idx) => {
-                    const isCurrent = idx === safeIndex;
-                    return (
-                      <button
-                        key={proj.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isCurrent}
-                        aria-label={`Jump to ${proj.title}`}
-                        title={`${proj.indexLabel} · ${proj.title}`}
-                        onClick={() => {
-                          if (idx === safeIndex) return;
-                          setDirection(idx > safeIndex ? 1 : -1);
-                          setActiveSurfaceIdx(0);
-                          setActiveIndex(idx);
-                        }}
-                        className={`h-1.5 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFAA91] ${
-                          isCurrent
-                            ? 'w-6 bg-[#FFAA91]'
-                            : 'w-2 bg-[#C9B9FF]/25 hover:bg-[#91C9FF]/70'
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-              )}
+                  {String(count).padStart(2, '0')}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-              {categoryProjects.length > 14 && (
-                <div
-                  aria-hidden="true"
-                  className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-[#C9B9FF]/15 sm:block"
-                >
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#FFAA91] to-[#91C9FF] transition-all duration-300"
-                    style={{
-                      width: `${((safeIndex + 1) / categoryProjects.length) * 100}%`,
-                    }}
-                  />
-                </div>
-              )}
-
-              <span className="font-mono text-sm text-[#C9B9FF]">
-                {String(safeIndex + 1).padStart(2, '0')} /{' '}
-                {String(categoryProjects.length).padStart(2, '0')}
+        {/* 2-Column Main Stage */}
+        <div className="mt-6 grid grid-cols-[290px_minmax(0,1fr)] items-start gap-6 xl:grid-cols-[310px_minmax(0,1fr)]">
+          {/* Left Project List Card */}
+          <aside
+            aria-label="Projects list"
+            className="rounded-2xl border border-[#C9B9FF]/16 bg-[#0D122A]/80 p-4 backdrop-blur-md"
+          >
+            <div className="mb-3 flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#A0A8C8]">
+              <span>
+                {selectedCategory.toUpperCase()} ({categoryProjects.length})
               </span>
-              {categoryProjects.length > 1 && (
-                <div className="flex items-center gap-1.5">
+              <span className="text-[#A0A8C8]/70">↑ ↓ TO STEP</span>
+            </div>
+
+            <div className="flex max-h-[540px] flex-col gap-2.5 overflow-y-auto pr-0.5 [scrollbar-width:thin]">
+              {desktopVisibleProjects.map((project, index) => {
+                const isCurrent = index === safeIndex;
+                return (
                   <button
+                    key={project.id}
+                    ref={(el) => {
+                      dockItemRefs.current[index] = el;
+                    }}
                     type="button"
-                    onClick={stepPrev}
-                    aria-label="Previous project in category"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#C9B9FF]/22 bg-[#090D22]/80 text-[#EAE9FF] transition-colors hover:border-[#FFAA91] hover:text-[#FFAA91] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFAA91] lg:h-9 lg:w-9"
+                    aria-current={isCurrent ? 'true' : undefined}
+                    onClick={() => {
+                      if (index === safeIndex) return;
+                      setDirection(index > safeIndex ? 1 : -1);
+                      setActiveSurfaceIdx(0);
+                      setActiveIndex(index);
+                    }}
+                    className={`group flex w-full items-center gap-3 rounded-xl border p-2.5 text-left transition-all ${
+                      isCurrent
+                        ? 'border-[#FFAA91]/55 bg-[#151B3B]/90'
+                        : 'border-[#C9B9FF]/14 bg-[#090D22]/65 hover:border-[#C9B9FF]/35 hover:bg-[#151B3B]/55'
+                    }`}
                   >
-                    <ArrowLeft className="h-4 w-4" />
+                    <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-[#C9B9FF]/15 bg-[#020617]">
+                      {project.coverImage ? (
+                        <Image
+                          src={project.coverImage}
+                          alt=""
+                          fill
+                          unoptimized={project.coverImage.startsWith(
+                            'https://opengraph.githubassets.com'
+                          )}
+                          sizes="64px"
+                          className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : null}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div
+                        className={`font-mono text-[10.5px] ${
+                          isCurrent ? 'text-[#FFAA91]' : 'text-[#A0A8C8]'
+                        }`}
+                      >
+                        {project.indexLabel} · {project.year}
+                      </div>
+                      <div className="mt-0.5 truncate font-display text-[15px] font-semibold text-[#EAE9FF]">
+                        {project.title}
+                      </div>
+                    </div>
                   </button>
-                  <button
-                    type="button"
-                    onClick={stepNext}
-                    aria-label="Next project in category"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#C9B9FF]/22 bg-[#090D22]/80 text-[#EAE9FF] transition-colors hover:border-[#FFAA91] hover:text-[#FFAA91] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFAA91] lg:h-9 lg:w-9"
-                  >
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                </div>
-              )}
+                );
+              })}
+            </div>
+
+            {desktopRemainingCount > 0 && (
               <button
                 type="button"
-                onClick={() => setAtlasOpen(true)}
-                aria-label="Search all projects"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#C9B9FF]/22 bg-[#151B3B]/70 px-3.5 font-mono text-xs text-[#EAE9FF] lg:hidden"
+                onClick={() => setDesktopVisibleCount(categoryProjects.length)}
+                className="mt-3 w-full rounded-xl border border-dashed border-[#C9B9FF]/22 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#A0A8C8] transition-colors hover:border-[#FFAA91]/50 hover:text-[#EAE9FF]"
               >
-                <Search className="h-3.5 w-3.5 text-[#91C9FF]" aria-hidden="true" />
-                <span>Atlas</span>
+                SHOW {desktopRemainingCount} MORE
               </button>
-            </div>
-          </div>
+            )}
+          </aside>
 
-          {/* Dominant Active Project Composition */}
-          {activeProject && (
-            <div className="flex flex-1 items-center py-1">
+          {/* Right Stage: Preview Frame + Split Details */}
+          <main id="main-content" tabIndex={-1} className="min-w-0">
+            {activeProject && (
               <AnimatePresence mode="wait" initial={false}>
                 <motion.article
                   key={`${selectedCategory}-${activeProject.id}`}
@@ -672,97 +598,107 @@ export default function ProjectNavigator({
                   initial={
                     reducedMotion
                       ? false
-                      : { opacity: 0, x: direction * 20 }
+                      : { opacity: 0, x: direction * 18 }
                   }
                   animate={{ opacity: 1, x: 0 }}
                   exit={
                     reducedMotion
                       ? undefined
-                      : { opacity: 0, x: direction * -20 }
+                      : { opacity: 0, x: direction * -18 }
                   }
                   transition={
                     reducedMotion
                       ? { duration: 0 }
-                      : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }
+                      : { duration: 0.24, ease: [0.16, 1, 0.3, 1] }
                   }
-                  className="grid w-full grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8"
                 >
-                  {/* Visual Surface (7 cols) */}
-                  <div className="lg:col-span-7">
-                    <div className="relative overflow-hidden rounded-2xl border border-[#C9B9FF]/20 bg-[#090D22]/85 p-2 sm:p-3">
-                      <div
-                        className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
-                        style={{
-                          backgroundColor: activeProject.accentColor || '#FFAA91',
-                        }}
-                        aria-hidden="true"
-                      />
+                  {/* Screenshot Browser Frame */}
+                  <div className="overflow-hidden rounded-2xl border border-[#C9B9FF]/18 bg-[#0B0F24]/90 shadow-[0_24px_60px_rgba(2,6,23,0.7)]">
+                    {/* Browser Top Chrome */}
+                    <div className="grid grid-cols-[52px_1fr_52px] items-center border-b border-[#C9B9FF]/12 bg-[#111735]/80 px-4 py-2.5">
+                      <div className="flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#FF7676]/60" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#FFC86C]/60" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#72E09C]/60" />
+                      </div>
+                      <span className="truncate text-center font-mono text-[11px] text-[#A0A8C8]">
+                        {activeProject.title}
+                      </span>
+                      <span />
+                    </div>
 
-                      <Link
-                        href={`/projects/${activeProject.slug}`}
-                        aria-label={`Open ${activeProject.title} case study`}
-                        className="group relative block overflow-hidden rounded-xl bg-[#020617] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFAA91]"
-                      >
-                        {isMobileSurface ? (
-                          <div className="flex aspect-[16/10] w-full items-center justify-center bg-[#020617] py-4">
-                            <div className="relative aspect-[9/16] h-full overflow-hidden rounded-lg border border-[#C9B9FF]/20">
-                              <Image
-                                src={activeSurface}
-                                alt={`${activeProject.title} interface`}
-                                fill
-                                priority
-                                unoptimized={activeSurface.startsWith('https://opengraph.githubassets.com')}
-                                sizes="(max-width: 1023px) 90vw, 380px"
-                                className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                              />
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="relative aspect-[16/10] w-full overflow-hidden">
+                    {/* Preview Image */}
+                    <Link
+                      href={`/projects/${activeProject.slug}`}
+                      aria-label={`Open ${activeProject.title} case study`}
+                      className="group relative block bg-[#020617]"
+                    >
+                      {isMobileSurface ? (
+                        <div className="flex aspect-[16/9.5] w-full items-center justify-center bg-[#020617] py-4">
+                          <div className="relative aspect-[9/16] h-full overflow-hidden rounded-lg border border-[#C9B9FF]/20">
                             <Image
                               src={activeSurface}
                               alt={`${activeProject.title} interface`}
                               fill
                               priority
-                              unoptimized={activeSurface.startsWith('https://opengraph.githubassets.com')}
-                              sizes="(max-width: 1023px) 100vw, 52vw"
-                              className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                              unoptimized={activeSurface.startsWith(
+                                'https://opengraph.githubassets.com'
+                              )}
+                              sizes="380px"
+                              className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                             />
                           </div>
-                        )}
-                      </Link>
-
-                      {surfaces.length > 1 && (
-                        <div className="mt-2.5 flex items-center justify-between gap-2 px-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {surfaces.map((shot, idx) => {
-                              const active = idx === activeSurfaceIdx;
-                              return (
-                                <button
-                                  key={shot}
-                                  type="button"
-                                  onClick={() => setActiveSurfaceIdx(idx)}
-                                  className={`min-h-[38px] rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFAA91] lg:min-h-0 lg:px-2.5 lg:py-0.5 ${active
-                                      ? 'bg-[#7279F7]/35 text-[#EAE9FF]'
-                                      : 'text-[#A0A8C8] hover:text-[#EAE9FF]'
-                                    }`}
-                                >
-                                  {getScreenshotShortLabel(shot)}
-                                </button>
-                              );
-                            })}
-                          </div>
-                          <span className="hidden font-mono text-[10px] text-[#A0A8C8] sm:inline">
-                            {activeSurfaceIdx + 1} / {surfaces.length}
-                          </span>
+                        </div>
+                      ) : (
+                        <div className="relative aspect-[16/9.5] w-full overflow-hidden">
+                          <Image
+                            src={activeSurface}
+                            alt={`${activeProject.title} interface`}
+                            fill
+                            priority
+                            unoptimized={activeSurface.startsWith(
+                              'https://opengraph.githubassets.com'
+                            )}
+                            sizes="60vw"
+                            className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                          />
                         </div>
                       )}
-                    </div>
+                    </Link>
+
+                    {/* Surface Switcher Footer */}
+                    {surfaces.length > 1 && (
+                      <div className="flex items-center justify-between gap-3 border-t border-[#C9B9FF]/12 bg-[#0D122A]/95 px-4 py-2.5">
+                        <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                          {surfaces.map((shot, idx) => {
+                            const active = idx === activeSurfaceIdx;
+                            return (
+                              <button
+                                key={shot}
+                                type="button"
+                                onClick={() => setActiveSurfaceIdx(idx)}
+                                className={`shrink-0 rounded-full px-3 py-1 font-mono text-[11px] transition-colors ${
+                                  active
+                                    ? 'bg-[#7279F7]/30 text-[#EAE9FF] ring-1 ring-[#91C9FF]/35'
+                                    : 'text-[#A0A8C8] hover:text-[#EAE9FF]'
+                                }`}
+                              >
+                                {String(idx + 1).padStart(2, '0')}{' '}
+                                {getScreenshotShortLabel(shot)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <span className="shrink-0 font-mono text-[11px] text-[#A0A8C8]">
+                          {activeSurfaceIdx + 1} / {surfaces.length}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
-                  {/* Editorial Detail Panel (5 cols) */}
-                  <div className="flex flex-col justify-between lg:col-span-5">
-                    <div>
+                  {/* Bottom Details + Stack & CTAs Split */}
+                  <div className="mt-6 flex items-start justify-between gap-8">
+                    <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#A0A8C8]">
                         <span className="text-[#FFAA91]">
                           {activeProject.indexLabel}
@@ -785,41 +721,46 @@ export default function ProjectNavigator({
                         </span>
                       </div>
 
-                      <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-[#EAE9FF] sm:text-5xl lg:text-[3rem] lg:leading-[1.05]">
+                      <h2 className="mt-2.5 font-display text-3xl font-bold tracking-tight text-[#EAE9FF] xl:text-[2.25rem]">
                         {activeProject.title}
-                      </h1>
+                      </h2>
 
-                      <p className="mt-4 max-w-md text-sm leading-relaxed text-[#A0A8C8] sm:text-base">
+                      <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#A0A8C8] xl:text-[15px]">
                         {activeProject.summary}
                       </p>
-
-                      <div className="mt-5 flex flex-wrap gap-1.5">
-                        {activeProject.techStack.slice(0, 5).map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-md border border-[#C9B9FF]/18 bg-[#151B3B]/65 px-2.5 py-1 font-mono text-[11px] text-[#EAE9FF]/90"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                        {activeProject.techStack.length > 5 && (
-                          <span className="rounded-md border border-[#C9B9FF]/14 bg-[#090D22]/60 px-2 py-1 font-mono text-[11px] text-[#A0A8C8]">
-                            +{activeProject.techStack.length - 5}
-                          </span>
-                        )}
-                      </div>
                     </div>
 
-                    <div className="mt-7 flex flex-wrap items-center gap-3">
-                      <Link
-                        href={`/projects/${activeProject.slug}`}
-                        className="btn-primary"
-                      >
-                        <span>Open Case Study</span>
-                        <ArrowUpRight className="h-4 w-4" />
-                      </Link>
+                    <div className="flex shrink-0 flex-col items-end gap-4">
+                      <div className="flex flex-col items-end gap-2">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#A0A8C8]">
+                          STACK
+                        </span>
+                        <div className="flex max-w-[300px] flex-wrap justify-end gap-1.5">
+                          {activeProject.techStack.slice(0, 5).map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded-md border border-[#C9B9FF]/18 bg-[#151B3B]/65 px-2.5 py-1 font-mono text-[11px] text-[#EAE9FF]/90"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                          {activeProject.techStack.length > 5 && (
+                            <span className="rounded-md border border-[#C9B9FF]/14 bg-[#090D22]/60 px-2 py-1 font-mono text-[11px] text-[#A0A8C8]">
+                              +{activeProject.techStack.length - 5}
+                            </span>
+                          )}
+                        </div>
+                      </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <Link
+                          href={`/projects/${activeProject.slug}`}
+                          className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FFAA91] px-6 text-sm font-semibold text-[#090D22] transition-transform hover:-translate-y-0.5"
+                        >
+                          <span>Open Case Study</span>
+                          <ArrowUpRight className="h-4 w-4" />
+                        </Link>
+
                         {activeProject.liveLink && (
                           <a
                             href={activeProject.liveLink}
@@ -827,7 +768,7 @@ export default function ProjectNavigator({
                             rel="noopener noreferrer"
                             aria-label={`${activeProject.title} live demo`}
                             title="Live Demo"
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#C9B9FF]/25 bg-[#151B3B]/60 text-[#EAE9FF] transition-colors hover:border-[#FFAA91] hover:text-[#FFAA91]"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#C9B9FF]/22 bg-[#0D122A]/85 text-[#EAE9FF] transition-colors hover:border-[#FFAA91] hover:text-[#FFAA91]"
                           >
                             <ExternalLink className="h-4 w-4" />
                           </a>
@@ -839,7 +780,7 @@ export default function ProjectNavigator({
                             rel="noopener noreferrer"
                             aria-label={`${activeProject.title} GitHub repository`}
                             title="GitHub Source"
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#C9B9FF]/25 bg-[#151B3B]/60 text-[#EAE9FF] transition-colors hover:border-[#91C9FF] hover:text-[#91C9FF]"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#C9B9FF]/22 bg-[#0D122A]/85 text-[#EAE9FF] transition-colors hover:border-[#91C9FF] hover:text-[#91C9FF]"
                           >
                             <Code2 className="h-4 w-4" />
                           </a>
@@ -851,7 +792,7 @@ export default function ProjectNavigator({
                             rel="noopener noreferrer"
                             aria-label={`${activeProject.title} on NPM`}
                             title="NPM Package"
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#C9B9FF]/25 bg-[#151B3B]/60 text-[#EAE9FF] transition-colors hover:border-[#91C9FF] hover:text-[#91C9FF]"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#C9B9FF]/22 bg-[#0D122A]/85 text-[#EAE9FF] transition-colors hover:border-[#91C9FF] hover:text-[#91C9FF]"
                           >
                             <Package className="h-4 w-4" />
                           </a>
@@ -863,7 +804,7 @@ export default function ProjectNavigator({
                             rel="noopener noreferrer"
                             aria-label={`${activeProject.title} Android APK`}
                             title="Download APK"
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#C9B9FF]/25 bg-[#151B3B]/60 text-[#EAE9FF] transition-colors hover:border-[#C9B9FF] hover:text-[#C9B9FF]"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#C9B9FF]/22 bg-[#0D122A]/85 text-[#EAE9FF] transition-colors hover:border-[#C9B9FF] hover:text-[#C9B9FF]"
                           >
                             <Download className="h-4 w-4" />
                           </a>
@@ -873,82 +814,9 @@ export default function ProjectNavigator({
                   </div>
                 </motion.article>
               </AnimatePresence>
-            </div>
-          )}
-
-          {/* Orbital Project Dock (All projects in active category) */}
-          {categoryProjects.length > 1 && (
-            <div className="min-w-0 border-t border-[#C9B9FF]/14 pt-3">
-              <div className="mb-2.5 flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em] text-[#A0A8C8]">
-                <span className="inline-flex items-center gap-2">
-                  <Layers className="h-3.5 w-3.5 text-[#91C9FF]" aria-hidden="true" />
-                  <span>
-                    {selectedCategory} ({categoryProjects.length})
-                  </span>
-                </span>
-                <span className="hidden sm:inline">← / → to step · ⌘K to search</span>
-              </div>
-
-              <div className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                {categoryProjects.map((project, index) => {
-                  const isCurrent = index === safeIndex;
-                  return (
-                    <button
-                      key={project.id}
-                      ref={(el) => {
-                        dockItemRefs.current[index] = el;
-                      }}
-                      type="button"
-                      aria-current={isCurrent ? 'true' : undefined}
-                      onClick={() => {
-                        if (index === safeIndex) return;
-                        setDirection(index > safeIndex ? 1 : -1);
-                        setActiveSurfaceIdx(0);
-                        setActiveIndex(index);
-                      }}
-                      className={`group relative flex w-[210px] shrink-0 snap-start items-center gap-3 rounded-xl border p-2.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFAA91] sm:w-[228px] ${
-                        isCurrent
-                          ? 'border-[#FFAA91]/65 bg-[#151B3B]/90 shadow-[0_0_20px_rgba(255,170,145,0.12)]'
-                          : 'border-[#C9B9FF]/16 bg-[#090D22]/75 hover:border-[#91C9FF]/45 hover:bg-[#151B3B]/65'
-                      }`}
-                    >
-                      <div className="relative aspect-[16/10] w-14 shrink-0 overflow-hidden rounded-md border border-[#C9B9FF]/16 bg-[#020617]">
-                        <Image
-                          src={project.coverImage}
-                          alt=""
-                          fill
-                          unoptimized={project.coverImage.startsWith(
-                            'https://opengraph.githubassets.com'
-                          )}
-                          sizes="64px"
-                          className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div
-                          className={`font-mono text-[11px] ${
-                            isCurrent ? 'text-[#FFAA91]' : 'text-[#C9B9FF]'
-                          }`}
-                        >
-                          {project.indexLabel} · {project.year}
-                        </div>
-                        <div
-                          className={`mt-0.5 truncate font-display text-[15px] font-semibold ${
-                            isCurrent
-                              ? 'text-[#EAE9FF]'
-                              : 'text-[#EAE9FF]/85 group-hover:text-[#FFAA91]'
-                          }`}
-                        >
-                          {project.title}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </main>
+            )}
+          </main>
+        </div>
       </div>
 
       <ProjectCommandAtlas
