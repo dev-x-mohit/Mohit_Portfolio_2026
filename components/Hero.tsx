@@ -226,8 +226,8 @@ export default function Hero() {
         style={{ transformOrigin: 'center bottom' }}
       >
       {/* 5. Two-column Hero Grid on lg+ (~46% text / ~54% globe + cards) */}
-      <div className="relative z-20 mx-auto grid w-full max-w-[90rem] flex-1 items-center gap-6 px-4 pt-6 pb-20 sm:px-8 sm:pt-8 lg:grid-cols-[46fr_54fr] lg:gap-8 lg:px-12 lg:pt-20 lg:pb-4">
-        <div className="flex flex-col">
+      <div className="relative z-20 mx-auto grid w-full max-w-[90rem] flex-1 items-center gap-4 px-4 pt-5 pb-4 sm:gap-6 sm:px-8 sm:pt-8 lg:grid-cols-[46fr_54fr] lg:gap-8 lg:px-12 lg:pt-20 lg:pb-4">
+        <div className="flex min-w-0 flex-col">
           {/* Stage 2a: Tag Appearance + Background Shift */}
           <motion.div
             initial={false}
@@ -360,24 +360,24 @@ export default function Hero() {
           </h1>
 
           {/* Stage 4: 2-Line Description Reveal */}
-          <p className="mt-4 w-full max-w-[640px] text-base leading-[1.6] text-[#A0A8C8] sm:text-[1.125rem] lg:text-[1.2rem]">
-            <span className="block overflow-hidden">
+          <p className="mt-3 w-full max-w-[640px] text-[0.95rem] leading-[1.55] text-[#A0A8C8] sm:mt-4 sm:text-[1.125rem] sm:leading-[1.6] lg:text-[1.2rem]">
+            <span className="inline sm:block sm:overflow-hidden">
               <motion.span
-                className="block"
+                className="inline sm:block"
                 initial={shouldReduceMotion ? false : { y: 8 }}
                 animate={{ y: 0 }}
                 transition={{ duration: shouldReduceMotion ? 0 : 0.36, ease: EASE }}
               >
                 I&apos;m{' '}
-                <span className="text-[1.125rem] font-semibold text-[#EAE9FF] sm:text-[1.28rem] lg:text-[1.38rem]">
+                <span className="text-[1.05rem] font-semibold text-[#EAE9FF] sm:text-[1.28rem] lg:text-[1.38rem]">
                   Mohit Lakhara
                 </span>
-                . I work with teams to take SaaS platforms,
+                . I work with teams to take SaaS platforms,{' '}
               </motion.span>
             </span>
-            <span className="block overflow-hidden">
+            <span className="inline sm:block sm:overflow-hidden">
               <motion.span
-                className="block"
+                className="inline sm:block"
                 initial={shouldReduceMotion ? false : { y: 8 }}
                 animate={{ y: 0 }}
                 transition={{ duration: shouldReduceMotion ? 0 : 0.36, delay: shouldReduceMotion ? 0 : 0.05, ease: EASE }}
@@ -387,7 +387,7 @@ export default function Hero() {
             </span>
           </p>
 
-          {/* CTAs — full-width on mobile, inline on sm+ */}
+          {/* CTAs — side-by-side on mobile, inline on sm+ */}
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -396,39 +396,39 @@ export default function Hero() {
               delay: shouldReduceMotion ? 0 : 0.42,
               ease: EASE,
             }}
-            className="mt-4 flex flex-col gap-2.5 sm:mt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3"
+            className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:gap-3"
           >
             <MagneticButton className="w-full sm:w-auto">
-              <Link href="/projects" className="btn-primary group w-full sm:w-auto sm:min-w-[11.5rem] !pr-2">
-                <span>Explore My Work</span>
+              <Link href="/projects" className="btn-primary group w-full !px-3.5 !pr-1.5 !text-[0.84rem] sm:w-auto sm:min-w-[11.5rem] sm:!px-7 sm:!pr-2 sm:!text-[0.92rem]">
+                <span>Explore Work</span>
               <span
                 aria-hidden="true"
-                className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#090D22]/15 transition-colors duration-300 group-hover:bg-[#090D22]"
+                className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#090D22]/15 transition-colors duration-300 group-hover:bg-[#090D22] sm:h-8 sm:w-8"
               >
-                <ArrowUpRight className="h-[18px] w-[18px] text-[#090D22] transition-all duration-300 group-hover:-translate-y-5 group-hover:translate-x-5 group-hover:text-[#EAE9FF]" />
-                <ArrowUpRight className="absolute h-[18px] w-[18px] -translate-x-5 translate-y-5 text-[#EAE9FF] transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0" />
+                <ArrowUpRight className="h-[16px] w-[16px] text-[#090D22] transition-all duration-300 group-hover:-translate-y-5 group-hover:translate-x-5 group-hover:text-[#EAE9FF] sm:h-[18px] sm:w-[18px]" />
+                <ArrowUpRight className="absolute h-[16px] w-[16px] -translate-x-5 translate-y-5 text-[#EAE9FF] transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 sm:h-[18px] sm:w-[18px]" />
               </span>
             </Link>
             </MagneticButton>
 
-            <a href="mailto:dev@mohitlakhara.pro" className="btn-ghost group w-full sm:w-auto sm:min-w-[11.5rem] !pr-2">
+            <a href="mailto:dev@mohitlakhara.pro" className="btn-ghost group w-full !px-3.5 !pr-1.5 !text-[0.84rem] sm:w-auto sm:min-w-[11.5rem] sm:!px-7 sm:!pr-2 sm:!text-[0.92rem]">
               <span
                 aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-[#FFAA91] transition-transform duration-300 group-hover:scale-125"
+                className="h-2 w-2 shrink-0 rounded-full bg-[#FFAA91] transition-transform duration-300 group-hover:scale-125"
               />
               <span>Let&apos;s Connect</span>
               <span
                 aria-hidden="true"
-                className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#C9B9FF]/12 transition-colors duration-300 group-hover:bg-[#C9B9FF]/22"
+                className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#C9B9FF]/12 transition-colors duration-300 group-hover:bg-[#C9B9FF]/22 sm:h-8 sm:w-8"
               >
-                <ArrowUpRight className="h-[18px] w-[18px] text-[#C9B9FF] transition-all duration-300 group-hover:-translate-y-5 group-hover:translate-x-5 group-hover:text-[#FFAA91]" />
-                <ArrowUpRight className="absolute h-[18px] w-[18px] -translate-x-5 translate-y-5 text-[#FFAA91] transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0" />
+                <ArrowUpRight className="h-[16px] w-[16px] text-[#C9B9FF] transition-all duration-300 group-hover:-translate-y-5 group-hover:translate-x-5 group-hover:text-[#FFAA91] sm:h-[18px] sm:w-[18px]" />
+                <ArrowUpRight className="absolute h-[16px] w-[16px] -translate-x-5 translate-y-5 text-[#FFAA91] transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 sm:h-[18px] sm:w-[18px]" />
               </span>
             </a>
           </motion.div>
 
-          {/* 3 Telemetry Micro-Cards — stacked under CTAs below lg */}
-          <div className="mt-4 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3 lg:hidden">
+          {/* 3 Telemetry Micro-Cards — horizontal snap rail on mobile, 3-col grid on sm+ */}
+          <div className="-mx-4 mt-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:hidden">
             {HIGHLIGHTS.map((item, idx) => (
               <motion.div
                 key={item.label}
@@ -440,7 +440,7 @@ export default function Hero() {
                   delay: shouldReduceMotion ? 0 : 0.56 + idx * 0.06,
                   ease: EASE,
                 }}
-                className={`bg-cosmic-marble-card group rounded-xl border border-[#C9B9FF]/15 border-t-2 ${item.accentBorder} px-3.5 py-2.5 backdrop-blur-md transition-colors duration-200 hover:border-[#C9B9FF]/35`}
+                className={`bg-cosmic-marble-card group w-[72vw] max-w-[260px] shrink-0 snap-start rounded-xl border border-[#C9B9FF]/15 border-t-2 ${item.accentBorder} px-3.5 py-2.5 backdrop-blur-md transition-colors duration-200 hover:border-[#C9B9FF]/35 sm:w-auto sm:max-w-none`}
               >
                 <div className="flex items-center gap-2">
                   <span
@@ -453,15 +453,15 @@ export default function Hero() {
                     {item.label}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-snug text-[#EAE9FF]/85">
+                <p className="mt-1 text-xs leading-snug text-[#EAE9FF]/85">
                   {item.detail}
                 </p>
               </motion.div>
             ))}
           </div>
 
-          {/* Mobile/tablet spacer so the 3D globe breathes below content */}
-          <div className="h-[32vw] sm:h-[28vw] lg:hidden" aria-hidden="true" />
+          {/* Mobile/tablet stage spacer so the 3D globe & silk waves breathe cleanly */}
+          <div className="h-[235px] sm:h-[260px] lg:hidden" aria-hidden="true" />
         </div>
 
         {/* Right ~54% column: 3D Globe breathing space + 3 equal-width cards centered under globe + HUD */}

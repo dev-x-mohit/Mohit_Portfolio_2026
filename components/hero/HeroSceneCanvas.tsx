@@ -76,13 +76,13 @@ function SceneContent({ reducedMotion }: SceneContentProps) {
         worldRef.current.position.set(4.5 - px * 0.4, 0.75 + py * 0.3, 0);
         worldRef.current.scale.setScalar(0.72);
       } else if (tablet) {
-        // Tablet / large phone: globe below text with subtle parallax
-        worldRef.current.position.set(-px * 0.35, -4.1 + py * 0.25, 0);
+        // Tablet / large phone: globe centered in bottom stage above marquee
+        worldRef.current.position.set(-px * 0.35, -3.2 + py * 0.25, 0);
         worldRef.current.scale.setScalar(0.5);
       } else {
-        // Small phone: globe below text, compact
-        worldRef.current.position.set(-px * 0.2, -4.5 + py * 0.15, 0);
-        worldRef.current.scale.setScalar(0.38);
+        // Small phone: globe centered in dedicated stage above marquee & nav
+        worldRef.current.position.set(-px * 0.2, -3.05 + py * 0.15, 0);
+        worldRef.current.scale.setScalar(0.39);
       }
     }
 
