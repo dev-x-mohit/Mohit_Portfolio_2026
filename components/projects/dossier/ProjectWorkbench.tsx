@@ -95,7 +95,7 @@ export default function ProjectWorkbench({
       {/* Workbench Tab Bar */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#C9B9FF]">
+          <span className="font-mono text-sm uppercase tracking-[0.18em] text-[#C9B9FF]">
             UNDER THE HOOD
           </span>
           <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-[#EAE9FF] sm:text-3xl">
@@ -186,7 +186,7 @@ export default function ProjectWorkbench({
         {resolvedTab === 'learnings' && project.learned && (
           <section aria-labelledby="learnings-heading">
             <div className="max-w-2xl">
-              <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#C9B9FF]">
+              <span className="font-mono text-sm uppercase tracking-[0.18em] text-[#C9B9FF]">
                 TECHNICAL TAKEAWAYS
               </span>
               <h3

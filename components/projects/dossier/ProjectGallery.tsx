@@ -144,7 +144,7 @@ function GalleryBody({
     <section aria-labelledby="gallery-heading" className="border-t border-[#C9B9FF]/16 pt-14 sm:pt-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#C9B9FF]">
+          <span className="font-mono text-sm uppercase tracking-[0.18em] text-[#C9B9FF]">
             02 / INTERFACE GALLERY
           </span>
           <h2
@@ -183,7 +183,7 @@ function GalleryBody({
               <span className="font-mono text-xs text-[#EAE9FF]/90">
                 {getScreenshotCaption(primaryShot, projectTitle)}
               </span>
-              <span className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#FFAA91]">
+              <span className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.12em] text-[#FFAA91]">
                 <Maximize2 className="h-3 w-3" />
                 <span>Expand</span>
               </span>
@@ -220,7 +220,7 @@ function GalleryBody({
                     />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#91C9FF]">
+                    <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#91C9FF]">
                       {getScreenshotShortLabel(shot)}
                     </div>
                     <div className="mt-1 truncate text-sm font-medium text-[#EAE9FF] group-hover:text-[#FFAA91]">

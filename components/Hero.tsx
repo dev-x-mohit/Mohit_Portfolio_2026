@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe';
@@ -16,10 +15,7 @@ import {
   SECTION_TIMING,
 } from '@/components/motion/sectionTransitions';
 
-const HeroSceneCanvas = dynamic(
-  () => import('@/components/hero/HeroSceneCanvas'),
-  { ssr: false }
-);
+import HeroSceneCanvas from '@/components/hero/HeroSceneCanvas';
 
 const MARQUEE_ROW_A = [
   'Full Stack',
@@ -123,17 +119,17 @@ export default function Hero() {
       aria-labelledby="hero-heading"
       className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-transparent text-[#EAE9FF]"
     >
-      {/* Stage 2b: Atmospheric Backdrop — subtle shift synced with Tag Appearance */}
+      {/* Stage 2b: Atmospheric Backdrop — radial cosmic bloom on arrival */}
       <motion.div
         aria-hidden="true"
-        initial={shouldReduceMotion ? false : { opacity: 0.35, scale: 1.08 }}
+        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.88 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: shouldReduceMotion ? 0 : 0.65, delay: shouldReduceMotion ? 0 : 0.08, ease: EASE }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.7, delay: shouldReduceMotion ? 0 : 0.04, ease: EASE }}
         className="pointer-events-none absolute inset-0 z-0"
         style={{
           background: [
-            'radial-gradient(52% 52% at 75% 48%, rgba(79, 70, 229, 0.22) 0%, rgba(139, 92, 246, 0.1) 52%, rgba(2, 6, 23, 0) 80%)',
-            'radial-gradient(30% 30% at 78% 54%, rgba(255, 170, 145, 0.12) 0%, rgba(2, 6, 23, 0) 76%)',
+            'radial-gradient(52% 52% at 75% 48%, rgba(79, 70, 229, 0.25) 0%, rgba(139, 92, 246, 0.12) 52%, rgba(2, 6, 23, 0) 80%)',
+            'radial-gradient(30% 30% at 78% 54%, rgba(255, 170, 145, 0.15) 0%, rgba(2, 6, 23, 0) 76%)',
           ].join(', '),
         }}
       />
@@ -143,7 +139,7 @@ export default function Hero() {
         aria-hidden="true"
         initial={shouldReduceMotion ? { width: '65vw' } : { width: '150vw' }}
         animate={{ width: '65vw' }}
-        transition={{ duration: shouldReduceMotion ? 0 : 0.72, ease: EASE }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.56, ease: EASE }}
         className="pointer-events-none absolute inset-y-0 left-0 z-[1] hidden lg:block"
         style={{
           x: shouldReduceMotion ? 0 : maskSlideX,
@@ -172,14 +168,16 @@ export default function Hero() {
         </svg>
       </motion.div>
 
-      {/* Dot Texture Layer — renders immediately on first paint above crescent */}
+      {/* Dot Texture Layer — GPU-promoted above crescent & canvas so it never flickers or hides on scroll */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[2]"
+        className="pointer-events-none absolute inset-0 z-[3]"
         style={{
-          opacity: 0.04,
-          backgroundImage: 'radial-gradient(rgba(234, 233, 255, 0.9) 1px, transparent 1px)',
+          opacity: 0.085,
+          backgroundImage: 'radial-gradient(rgba(201, 185, 255, 0.85) 1.25px, transparent 1.25px)',
           backgroundSize: '28px 28px',
+          transform: 'translateZ(0)',
+          willChange: 'transform',
         }}
       />
 
@@ -224,7 +222,7 @@ export default function Hero() {
               />
             )}
             <span className="h-px w-5 shrink-0 bg-[#FFAA91]" aria-hidden="true" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C9B9FF] sm:text-xs">
+            <span className="font-mono text-xs uppercase tracking-[0.18em] text-[#C9B9FF] sm:text-sm">
               Full Stack &amp; UI/UX Engineer
             </span>
           </motion.div>
@@ -255,15 +253,24 @@ export default function Hero() {
 
             {/* "Software" inside 2px sunset-peach box with 4x 10px corner selection handles */}
             <motion.span
-              className="relative mb-2 inline-block whitespace-nowrap rounded-[6px] border-2 border-sunset-peach px-4 pt-[4px] pb-[10px] sm:px-[26px]"
-              initial={shouldReduceMotion ? false : { y: 12, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
+              className="relative mb-2 inline-block overflow-visible whitespace-nowrap rounded-[6px] border-2 border-sunset-peach px-4 pt-[4px] pb-[10px] shadow-[0_0_28px_rgba(255,170,145,0.16)] sm:px-[26px]"
+              initial={shouldReduceMotion ? false : { y: 16, scale: 0.94, opacity: 0 }}
+              animate={{ y: 0, scale: 1, opacity: 1 }}
               transition={{
-                duration: shouldReduceMotion ? 0 : 0.5,
-                delay: shouldReduceMotion ? 0 : 0.2,
+                duration: shouldReduceMotion ? 0 : 0.48,
+                delay: shouldReduceMotion ? 0 : 0.14,
                 ease: EASE,
               }}
             >
+              {!shouldReduceMotion && (
+                <motion.span
+                  aria-hidden="true"
+                  initial={{ x: '-110%', opacity: 0 }}
+                  animate={{ x: '130%', opacity: [0, 0.7, 0] }}
+                  transition={{ duration: 0.75, delay: 0.28, ease: EASE }}
+                  className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#FFAA91]/25 to-transparent"
+                />
+              )}
               <span aria-hidden="true" className="absolute -left-[6px] -top-[6px] h-[10px] w-[10px] border-2 border-sunset-peach bg-midnight-indigo" />
               <span aria-hidden="true" className="absolute -right-[6px] -top-[6px] h-[10px] w-[10px] border-2 border-sunset-peach bg-midnight-indigo" />
               <span aria-hidden="true" className="absolute -bottom-[6px] -left-[6px] h-[10px] w-[10px] border-2 border-sunset-peach bg-midnight-indigo" />
@@ -277,8 +284,8 @@ export default function Hero() {
               initial={shouldReduceMotion ? false : { y: 14, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{
-                duration: shouldReduceMotion ? 0 : 0.5,
-                delay: shouldReduceMotion ? 0 : 0.28,
+                duration: shouldReduceMotion ? 0 : 0.44,
+                delay: shouldReduceMotion ? 0 : 0.2,
                 ease: EASE,
               }}
             >
@@ -292,8 +299,8 @@ export default function Hero() {
               initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: shouldReduceMotion ? 0 : 0.45,
-                delay: shouldReduceMotion ? 0 : 0.34,
+                duration: shouldReduceMotion ? 0 : 0.42,
+                delay: shouldReduceMotion ? 0 : 0.25,
                 ease: EASE,
               }}
             >
@@ -336,7 +343,7 @@ export default function Hero() {
                 className="block"
                 initial={shouldReduceMotion ? false : { y: '105%', opacity: 0 }}
                 animate={{ y: '0%', opacity: 1 }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.45, delay: shouldReduceMotion ? 0 : 0.4, ease: EASE }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.42, delay: shouldReduceMotion ? 0 : 0.3, ease: EASE }}
               >
                 I&apos;m{' '}
                 <span className="text-[1.125rem] font-semibold text-[#EAE9FF] sm:text-[1.28rem] lg:text-[1.38rem]">
@@ -350,7 +357,7 @@ export default function Hero() {
                 className="block"
                 initial={shouldReduceMotion ? false : { y: '105%', opacity: 0 }}
                 animate={{ y: '0%', opacity: 1 }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.45, delay: shouldReduceMotion ? 0 : 0.48, ease: EASE }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.42, delay: shouldReduceMotion ? 0 : 0.36, ease: EASE }}
               >
                 AI tools, and mobile apps from database schema to live deployment.
               </motion.span>
@@ -362,8 +369,8 @@ export default function Hero() {
             initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: shouldReduceMotion ? 0 : 0.45,
-              delay: shouldReduceMotion ? 0 : 0.68,
+              duration: shouldReduceMotion ? 0 : 0.42,
+              delay: shouldReduceMotion ? 0 : 0.42,
               ease: EASE,
             }}
             className="mt-4 flex flex-col gap-2.5 sm:mt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3"
@@ -418,7 +425,7 @@ export default function Hero() {
                     className={`h-1.5 w-1.5 shrink-0 rounded-full ${item.dotClass}`}
                   />
                   <span
-                    className={`font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${item.accentText}`}
+                    className={`font-mono text-xs font-semibold uppercase tracking-[0.12em] ${item.accentText}`}
                   >
                     {item.label}
                   </span>
@@ -457,7 +464,7 @@ export default function Hero() {
                       className={`h-1.5 w-1.5 shrink-0 rounded-full ${item.dotClass}`}
                     />
                     <span
-                      className={`font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${item.accentText}`}
+                      className={`font-mono text-xs font-semibold uppercase tracking-[0.12em] ${item.accentText}`}
                     >
                       {item.label}
                     </span>
@@ -477,12 +484,12 @@ export default function Hero() {
               transition={{ duration: shouldReduceMotion ? 0 : 0.75, delay: shouldReduceMotion ? 0 : 0.65, ease: EASE }}
               className="pointer-events-none flex flex-col items-end gap-1.5"
             >
-              <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-[#91C9FF]/75">
+              <div className="flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-[#91C9FF]/75">
                 <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[#FFAA91]" />
                 <span>Available for work</span>
               </div>
 
-              <div className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.22em] text-[#EAE9FF]/90">
+              <div className="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.18em] text-[#EAE9FF]/90">
                 <motion.span
                   animate={shouldReduceMotion ? undefined : { y: [0, 3, 0], opacity: [0.6, 1, 0.6] }}
                   transition={shouldReduceMotion ? undefined : { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}

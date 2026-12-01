@@ -62,12 +62,13 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 20px 9px 16px;
+  padding: 10px 22px 10px 18px;
   border: 1px solid var(--fp-line);
   border-radius: 999px;
   font-family: var(--fp-mono);
-  font-size: 12px;
-  letter-spacing: 0.24em;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
   color: var(--fp-lavender);
   background: rgba(9, 13, 34, 0.6);
   backdrop-filter: blur(8px);

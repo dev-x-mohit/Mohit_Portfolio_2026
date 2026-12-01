@@ -12,16 +12,16 @@ interface TrafficPoint {
 export function TrafficAreaChart({ data }: { data: TrafficPoint[] }) {
   if (!data || data.length === 0) {
     return (
-      <div className="flex h-56 items-center justify-center rounded-xl border border-dashed border-[var(--line)] bg-[#090D22]/40 font-mono text-xs text-[#A0A8C8]">
+      <div className="flex h-60 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 font-mono text-sm text-slate-500">
         No traffic recorded in this date window yet.
       </div>
     );
   }
 
   const width = 680;
-  const height = 210;
-  const padX = 28;
-  const padY = 20;
+  const height = 220;
+  const padX = 32;
+  const padY = 22;
   const maxVal = Math.max(1, ...data.map((d) => Math.max(d.sessions, d.uniqueVisitors)));
 
   const points = data.map((d, i) => {
@@ -44,14 +44,14 @@ export function TrafficAreaChart({ data }: { data: TrafficPoint[] }) {
     <div className="w-full overflow-x-auto">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="h-56 w-full min-w-[460px]"
+        className="h-60 w-full min-w-[460px]"
         role="img"
         aria-label="Traffic over time chart"
       >
         <defs>
           <linearGradient id="sessionsGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#7279F7" stopOpacity="0.38" />
-            <stop offset="100%" stopColor="#7279F7" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#4F46E5" stopOpacity="0.02" />
           </linearGradient>
         </defs>
 
@@ -65,7 +65,7 @@ export function TrafficAreaChart({ data }: { data: TrafficPoint[] }) {
               x2={width - padX}
               y1={y}
               y2={y}
-              stroke="rgba(201,185,255,0.1)"
+              stroke="#E2E8F0"
               strokeDasharray="3 4"
             />
           );
@@ -74,14 +74,14 @@ export function TrafficAreaChart({ data }: { data: TrafficPoint[] }) {
         <polygon points={areaSessions} fill="url(#sessionsGrad)" />
         <polyline
           fill="none"
-          stroke="#7279F7"
+          stroke="#4F46E5"
           strokeWidth="2.5"
           strokeLinejoin="round"
           points={lineSessions}
         />
         <polyline
           fill="none"
-          stroke="#91C9FF"
+          stroke="#0284C7"
           strokeWidth="2"
           strokeDasharray="4 4"
           strokeLinejoin="round"
@@ -90,7 +90,7 @@ export function TrafficAreaChart({ data }: { data: TrafficPoint[] }) {
 
         {points.map((p) => (
           <g key={p.date}>
-            <circle cx={p.x} cy={p.ySessions} r="3.5" fill="#FFAA91">
+            <circle cx={p.x} cy={p.ySessions} r="4" fill="#EA580C">
               <title>
                 {p.date}: {p.sessions} sessions, {p.uniqueVisitors} unique, {p.leads} leads
               </title>
@@ -99,7 +99,7 @@ export function TrafficAreaChart({ data }: { data: TrafficPoint[] }) {
         ))}
 
         {/* X-axis start & end labels */}
-        <text x={padX} y={height - 4} fill="#A0A8C8" fontSize="10" fontFamily="monospace">
+        <text x={padX} y={height - 4} fill="#64748B" fontSize="12" fontFamily="monospace">
           {data[0]?.date}
         </text>
         {data.length > 1 && (
@@ -107,20 +107,20 @@ export function TrafficAreaChart({ data }: { data: TrafficPoint[] }) {
             x={width - padX}
             y={height - 4}
             textAnchor="end"
-            fill="#A0A8C8"
-            fontSize="10"
+            fill="#64748B"
+            fontSize="12"
             fontFamily="monospace"
           >
             {data[data.length - 1]?.date}
           </text>
         )}
       </svg>
-      <div className="mt-2 flex items-center gap-5 font-mono text-[11px] text-[#A0A8C8]">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#7279F7]" /> Sessions
+      <div className="mt-2.5 flex items-center gap-6 font-mono text-xs text-slate-600">
+        <span className="inline-flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#4F46E5]" /> Sessions
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#91C9FF]" /> Unique Visitors
+        <span className="inline-flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#0284C7]" /> Unique Visitors
         </span>
       </div>
     </div>
@@ -130,7 +130,7 @@ export function TrafficAreaChart({ data }: { data: TrafficPoint[] }) {
 export function HorizontalBarList({
   items,
   emptyLabel = 'No data recorded yet.',
-  accent = '#91C9FF',
+  accent = '#4F46E5',
 }: {
   items: { label: string; value: number; sub?: string }[];
   emptyLabel?: string;
@@ -138,7 +138,7 @@ export function HorizontalBarList({
 }) {
   if (!items || items.length === 0) {
     return (
-      <div className="flex h-32 items-center justify-center rounded-xl border border-dashed border-[var(--line)] bg-[#090D22]/40 font-mono text-xs text-[#A0A8C8]">
+      <div className="flex h-36 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 font-mono text-sm text-slate-500">
         {emptyLabel}
       </div>
     );
@@ -147,19 +147,19 @@ export function HorizontalBarList({
   const max = Math.max(1, ...items.map((i) => i.value));
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3.5">
       {items.map((item) => {
         const pct = Math.max(4, Math.round((item.value / max) * 100));
         return (
-          <div key={item.label} className="space-y-1">
-            <div className="flex items-center justify-between gap-3 text-xs">
-              <span className="truncate font-medium text-[#EAE9FF]">{item.label}</span>
-              <span className="shrink-0 font-mono text-[#A0A8C8]">
+          <div key={item.label} className="space-y-1.5">
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span className="truncate font-medium text-slate-800">{item.label}</span>
+              <span className="shrink-0 font-mono text-sm text-slate-600">
                 {item.value}
                 {item.sub ? ` · ${item.sub}` : ''}
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#090D22]">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
               <div
                 className="h-full rounded-full transition-all duration-500"
                 style={{ width: `${pct}%`, backgroundColor: accent }}
@@ -184,16 +184,16 @@ export interface PerformancePoint {
 export function PerformanceTrendChart({ data }: { data: PerformancePoint[] }) {
   if (!data || data.length === 0) {
     return (
-      <div className="flex h-56 items-center justify-center rounded-xl border border-dashed border-[var(--line)] bg-[#090D22]/40 font-mono text-xs text-[#A0A8C8]">
+      <div className="flex h-60 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 font-mono text-sm text-slate-500">
         No Web Vitals samples recorded in this date window yet.
       </div>
     );
   }
 
   const width = 680;
-  const height = 220;
-  const padX = 36;
-  const padY = 22;
+  const height = 225;
+  const padX = 42;
+  const padY = 24;
 
   const allValues = data.flatMap((d) =>
     [d.lcpMs, d.fcpMs, d.ttfbMs].filter((v): v is number => v !== null)
@@ -221,7 +221,7 @@ export function PerformanceTrendChart({ data }: { data: PerformancePoint[] }) {
     <div className="w-full overflow-x-auto">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="h-56 w-full min-w-[460px]"
+        className="h-60 w-full min-w-[460px]"
         role="img"
         aria-label="Core Web Vitals P75 latency trend chart"
       >
@@ -235,15 +235,15 @@ export function PerformanceTrendChart({ data }: { data: PerformancePoint[] }) {
                 x2={width - padX}
                 y1={y}
                 y2={y}
-                stroke="rgba(201,185,255,0.1)"
+                stroke="#E2E8F0"
                 strokeDasharray="3 4"
               />
               <text
                 x={padX - 6}
-                y={y + 3}
+                y={y + 4}
                 textAnchor="end"
-                fill="#A0A8C8"
-                fontSize="9"
+                fill="#64748B"
+                fontSize="11"
                 fontFamily="monospace"
               >
                 {labelVal >= 1000 ? `${(labelVal / 1000).toFixed(1)}s` : `${labelVal}`}
@@ -255,7 +255,7 @@ export function PerformanceTrendChart({ data }: { data: PerformancePoint[] }) {
         {lcpLine && (
           <polyline
             fill="none"
-            stroke="#FFAA91"
+            stroke="#EA580C"
             strokeWidth="2.5"
             strokeLinejoin="round"
             points={lcpLine}
@@ -264,7 +264,7 @@ export function PerformanceTrendChart({ data }: { data: PerformancePoint[] }) {
         {fcpLine && (
           <polyline
             fill="none"
-            stroke="#91C9FF"
+            stroke="#0284C7"
             strokeWidth="2.2"
             strokeLinejoin="round"
             points={fcpLine}
@@ -273,7 +273,7 @@ export function PerformanceTrendChart({ data }: { data: PerformancePoint[] }) {
         {ttfbLine && (
           <polyline
             fill="none"
-            stroke="#34D399"
+            stroke="#059669"
             strokeWidth="2"
             strokeDasharray="4 3"
             strokeLinejoin="round"
@@ -286,21 +286,21 @@ export function PerformanceTrendChart({ data }: { data: PerformancePoint[] }) {
           return (
             <g key={d.date}>
               {d.lcpMs !== null && (
-                <circle cx={x} cy={toY(d.lcpMs)} r="3.5" fill="#FFAA91">
+                <circle cx={x} cy={toY(d.lcpMs)} r="4" fill="#EA580C">
                   <title>
                     {d.date} · LCP P75: {d.lcpMs}ms ({d.samples} samples)
                   </title>
                 </circle>
               )}
               {d.fcpMs !== null && (
-                <circle cx={x} cy={toY(d.fcpMs)} r="3" fill="#91C9FF">
+                <circle cx={x} cy={toY(d.fcpMs)} r="3.5" fill="#0284C7">
                   <title>
                     {d.date} · FCP P75: {d.fcpMs}ms
                   </title>
                 </circle>
               )}
               {d.ttfbMs !== null && (
-                <circle cx={x} cy={toY(d.ttfbMs)} r="3" fill="#34D399">
+                <circle cx={x} cy={toY(d.ttfbMs)} r="3.5" fill="#059669">
                   <title>
                     {d.date} · TTFB P75: {d.ttfbMs}ms
                   </title>
@@ -310,7 +310,7 @@ export function PerformanceTrendChart({ data }: { data: PerformancePoint[] }) {
           );
         })}
 
-        <text x={padX} y={height - 4} fill="#A0A8C8" fontSize="10" fontFamily="monospace">
+        <text x={padX} y={height - 4} fill="#64748B" fontSize="12" fontFamily="monospace">
           {data[0]?.date}
         </text>
         {data.length > 1 && (
@@ -318,8 +318,8 @@ export function PerformanceTrendChart({ data }: { data: PerformancePoint[] }) {
             x={width - padX}
             y={height - 4}
             textAnchor="end"
-            fill="#A0A8C8"
-            fontSize="10"
+            fill="#64748B"
+            fontSize="12"
             fontFamily="monospace"
           >
             {data[data.length - 1]?.date}
@@ -327,15 +327,15 @@ export function PerformanceTrendChart({ data }: { data: PerformancePoint[] }) {
         )}
       </svg>
 
-      <div className="mt-2 flex flex-wrap items-center gap-5 font-mono text-[11px] text-[#A0A8C8]">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#FFAA91]" /> LCP P75 (ms)
+      <div className="mt-2.5 flex flex-wrap items-center gap-6 font-mono text-xs text-slate-600">
+        <span className="inline-flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#EA580C]" /> LCP P75 (ms)
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#91C9FF]" /> FCP P75 (ms)
+        <span className="inline-flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#0284C7]" /> FCP P75 (ms)
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#34D399]" /> TTFB P75 (ms)
+        <span className="inline-flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#059669]" /> TTFB P75 (ms)
         </span>
       </div>
     </div>

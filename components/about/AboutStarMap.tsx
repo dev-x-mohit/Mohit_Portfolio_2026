@@ -290,7 +290,7 @@ export default function AboutStarMap() {
           <div>
             <StaggerReveal
               variant="tag"
-              className="mb-3 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-[#FFAA91]"
+              className="mb-3 flex items-center gap-3 font-mono text-sm uppercase tracking-[0.18em] text-[#FFAA91]"
             >
               <span className="h-px w-6 bg-[#FFAA91]" aria-hidden="true" />
               <span>02 — JOURNEY</span>
@@ -458,7 +458,7 @@ export default function AboutStarMap() {
                   className="group absolute min-h-[44px] min-w-[44px] -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full p-4 focus:outline-none"
                 >
                   <span
-                    className={`pointer-events-none absolute left-1/2 top-8 -translate-x-1/2 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[9px] tracking-wider backdrop-blur-md transition-all duration-200 sm:top-9 sm:px-2.5 sm:text-[10px] ${
+                    className={`pointer-events-none absolute left-1/2 top-8 -translate-x-1/2 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-xs tracking-wider backdrop-blur-md transition-all duration-200 sm:top-9 sm:px-2.5 sm:text-xs ${
                       isActive
                         ? 'scale-105 bg-[#090D22]/95 font-semibold shadow-lg'
                         : 'border-[#C9B9FF]/15 bg-[#090D22]/80 text-[#A0A8C8] group-hover:border-[#C9B9FF]/50 group-hover:text-[#EAE9FF]'

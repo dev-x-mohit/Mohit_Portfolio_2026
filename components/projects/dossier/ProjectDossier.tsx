@@ -75,7 +75,7 @@ export default function ProjectDossier({
           className="mt-8 grid scroll-mt-36 grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10"
         >
           <div className="lg:col-span-5">
-            <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-[#91C9FF]">
+            <div className="flex items-center gap-2.5 font-mono text-sm uppercase tracking-[0.18em] text-[#91C9FF]">
               <span>
                 {project.category} / {project.year}
               </span>
@@ -221,7 +221,7 @@ export default function ProjectDossier({
           className="mt-14 grid scroll-mt-36 grid-cols-1 gap-8 border-t border-[#C9B9FF]/16 pt-12 lg:grid-cols-12"
         >
           <div className="lg:col-span-7">
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#C9B9FF]">
+            <span className="font-mono text-sm uppercase tracking-[0.18em] text-[#C9B9FF]">
               THE BACKSTORY
             </span>
             <h2
@@ -303,7 +303,7 @@ export default function ProjectDossier({
             <div>
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#C9B9FF]">
+                  <span className="font-mono text-sm uppercase tracking-[0.18em] text-[#C9B9FF]">
                     MORE LIKE THIS
                   </span>
                   <h2 className="mt-1.5 font-display text-2xl font-semibold text-[#EAE9FF]">
@@ -375,7 +375,7 @@ export default function ProjectDossier({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#A0A8C8] group-hover:text-[#FFAA91]">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#A0A8C8] group-hover:text-[#FFAA91]">
                     <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
                     <span>Previous · {prevProject.indexLabel}</span>
                   </span>
@@ -393,7 +393,7 @@ export default function ProjectDossier({
                 className="group flex items-center justify-end gap-4 rounded-xl border border-[#C9B9FF]/18 bg-[#090D22]/80 p-4 text-right transition-colors hover:border-[#91C9FF]/55 hover:bg-[#151B3B]/65 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#FFAA91]"
               >
                 <div className="min-w-0 flex-1">
-                  <span className="inline-flex items-center justify-end gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#A0A8C8] group-hover:text-[#91C9FF]">
+                  <span className="inline-flex items-center justify-end gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#A0A8C8] group-hover:text-[#91C9FF]">
                     <span>Next · {nextProject.indexLabel}</span>
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </span>

@@ -220,7 +220,7 @@ export default function AboutLoop() {
           <div>
             <StaggerReveal
               variant="tag"
-              className="mb-3 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-[#91C9FF]"
+              className="mb-3 flex items-center gap-3 font-mono text-sm uppercase tracking-[0.18em] text-[#91C9FF]"
             >
               <span className="h-px w-6 bg-[#91C9FF]" aria-hidden="true" />
               <span>04 — PROCESS</span>
@@ -388,7 +388,7 @@ export default function AboutLoop() {
                       style={{ color: isActive ? node.accent : '#A0A8C8' }}
                     />
                     <span
-                      className={`pointer-events-none absolute -bottom-6 whitespace-nowrap rounded-md px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wider transition-colors ${isActive ? 'bg-[#090D22]/95' : 'text-[#A0A8C8]'
+                      className={`pointer-events-none absolute -bottom-6 whitespace-nowrap rounded-md px-1.5 py-0.5 font-mono text-xs font-semibold tracking-wider transition-colors ${isActive ? 'bg-[#090D22]/95' : 'text-[#A0A8C8]'
                         }`}
                       style={isActive ? { color: node.accent } : undefined}
                     >

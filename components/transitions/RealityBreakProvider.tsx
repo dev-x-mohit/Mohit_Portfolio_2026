@@ -47,10 +47,10 @@ export function useRealityBreak(): RealityBreakContextValue {
   return ctx;
 }
 
-// Total cover duration: last tile delay (0.48s) + width duration (0.55s) = 1.03s, plus logo reveal
-const COVER_DURATION_MS = 1250;
-const REDUCED_COVER_MS = 140;
-const SAFETY_TIMEOUT_MS = 2600;
+// Total cover duration: last tile delay (0.16s) + width duration (0.32s) = 0.48s
+const COVER_DURATION_MS = 480;
+const REDUCED_COVER_MS = 90;
+const SAFETY_TIMEOUT_MS = 7000;
 
 function RouteObserver({
   onRouteChange,
@@ -259,6 +259,11 @@ export function RealityBreakProvider({ children }: { children: React.ReactNode }
 
       safetyTimerRef.current = window.setTimeout(() => {
         if (phaseRef.current === 'waiting' || phaseRef.current === 'disrupting') {
+          const dest = pendingHrefRef.current;
+          if (dest && currentRouteKeyRef.current !== pendingRouteKeyRef.current) {
+            window.location.assign(dest);
+            return;
+          }
           runReveal();
         }
       }, SAFETY_TIMEOUT_MS);

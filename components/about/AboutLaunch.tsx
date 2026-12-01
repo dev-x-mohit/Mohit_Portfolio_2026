@@ -39,7 +39,7 @@ export default function AboutLaunch() {
       className="relative px-6 pt-20 pb-28 text-center"
     >
       <div className="mx-auto flex max-w-3xl flex-col items-center">
-        <StaggerReveal variant="tag" className="mb-3 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-[#C9B9FF]">
+        <StaggerReveal variant="tag" className="mb-3 flex items-center gap-3 font-mono text-sm uppercase tracking-[0.18em] text-[#C9B9FF]">
           <span className="h-px w-6 bg-[#C9B9FF]" aria-hidden="true" />
           <span>05 — NOW</span>
         </StaggerReveal>

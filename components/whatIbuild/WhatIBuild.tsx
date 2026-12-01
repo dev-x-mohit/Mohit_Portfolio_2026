@@ -86,10 +86,19 @@ export default function WhatIBuild() {
       ([entry]) => {
         if (entry?.isIntersecting) setNearViewport(true);
       },
-      { rootMargin: '400px 0px' }
+      { rootMargin: '1200px 0px' }
     );
     obs.observe(el);
-    return () => obs.disconnect();
+
+    const preload = () => {
+      import('./ParticleWorld').catch(() => {});
+    };
+    const idleTimer = window.setTimeout(preload, 350);
+
+    return () => {
+      obs.disconnect();
+      window.clearTimeout(idleTimer);
+    };
   }, []);
 
   // Track navigation direction cleanly whenever active world changes

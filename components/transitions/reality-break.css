@@ -19,7 +19,7 @@
   height: 100dvh;
   overflow: hidden;
   pointer-events: none;
-  transition: width 0s 1.05s ease;
+  transition: width 0s 0.5s ease;
   contain: layout style paint;
 }
 
@@ -66,7 +66,7 @@
     url('/images/cosmic-marble-transition.webp');
   background-repeat: no-repeat;
   background-size: 100% 100%, 100vw 100dvh;
-  transition: width 0.55s cubic-bezier(0.77, 0, 0.175, 1);
+  transition: width 0.32s cubic-bezier(0.77, 0, 0.175, 1);
   will-change: width;
 }
 
@@ -79,26 +79,26 @@
 .loader__tile:nth-child(2) {
   top: 20%;
   background-position: center, left 25%;
-  transition-delay: 0.12s;
+  transition-delay: 0.04s;
 }
 
 .loader__tile:nth-child(3) {
   top: 40%;
   background-position: center, left 50%;
-  transition-delay: 0.24s;
+  transition-delay: 0.08s;
 }
 
 .loader__tile:nth-child(4) {
   top: 60%;
   background-position: center, left 75%;
-  transition-delay: 0.36s;
+  transition-delay: 0.12s;
 }
 
 .loader__tile:nth-child(5) {
   top: 80%;
   height: 20%;
   background-position: center, left 100%;
-  transition-delay: 0.48s;
+  transition-delay: 0.16s;
 }
 
 /* ---------- Brand ---------- */
@@ -111,7 +111,7 @@
 
 .loader--active .loader__icon {
   opacity: 1;
-  transition: opacity 0.28s 0.95s ease;
+  transition: opacity 0.2s 0.28s ease;
 }
 
 .loader--active .loader__tile {
@@ -123,7 +123,7 @@
 }
 
 .loader--active .loader__tile:nth-child(2) {
-  transition-delay: 0.12s;
+  transition-delay: 0.04s;
 }
 
 .hslides-brand__ring {
@@ -160,15 +160,15 @@
 }
 
 .loader--active .loader__tile:nth-child(3) {
-  transition-delay: 0.24s;
+  transition-delay: 0.08s;
 }
 
 .loader--active .loader__tile:nth-child(4) {
-  transition-delay: 0.36s;
+  transition-delay: 0.12s;
 }
 
 .loader--active .loader__tile:nth-child(5) {
-  transition-delay: 0.48s;
+  transition-delay: 0.16s;
 }
 
 @media (max-width: 767px) {

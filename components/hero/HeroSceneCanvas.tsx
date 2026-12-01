@@ -141,6 +141,7 @@ function SceneContent({ reducedMotion }: SceneContentProps) {
 export default function HeroSceneCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [webGLSupported, setWebGLSupported] = useState(true);
+  const [canvasReady, setCanvasReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [inView, setInView] = useState(true);
   const [tabVisible, setTabVisible] = useState(true);
@@ -188,19 +189,25 @@ export default function HeroSceneCanvas() {
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
     >
       {webGLSupported ? (
-        <Canvas
-          dpr={[1, DPR_CAP]}
-          frameloop={isActive ? 'always' : 'never'}
-          camera={{ position: [0, 0, 18.5], fov: 45, near: 0.1, far: 120 }}
-          gl={{
-            alpha: true,
-            antialias: true,
-            powerPreference: 'high-performance',
-          }}
-          style={{ width: '100%', height: '100%', display: 'block' }}
+        <div
+          className="h-full w-full transition-opacity duration-200 ease-out"
+          style={{ opacity: canvasReady ? 1 : 0 }}
         >
-          <SceneContent reducedMotion={reducedMotion} />
-        </Canvas>
+          <Canvas
+            dpr={[1, Math.min(DPR_CAP, 1.5)]}
+            frameloop={isActive ? 'always' : 'never'}
+            camera={{ position: [0, 0, 18.5], fov: 45, near: 0.1, far: 120 }}
+            gl={{
+              alpha: true,
+              antialias: true,
+              powerPreference: 'high-performance',
+            }}
+            onCreated={() => setCanvasReady(true)}
+            style={{ width: '100%', height: '100%', display: 'block' }}
+          >
+            <SceneContent reducedMotion={reducedMotion} />
+          </Canvas>
+        </div>
       ) : (
         <div className="relative flex h-full w-full items-end justify-center pb-16 lg:items-center lg:justify-end lg:pb-0 lg:pr-[10vw]">
           <svg

@@ -33,7 +33,7 @@ export default function ProjectEvolution({
       className="border-t border-[#C9B9FF]/16 pt-14 sm:pt-16"
     >
       <div className="max-w-2xl">
-        <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#C9B9FF]">
+        <span className="font-mono text-sm uppercase tracking-[0.18em] text-[#C9B9FF]">
           07 / TECHNICAL EVOLUTION
         </span>
         <h2
@@ -75,7 +75,7 @@ export default function ProjectEvolution({
               }
               className="relative rounded-xl border border-[#C9B9FF]/16 bg-[#090D22]/75 p-5"
             >
-              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#FFAA91]">
+              <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#FFAA91]">
                 STEP {String(idx + 1).padStart(2, '0')}
               </span>
 

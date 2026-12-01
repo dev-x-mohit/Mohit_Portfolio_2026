@@ -56,7 +56,7 @@ export default function HeroNavigation() {
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (href === pathname) {
       e.preventDefault();
       window.scrollTo({

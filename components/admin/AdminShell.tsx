@@ -59,19 +59,19 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
     <div className="flex h-full flex-col justify-between p-5">
       <div className="space-y-6">
         {/* Brand Header */}
-        <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
           <Link href="/admin" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#7279F7]/40 bg-[#7279F7]/15 text-[#91C9FF]">
-              <Activity className="h-4 w-4" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-600">
+              <Activity className="h-5 w-5" />
             </div>
             <div>
               <p
-                className="text-sm font-bold tracking-tight text-white"
+                className="text-base font-bold tracking-tight text-slate-900"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
                 OPS CONSOLE
               </p>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-[#A0A8C8]">
+              <p className="font-mono text-xs uppercase tracking-widest text-slate-500">
                 Portfolio Intel
               </p>
             </div>
@@ -79,7 +79,7 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded-lg p-1.5 text-[#A0A8C8] hover:bg-white/5 lg:hidden"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden"
             aria-label="Close navigation"
           >
             <X className="h-5 w-5" />
@@ -87,7 +87,7 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
         </div>
 
         {/* Navigation */}
-        <nav aria-label="Admin navigation" className="space-y-1">
+        <nav aria-label="Admin navigation" className="space-y-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
@@ -96,14 +96,14 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium transition-colors ${
                   active
-                    ? 'border border-[#7279F7]/40 bg-[#7279F7]/15 text-white'
-                    : 'border border-transparent text-[#A0A8C8] hover:bg-white/[0.04] hover:text-[#EAE9FF]'
+                    ? 'border border-indigo-200 bg-indigo-50 text-indigo-700'
+                    : 'border border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
                 <Icon
-                  className={`h-4 w-4 ${active ? 'text-[#FFAA91]' : 'text-[#A0A8C8]'}`}
+                  className={`h-5 w-5 ${active ? 'text-indigo-600' : 'text-slate-500'}`}
                 />
                 <span>{item.label}</span>
               </Link>
@@ -113,34 +113,34 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
       </div>
 
       {/* Footer / Admin Identity */}
-      <div className="space-y-3 border-t border-[var(--line)] pt-4">
+      <div className="space-y-3 border-t border-slate-200 pt-4">
         <Link
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[#090D22]/60 px-3.5 py-2 font-mono text-[11px] uppercase tracking-wider text-[#91C9FF] transition-colors hover:border-[#91C9FF]/50"
+          className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 font-mono text-xs font-medium uppercase tracking-wider text-indigo-600 transition-colors hover:border-indigo-300 hover:bg-indigo-50/50"
         >
           <span>View Public Site</span>
-          <ArrowUpRight className="h-3.5 w-3.5" />
+          <ArrowUpRight className="h-4 w-4" />
         </Link>
 
-        <div className="rounded-xl border border-[var(--line)] bg-[#090D22]/70 p-3">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
           <div className="flex items-center gap-2">
-            <Shield className="h-3.5 w-3.5 text-[#FFAA91]" />
-            <span className="truncate text-xs font-semibold text-white">
+            <Shield className="h-4 w-4 text-indigo-600" />
+            <span className="truncate text-sm font-semibold text-slate-900">
               {admin.name}
             </span>
           </div>
-          <p className="mt-0.5 truncate font-mono text-[11px] text-[#A0A8C8]">
+          <p className="mt-1 truncate font-mono text-xs text-slate-600">
             {admin.email}
           </p>
           <button
             type="button"
             disabled={loggingOut}
             onClick={handleLogout}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white/[0.03] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#A0A8C8] transition-colors hover:border-[#FF7E8A]/40 hover:text-[#FF7E8A]"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs font-medium uppercase tracking-wider text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
           >
-            <LogOut className="h-3.5 w-3.5" />
+            <LogOut className="h-4 w-4" />
             <span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
           </button>
         </div>
@@ -149,19 +149,19 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
   );
 
   return (
-    <div className="min-h-screen bg-[#090D22] text-[#EAE9FF]">
-      {/* Subtle Cosmic Ambient Backdrop */}
+    <div className="min-h-screen bg-slate-50 text-base text-slate-900">
+      {/* Subtle Light Ambient Backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_75%_50%_at_20%_0%,rgba(114,121,247,0.12),transparent_65%),radial-gradient(ellipse_60%_50%_at_90%_90%,rgba(255,170,145,0.07),transparent_65%)]"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_75%_50%_at_20%_0%,rgba(79,70,229,0.06),transparent_65%),radial-gradient(ellipse_60%_50%_at_90%_90%,rgba(14,165,233,0.05),transparent_65%)]"
       />
 
       {/* Mobile Header */}
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--line)] bg-[#090D22]/90 px-4 py-3 backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3.5 backdrop-blur-md lg:hidden">
         <div className="flex items-center gap-2.5">
-          <Activity className="h-4 w-4 text-[#91C9FF]" />
+          <Activity className="h-5 w-5 text-indigo-600" />
           <span
-            className="text-sm font-bold text-white"
+            className="text-base font-bold text-slate-900"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             OPS CONSOLE
@@ -170,10 +170,10 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
-          className="rounded-lg border border-[var(--line)] p-2 text-[#EAE9FF]"
+          className="rounded-lg border border-slate-200 p-2 text-slate-800 hover:bg-slate-100"
           aria-label="Open navigation"
         >
-          <Menu className="h-4 w-4" />
+          <Menu className="h-5 w-5" />
         </button>
       </header>
 
@@ -181,10 +181,10 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 w-72 border-r border-[var(--line)] bg-[#151B3B]">
+          <aside className="relative z-10 w-72 border-r border-slate-200 bg-white shadow-xl">
             {SidebarContent}
           </aside>
         </div>
@@ -192,12 +192,12 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
 
       <div className="relative z-10 mx-auto flex max-w-[1600px]">
         {/* Desktop Sidebar */}
-        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-[var(--line)] bg-[#151B3B]/45 backdrop-blur-md lg:block">
+        <aside className="sticky top-0 hidden h-screen w-72 shrink-0 border-r border-slate-200 bg-white lg:block">
           {SidebarContent}
         </aside>
 
         {/* Main Content */}
-        <main className="min-w-0 flex-1 p-4 md:p-8">{children}</main>
+        <main className="min-w-0 flex-1 p-5 md:p-8">{children}</main>
       </div>
     </div>
   );

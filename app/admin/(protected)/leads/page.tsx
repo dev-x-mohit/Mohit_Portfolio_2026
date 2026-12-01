@@ -155,11 +155,11 @@ export default function AdminLeadsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#FFAA91]">
+          <p className="font-mono text-sm uppercase tracking-[0.2em] text-indigo-600">
             [ 03 / LEAD PIPELINE ]
           </p>
           <h1
-            className="mt-1 text-2xl font-bold tracking-tight text-white md:text-3xl"
+            className="mt-1 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             Leads CRM
@@ -169,7 +169,7 @@ export default function AdminLeadsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <a
             href={`/api/admin/leads?format=csv&status=${statusFilter}&priority=${priorityFilter}&archived=${showArchived}`}
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[#151B3B]/70 px-3.5 py-2 font-mono text-xs text-[#91C9FF] hover:border-[#91C9FF]/50"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white shadow-sm px-3.5 py-2 font-mono text-sm text-sky-700 hover:border-indigo-300"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV
@@ -177,7 +177,7 @@ export default function AdminLeadsPage() {
           <button
             type="button"
             onClick={loadLeads}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[#151B3B]/70 px-3 py-2 font-mono text-xs text-[#EAE9FF]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white shadow-sm px-3 py-2 font-mono text-sm text-slate-800"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -186,9 +186,9 @@ export default function AdminLeadsPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--line)] bg-[#151B3B]/55 p-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white shadow-sm p-4">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A0A8C8]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600" />
           <input
             type="text"
             placeholder="Search name, email, org, reference..."
@@ -197,7 +197,7 @@ export default function AdminLeadsPage() {
               setPage(1);
               setSearch(e.target.value);
             }}
-            className="w-full rounded-xl border border-[var(--line)] bg-[#090D22]/80 py-2 pl-9 pr-3 text-sm text-white outline-none focus:border-[#7279F7]"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-indigo-500"
           />
         </div>
 
@@ -207,7 +207,7 @@ export default function AdminLeadsPage() {
             setPage(1);
             setStatusFilter(e.target.value);
           }}
-          className="rounded-xl border border-[var(--line)] bg-[#090D22]/80 px-3 py-2 font-mono text-xs text-white"
+          className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900"
         >
           <option value="ALL">All Statuses</option>
           {LEAD_STATUSES.map((s) => (
@@ -223,7 +223,7 @@ export default function AdminLeadsPage() {
             setPage(1);
             setPriorityFilter(e.target.value);
           }}
-          className="rounded-xl border border-[var(--line)] bg-[#090D22]/80 px-3 py-2 font-mono text-xs text-white"
+          className="rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-900"
         >
           <option value="ALL">All Priorities</option>
           {LEAD_PRIORITIES.map((p) => (
@@ -233,7 +233,7 @@ export default function AdminLeadsPage() {
           ))}
         </select>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 font-mono text-xs text-[#A0A8C8]">
+        <label className="inline-flex cursor-pointer items-center gap-2 font-mono text-sm text-slate-600">
           <input
             type="checkbox"
             checked={showArchived}
@@ -241,17 +241,17 @@ export default function AdminLeadsPage() {
               setPage(1);
               setShowArchived(e.target.checked);
             }}
-            className="accent-[#7279F7]"
+            className="accent-indigo-600"
           />
           Include Archived
         </label>
       </div>
 
       {/* Leads Table */}
-      <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[#151B3B]/55">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[var(--line)] bg-[#090D22]/60 font-mono text-[11px] uppercase tracking-wider text-[#A0A8C8]">
+            <thead className="border-b border-slate-200 bg-slate-50 font-mono text-sm uppercase tracking-wider text-slate-600">
               <tr>
                 <th className="px-4 py-3">Lead</th>
                 <th className="px-4 py-3">Project</th>
@@ -266,7 +266,7 @@ export default function AdminLeadsPage() {
                 <tr>
                   <td
                     colSpan={6}
-                    className="px-4 py-12 text-center font-mono text-xs text-[#A0A8C8]"
+                    className="px-4 py-12 text-center font-mono text-sm text-slate-600"
                   >
                     {loading ? 'Loading leads...' : 'No leads match the current filters.'}
                   </td>
@@ -276,35 +276,35 @@ export default function AdminLeadsPage() {
                   <tr
                     key={lead.id}
                     onClick={() => openLeadDetail(lead.id)}
-                    className="cursor-pointer transition-colors hover:bg-white/[0.03]"
+                    className="cursor-pointer transition-colors hover:bg-slate-50"
                   >
                     <td className="px-4 py-3.5">
-                      <p className="font-semibold text-white">{lead.name}</p>
-                      <p className="font-mono text-xs text-[#A0A8C8]">
+                      <p className="font-semibold text-slate-900">{lead.name}</p>
+                      <p className="font-mono text-sm text-slate-600">
                         {lead.email}
                         {lead.organization ? ` · ${lead.organization}` : ''}
                       </p>
                     </td>
                     <td className="px-4 py-3.5">
-                      <p className="text-[#EAE9FF]">{lead.projectType}</p>
+                      <p className="text-slate-800">{lead.projectType}</p>
                       {lead.budgetRange && (
-                        <p className="font-mono text-[11px] text-[#91C9FF]">
+                        <p className="font-mono text-sm text-sky-700">
                           {lead.budgetRange}
                         </p>
                       )}
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className="rounded-full border border-[#7279F7]/40 bg-[#7279F7]/15 px-2.5 py-0.5 font-mono text-[11px] text-[#C9B9FF]">
+                      <span className="rounded-full border border-[#7279F7]/40 bg-indigo-50 px-2.5 py-0.5 font-mono text-sm text-violet-700">
                         {lead.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-xs text-[#FFAA91]">
+                    <td className="px-4 py-3.5 font-mono text-sm text-indigo-600">
                       {lead.priority}
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-xs text-[#A0A8C8]">
+                    <td className="px-4 py-3.5 font-mono text-sm text-slate-600">
                       {lead.lastTouchSource || lead.referrerCategory || 'direct'}
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-xs text-[#A0A8C8]">
+                    <td className="px-4 py-3.5 font-mono text-sm text-slate-600">
                       {new Date(lead.createdAt).toLocaleDateString()}
                     </td>
                   </tr>
@@ -315,7 +315,7 @@ export default function AdminLeadsPage() {
         </div>
 
         {/* Pagination */}
-        <div className="flex items-center justify-between border-t border-[var(--line)] px-4 py-3 font-mono text-xs text-[#A0A8C8]">
+        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 font-mono text-sm text-slate-600">
           <span>
             Page {page} of {totalPages}
           </span>
@@ -324,7 +324,7 @@ export default function AdminLeadsPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="rounded-lg border border-[var(--line)] px-3 py-1 disabled:opacity-40"
+              className="rounded-lg border border-slate-200 px-3 py-1 disabled:opacity-40"
             >
               Prev
             </button>
@@ -332,7 +332,7 @@ export default function AdminLeadsPage() {
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="rounded-lg border border-[var(--line)] px-3 py-1 disabled:opacity-40"
+              className="rounded-lg border border-slate-200 px-3 py-1 disabled:opacity-40"
             >
               Next
             </button>
@@ -342,20 +342,20 @@ export default function AdminLeadsPage() {
 
       {/* Lead Detail Drawer */}
       {selectedLead && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm">
-          <div className="h-full w-full max-w-2xl overflow-y-auto border-l border-[var(--line)] bg-[#090D22] p-6 md:p-8">
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--line)] pb-4">
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-sm">
+          <div className="h-full w-full max-w-2xl overflow-y-auto border-l border-slate-200 bg-slate-50 p-6 md:p-8">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
-                <p className="font-mono text-xs text-[#91C9FF]">
+                <p className="font-mono text-sm text-sky-700">
                   {selectedLead.submissionReference}
                 </p>
                 <h2
-                  className="mt-1 text-2xl font-bold text-white"
+                  className="mt-1 text-3xl font-bold text-slate-900"
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
                   {selectedLead.name}
                 </h2>
-                <p className="text-sm text-[#A0A8C8]">
+                <p className="text-sm text-slate-600">
                   {selectedLead.email}
                   {selectedLead.organization ? ` · ${selectedLead.organization}` : ''}
                 </p>
@@ -363,7 +363,7 @@ export default function AdminLeadsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedLead(null)}
-                className="rounded-lg border border-[var(--line)] p-2 text-[#A0A8C8] hover:text-white"
+                className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:text-slate-900"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -372,7 +372,7 @@ export default function AdminLeadsPage() {
             {/* Controls */}
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block font-mono text-[10px] uppercase text-[#A0A8C8]">
+                <label className="mb-1 block font-mono text-sm uppercase text-slate-600">
                   Status
                 </label>
                 <select
@@ -381,7 +381,7 @@ export default function AdminLeadsPage() {
                   onChange={(e) =>
                     updateLead(selectedLead.id, { status: e.target.value })
                   }
-                  className="w-full rounded-xl border border-[var(--line)] bg-[#151B3B] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
                 >
                   {LEAD_STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -392,7 +392,7 @@ export default function AdminLeadsPage() {
               </div>
 
               <div>
-                <label className="mb-1 block font-mono text-[10px] uppercase text-[#A0A8C8]">
+                <label className="mb-1 block font-mono text-sm uppercase text-slate-600">
                   Priority
                 </label>
                 <select
@@ -401,7 +401,7 @@ export default function AdminLeadsPage() {
                   onChange={(e) =>
                     updateLead(selectedLead.id, { priority: e.target.value })
                   }
-                  className="w-full rounded-xl border border-[var(--line)] bg-[#151B3B] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
                 >
                   {LEAD_PRIORITIES.map((p) => (
                     <option key={p} value={p}>
@@ -412,7 +412,7 @@ export default function AdminLeadsPage() {
               </div>
 
               <div>
-                <label className="mb-1 block font-mono text-[10px] uppercase text-[#A0A8C8]">
+                <label className="mb-1 block font-mono text-sm uppercase text-slate-600">
                   Follow-Up Date
                 </label>
                 <input
@@ -429,14 +429,14 @@ export default function AdminLeadsPage() {
                         : null,
                     })
                   }
-                  className="w-full rounded-xl border border-[var(--line)] bg-[#151B3B] px-3 py-2 text-xs text-white"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
                 />
               </div>
             </div>
 
             {/* Inquiry Brief */}
-            <div className="mt-5 rounded-2xl border border-[var(--line)] bg-[#151B3B]/55 p-4">
-              <div className="mb-3 flex flex-wrap gap-3 font-mono text-[11px] text-[#A0A8C8]">
+            <div className="mt-5 rounded-2xl border border-slate-200 bg-white shadow-sm p-4">
+              <div className="mb-3 flex flex-wrap gap-3 font-mono text-sm text-slate-600">
                 <span>Type: {selectedLead.projectType}</span>
                 {selectedLead.budgetRange && (
                   <span>· Budget: {selectedLead.budgetRange}</span>
@@ -448,10 +448,10 @@ export default function AdminLeadsPage() {
                   <span>· Via: {selectedLead.preferredContactMethod}</span>
                 )}
               </div>
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#EAE9FF]">
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
                 {selectedLead.message}
               </p>
-              <div className="mt-3 border-t border-[var(--line)] pt-2 font-mono text-[10px] text-[#A0A8C8]">
+              <div className="mt-3 border-t border-slate-200 pt-2 font-mono text-sm text-slate-600">
                 First-touch: {selectedLead.firstTouchSource || 'direct'} · Last-touch:{' '}
                 {selectedLead.lastTouchSource || 'direct'} · Privacy ACK:{' '}
                 {selectedLead.privacyAcknowledged ? 'Yes' : 'No'}
@@ -460,14 +460,14 @@ export default function AdminLeadsPage() {
 
             {/* Tags */}
             <div className="mt-5">
-              <label className="mb-2 block font-mono text-[10px] uppercase text-[#A0A8C8]">
+              <label className="mb-2 block font-mono text-sm uppercase text-slate-600">
                 Tags
               </label>
               <div className="flex flex-wrap items-center gap-2">
                 {parseTags(selectedLead.tagsJson).map((tag) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#91C9FF]/40 bg-[#91C9FF]/10 px-2.5 py-1 font-mono text-[11px] text-[#91C9FF]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#91C9FF]/40 bg-[#91C9FF]/10 px-2.5 py-1 font-mono text-sm text-sky-700"
                   >
                     {tag}
                     <button
@@ -501,11 +501,11 @@ export default function AdminLeadsPage() {
                     placeholder="Add tag..."
                     value={tagInput}
                     onChange={(e) => setTagInput(e.target.value)}
-                    className="rounded-lg border border-[var(--line)] bg-[#151B3B] px-2.5 py-1 font-mono text-xs text-white"
+                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-sm text-slate-900"
                   />
                   <button
                     type="submit"
-                    className="rounded-lg border border-[var(--line)] px-2.5 py-1 font-mono text-xs text-[#EAE9FF]"
+                    className="rounded-lg border border-slate-200 px-2.5 py-1 font-mono text-sm text-slate-800"
                   >
                     Add
                   </button>
@@ -515,7 +515,7 @@ export default function AdminLeadsPage() {
 
             {/* Internal Notes */}
             <div className="mt-6 space-y-3">
-              <h3 className="font-mono text-xs uppercase tracking-wider text-[#FFAA91]">
+              <h3 className="font-mono text-sm uppercase tracking-wider text-indigo-600">
                 Internal Notes
               </h3>
               <form
@@ -533,12 +533,12 @@ export default function AdminLeadsPage() {
                   placeholder="Add a private note..."
                   value={noteText}
                   onChange={(e) => setNoteText(e.target.value)}
-                  className="flex-1 rounded-xl border border-[var(--line)] bg-[#151B3B] px-3 py-2 text-sm text-white"
+                  className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
                 />
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-[#7279F7] px-4 py-2 text-xs font-semibold text-white"
+                  className="rounded-xl bg-[#7279F7] px-4 py-2 text-sm font-semibold text-slate-900"
                 >
                   Save Note
                 </button>
@@ -548,10 +548,10 @@ export default function AdminLeadsPage() {
                 {selectedLead.notes.map((n) => (
                   <div
                     key={n.id}
-                    className="rounded-xl border border-[var(--line)] bg-[#151B3B]/40 p-3 text-xs"
+                    className="rounded-xl border border-slate-200 bg-slate-200 p-3 text-sm"
                   >
-                    <p className="text-[#EAE9FF]">{n.content}</p>
-                    <p className="mt-1 font-mono text-[10px] text-[#A0A8C8]">
+                    <p className="text-slate-800">{n.content}</p>
+                    <p className="mt-1 font-mono text-sm text-slate-600">
                       {n.author?.name || 'Admin'} ·{' '}
                       {new Date(n.createdAt).toLocaleString()}
                     </p>
@@ -562,17 +562,17 @@ export default function AdminLeadsPage() {
 
             {/* Activity Timeline */}
             <div className="mt-6 space-y-2">
-              <h3 className="font-mono text-xs uppercase tracking-wider text-[#91C9FF]">
+              <h3 className="font-mono text-sm uppercase tracking-wider text-sky-700">
                 Activity &amp; Delivery Log
               </h3>
-              <div className="space-y-1.5 text-xs">
+              <div className="space-y-1.5 text-sm">
                 {selectedLead.activities.map((a) => (
                   <div
                     key={a.id}
-                    className="flex items-center justify-between rounded-lg bg-[#151B3B]/35 px-3 py-2"
+                    className="flex items-center justify-between rounded-lg bg-white/35 px-3 py-2"
                   >
-                    <span className="text-[#EAE9FF]">{a.summary}</span>
-                    <span className="font-mono text-[10px] text-[#A0A8C8]">
+                    <span className="text-slate-800">{a.summary}</span>
+                    <span className="font-mono text-sm text-slate-600">
                       {new Date(a.createdAt).toLocaleString()}
                     </span>
                   </div>
@@ -581,12 +581,12 @@ export default function AdminLeadsPage() {
             </div>
 
             {/* Danger / Archive Actions */}
-            <div className="mt-8 flex items-center justify-between border-t border-[var(--line)] pt-5">
+            <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-5">
               {selectedLead.archivedAt ? (
                 <button
                   type="button"
                   onClick={() => updateLead(selectedLead.id, { archive: false })}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--line)] px-4 py-2 font-mono text-xs text-[#91C9FF]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 font-mono text-sm text-sky-700"
                 >
                   <RotateCcw className="h-3.5 w-3.5" /> Restore Lead
                 </button>
@@ -594,7 +594,7 @@ export default function AdminLeadsPage() {
                 <button
                   type="button"
                   onClick={() => updateLead(selectedLead.id, { archive: true })}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--line)] px-4 py-2 font-mono text-xs text-[#A0A8C8] hover:text-white"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 font-mono text-sm text-slate-600 hover:text-slate-900"
                 >
                   <Archive className="h-3.5 w-3.5" /> Archive Lead
                 </button>
@@ -603,7 +603,7 @@ export default function AdminLeadsPage() {
               <button
                 type="button"
                 onClick={() => deleteLead(selectedLead.id)}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#FF7E8A]/40 bg-[#FF7E8A]/10 px-4 py-2 font-mono text-xs text-[#FF7E8A]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#FF7E8A]/40 bg-[#FF7E8A]/10 px-4 py-2 font-mono text-sm text-rose-700"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Delete Permanently
               </button>

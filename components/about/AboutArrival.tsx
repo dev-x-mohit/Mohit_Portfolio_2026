@@ -93,7 +93,7 @@ export default function AboutArrival() {
         <div className="flex min-w-0 flex-col items-start text-left lg:col-span-5">
           <div
             ref={eyebrowRef}
-            className="mb-5 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-[#A0A8C8]"
+            className="mb-5 flex items-center gap-3 font-mono text-sm uppercase tracking-[0.18em] text-[#A0A8C8]"
           >
             <span className="h-px w-7 shrink-0 bg-[#91C9FF]" aria-hidden="true" />
             <span>THE MIND BEHIND THE BUILDS</span>
@@ -123,7 +123,7 @@ export default function AboutArrival() {
           <div ref={ctaRef} className="mt-9">
             <Link
               href="/projects"
-              className="group inline-flex items-center gap-2.5 border-b border-[#91C9FF]/50 pb-1.5 font-mono text-xs uppercase tracking-[0.2em] text-[#EAE9FF] transition-colors hover:border-[#91C9FF] hover:text-[#91C9FF]"
+              className="group inline-flex items-center gap-2.5 border-b border-[#91C9FF]/50 pb-1.5 font-mono text-sm uppercase tracking-[0.18em] text-[#EAE9FF] transition-colors hover:border-[#91C9FF] hover:text-[#91C9FF]"
             >
               <span>View selected work</span>
               <ArrowDownRight

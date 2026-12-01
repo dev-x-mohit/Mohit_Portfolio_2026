@@ -107,11 +107,11 @@ export default function AdminAnalyticsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#91C9FF]">
+          <p className="font-mono text-sm uppercase tracking-[0.2em] text-sky-700">
             [ 02 / VISITOR INTELLIGENCE ]
           </p>
           <h1
-            className="mt-1 text-2xl font-bold tracking-tight text-white md:text-3xl"
+            className="mt-1 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             Analytics &amp; Conversion Funnels
@@ -119,16 +119,16 @@ export default function AdminAnalyticsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-[var(--line)] bg-[#151B3B]/60 p-1">
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white shadow-sm p-1">
             {(['today', '7d', '30d', '90d'] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRange(r)}
-                className={`rounded-lg px-3 py-1.5 font-mono text-xs uppercase ${
+                className={`rounded-lg px-3 py-1.5 font-mono text-sm uppercase ${
                   range === r
-                    ? 'bg-[#7279F7] text-white'
-                    : 'text-[#A0A8C8] hover:text-white'
+                    ? 'bg-indigo-600 text-white'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {r}
@@ -141,13 +141,13 @@ export default function AdminAnalyticsPage() {
             placeholder="Filter UTM campaign..."
             value={campaign}
             onChange={(e) => setCampaign(e.target.value)}
-            className="rounded-xl border border-[var(--line)] bg-[#151B3B]/70 px-3 py-2 font-mono text-xs text-white placeholder:text-[#A0A8C8]/50"
+            className="rounded-xl border border-slate-200 bg-white shadow-sm px-3 py-2 font-mono text-sm text-slate-900 placeholder:text-slate-600/50"
           />
 
           <button
             type="button"
             onClick={load}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[#151B3B]/60 px-3 py-2 font-mono text-xs text-[#EAE9FF]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white shadow-sm px-3 py-2 font-mono text-sm text-slate-800"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -156,9 +156,9 @@ export default function AdminAnalyticsPage() {
       </div>
 
       {/* Traffic Over Time */}
-      <section className="rounded-2xl border border-[var(--line)] bg-[#151B3B]/55 p-6">
+      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6">
         <h2
-          className="mb-4 text-lg font-bold text-white"
+          className="mb-4 text-xl font-bold text-slate-900"
           style={{ fontFamily: 'var(--font-display)' }}
         >
           Traffic &amp; Unique Visitors Over Time
@@ -167,22 +167,22 @@ export default function AdminAnalyticsPage() {
       </section>
 
       {/* Conversion Funnel */}
-      <section className="rounded-2xl border border-[var(--line)] bg-[#151B3B]/55 p-6">
+      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2
-              className="text-lg font-bold text-white"
+              className="text-xl font-bold text-slate-900"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               Lead Conversion Funnel
             </h2>
-            <p className="text-xs text-[#A0A8C8]">
+            <p className="text-sm text-slate-600">
               Session-level progression from portfolio landing to qualified lead
             </p>
           </div>
 
           {f?.biggestDropOff && (
-            <div className="inline-flex items-center gap-2 rounded-xl border border-[#FF7E8A]/35 bg-[#FF7E8A]/10 px-3.5 py-2 font-mono text-xs text-[#FF7E8A]">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 font-mono text-sm text-rose-700">
               <TrendingDown className="h-3.5 w-3.5" />
               Biggest drop-off: {f.biggestDropOff.from} → {f.biggestDropOff.to} (
               -{f.biggestDropOff.dropOffPct}%)
@@ -191,7 +191,7 @@ export default function AdminAnalyticsPage() {
         </div>
 
         {!f?.stages || f.stages[0]?.count === 0 ? (
-          <div className="rounded-xl border border-dashed border-[var(--line)] bg-[#090D22]/40 py-10 text-center font-mono text-xs text-[#A0A8C8]">
+          <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center font-mono text-sm text-slate-600">
             Insufficient session data in this window to compute funnel stages.
           </div>
         ) : (
@@ -199,28 +199,28 @@ export default function AdminAnalyticsPage() {
             {f.stages.map((stage, idx) => (
               <div
                 key={stage.key}
-                className="rounded-xl border border-[var(--line)] bg-[#090D22]/55 p-3.5"
+                className="rounded-xl border border-slate-200 bg-slate-50 p-3.5"
               >
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-medium text-white">
-                    <span className="mr-2 font-mono text-[#FFAA91]">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span className="font-medium text-slate-900">
+                    <span className="mr-2 font-mono text-indigo-600">
                       0{idx + 1}
                     </span>
                     {stage.label}
                   </span>
-                  <div className="flex items-center gap-4 font-mono text-[11px]">
-                    <span className="text-[#EAE9FF]">{stage.count} sessions</span>
-                    <span className="text-[#91C9FF]">
+                  <div className="flex items-center gap-4 font-mono text-sm">
+                    <span className="text-slate-800">{stage.count} sessions</span>
+                    <span className="text-sky-700">
                       {stage.stepConversionPct}% step
                     </span>
-                    <span className="text-[#A0A8C8]">
+                    <span className="text-slate-600">
                       {stage.overallPct}% total
                     </span>
                   </div>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[#151B3B]">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-white">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#7279F7] via-[#91C9FF] to-[#FFAA91]"
+                    className="h-full rounded-full bg-gradient-to-r from-[#4F46E5] via-[#0284C7] to-[#EA580C]"
                     style={{ width: `${Math.max(2, stage.overallPct)}%` }}
                   />
                 </div>
@@ -232,12 +232,12 @@ export default function AdminAnalyticsPage() {
 
       {/* Breakdown Grid */}
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <div className="rounded-2xl border border-[var(--line)] bg-[#151B3B]/55 p-5">
-          <h3 className="mb-4 font-mono text-xs uppercase tracking-wider text-[#91C9FF]">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-sky-700">
             Traffic Sources
           </h3>
           <HorizontalBarList
-            accent="#7279F7"
+            accent="#4F46E5"
             items={(b?.sources || []).map((s) => ({
               label: s.source,
               value: s.count,
@@ -245,12 +245,12 @@ export default function AdminAnalyticsPage() {
           />
         </div>
 
-        <div className="rounded-2xl border border-[var(--line)] bg-[#151B3B]/55 p-5">
-          <h3 className="mb-4 font-mono text-xs uppercase tracking-wider text-[#FFAA91]">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-indigo-600">
             Popular Projects
           </h3>
           <HorizontalBarList
-            accent="#FFAA91"
+            accent="#EA580C"
             items={(b?.popularProjects || []).map((p) => ({
               label: p.slug,
               value: p.views,
@@ -259,12 +259,12 @@ export default function AdminAnalyticsPage() {
           />
         </div>
 
-        <div className="rounded-2xl border border-[var(--line)] bg-[#151B3B]/55 p-5">
-          <h3 className="mb-4 font-mono text-xs uppercase tracking-wider text-[#C9B9FF]">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-violet-700">
             Section Engagement
           </h3>
           <HorizontalBarList
-            accent="#C9B9FF"
+            accent="#7C3AED"
             items={(b?.sectionEngagement || []).map((s) => ({
               label: s.sectionId,
               value: s.views,
@@ -272,12 +272,12 @@ export default function AdminAnalyticsPage() {
           />
         </div>
 
-        <div className="rounded-2xl border border-[var(--line)] bg-[#151B3B]/55 p-5">
-          <h3 className="mb-4 font-mono text-xs uppercase tracking-wider text-[#91C9FF]">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-sky-700">
             Top Landing Pages
           </h3>
           <HorizontalBarList
-            accent="#91C9FF"
+            accent="#0284C7"
             items={(b?.landingPages || []).map((p) => ({
               label: p.path,
               value: p.count,
@@ -285,12 +285,12 @@ export default function AdminAnalyticsPage() {
           />
         </div>
 
-        <div className="rounded-2xl border border-[var(--line)] bg-[#151B3B]/55 p-5">
-          <h3 className="mb-4 font-mono text-xs uppercase tracking-wider text-[#FFAA91]">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-indigo-600">
             CTA &amp; Link Performance
           </h3>
           <HorizontalBarList
-            accent="#FFAA91"
+            accent="#EA580C"
             items={(b?.ctaPerformance || []).map((c) => ({
               label: c.ctaId,
               value: c.clicks,
@@ -299,12 +299,12 @@ export default function AdminAnalyticsPage() {
           />
         </div>
 
-        <div className="rounded-2xl border border-[var(--line)] bg-[#151B3B]/55 p-5">
-          <h3 className="mb-4 font-mono text-xs uppercase tracking-wider text-[#C9B9FF]">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-violet-700">
             Devices &amp; Browsers
           </h3>
           <HorizontalBarList
-            accent="#7279F7"
+            accent="#4F46E5"
             items={[
               ...(b?.devices || []).map((d) => ({
                 label: `Device: ${d.device}`,
@@ -321,12 +321,12 @@ export default function AdminAnalyticsPage() {
 
       {/* Journeys & Project Attribution */}
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-[var(--line)] bg-[#151B3B]/55 p-5">
-          <h3 className="mb-4 font-mono text-xs uppercase tracking-wider text-[#91C9FF]">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-sky-700">
             Common Navigation Paths
           </h3>
           <HorizontalBarList
-            accent="#91C9FF"
+            accent="#0284C7"
             emptyLabel="Multi-page journeys will appear here as visitors navigate."
             items={(f?.commonPaths || []).map((p) => ({
               label: p.path,
@@ -335,12 +335,12 @@ export default function AdminAnalyticsPage() {
           />
         </div>
 
-        <div className="rounded-2xl border border-[var(--line)] bg-[#151B3B]/55 p-5">
-          <h3 className="mb-4 font-mono text-xs uppercase tracking-wider text-[#FFAA91]">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-indigo-600">
             Projects Leading to Inquiries
           </h3>
           <HorizontalBarList
-            accent="#FFAA91"
+            accent="#EA580C"
             emptyLabel="No project-attributed leads recorded in this period."
             items={(f?.attributedProjects || []).map((p) => ({
               label: p.slug,
@@ -352,13 +352,13 @@ export default function AdminAnalyticsPage() {
       </section>
 
       {/* Website Performance & Core Web Vitals */}
-      <section className="space-y-4 rounded-2xl border border-[var(--line)] bg-[#151B3B]/55 p-6">
+      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white shadow-sm p-6">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-mono text-xs uppercase tracking-wider text-[#34D399]">
+            <h2 className="font-mono text-sm uppercase tracking-wider text-[#34D399]">
               Website Performance &amp; Core Web Vitals (P75)
             </h2>
-            <p className="mt-0.5 text-xs text-[#A0A8C8]">
+            <p className="mt-0.5 text-sm text-slate-600">
               Real-user browser measurements across {perf?.totalSamples ?? 0} samples.
             </p>
           </div>
@@ -373,7 +373,7 @@ export default function AdminAnalyticsPage() {
                   ? 'bg-[#FBBF24]/15 text-[#FBBF24] border-[#FBBF24]/30'
                   : v.rating === 'poor'
                     ? 'bg-[#F87171]/15 text-[#F87171] border-[#F87171]/30'
-                    : 'bg-[#151B3B] text-[#A0A8C8] border-[var(--line)]';
+                    : 'bg-white text-slate-600 border-slate-200';
             const displayVal =
               v.p75 === null
                 ? '—'
@@ -386,27 +386,27 @@ export default function AdminAnalyticsPage() {
             return (
               <div
                 key={v.metric}
-                className="rounded-xl border border-[var(--line)] bg-[#090D22]/60 p-4"
+                className="rounded-xl border border-slate-200 bg-slate-50 p-4"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-[#EAE9FF]">
+                  <span className="font-mono text-sm font-semibold text-slate-800">
                     {v.metric}
                   </span>
                   <span
-                    className={`rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase ${badgeColor}`}
+                    className={`rounded-full border px-2 py-0.5 font-mono text-sm uppercase ${badgeColor}`}
                   >
                     {v.rating ? v.rating.replace('-', ' ') : 'no data'}
                   </span>
                 </div>
                 <div className="mt-2 flex items-baseline justify-between">
-                  <span className="text-2xl font-bold text-white">{displayVal}</span>
-                  <span className="font-mono text-[11px] text-[#A0A8C8]">
+                  <span className="text-3xl font-bold text-slate-900">{displayVal}</span>
+                  <span className="font-mono text-sm text-slate-600">
                     {v.samples} samples
                   </span>
                 </div>
-                <p className="mt-0.5 text-[11px] text-[#A0A8C8]">{v.label}</p>
+                <p className="mt-0.5 text-sm text-slate-600">{v.label}</p>
                 {v.samples > 0 && (
-                  <div className="mt-3 flex h-1.5 w-full overflow-hidden rounded-full bg-[#151B3B]">
+                  <div className="mt-3 flex h-1.5 w-full overflow-hidden rounded-full bg-white">
                     <div
                       style={{ width: `${v.goodPct}%` }}
                       className="bg-[#34D399]"
@@ -430,15 +430,15 @@ export default function AdminAnalyticsPage() {
         </div>
 
         <div className="grid gap-4 lg:grid-cols-5">
-          <div className="rounded-xl border border-[var(--line)] bg-[#090D22]/50 p-4 lg:col-span-3">
-            <h3 className="mb-3 font-mono text-[11px] uppercase tracking-wider text-[#91C9FF]">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 lg:col-span-3">
+            <h3 className="mb-3 font-mono text-sm uppercase tracking-wider text-sky-700">
               P75 Latency Trend (LCP / FCP / TTFB)
             </h3>
             <PerformanceTrendChart data={perf?.series || []} />
           </div>
 
-          <div className="rounded-xl border border-[var(--line)] bg-[#090D22]/50 p-4 lg:col-span-2">
-            <h3 className="mb-3 font-mono text-[11px] uppercase tracking-wider text-[#C9B9FF]">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 lg:col-span-2">
+            <h3 className="mb-3 font-mono text-sm uppercase tracking-wider text-violet-700">
               Performance by Route (P75)
             </h3>
             {perf?.byRoute && perf.byRoute.length > 0 ? (
@@ -446,12 +446,12 @@ export default function AdminAnalyticsPage() {
                 {perf.byRoute.map((r) => (
                   <div
                     key={r.path}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-[var(--line)]/60 bg-[#151B3B]/40 px-3 py-2 font-mono text-xs"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/60 bg-slate-200 px-3 py-2 font-mono text-sm"
                   >
-                    <span className="truncate text-[#EAE9FF]" title={r.path}>
+                    <span className="truncate text-slate-800" title={r.path}>
                       {r.path}
                     </span>
-                    <span className="shrink-0 text-[11px] text-[#A0A8C8]">
+                    <span className="shrink-0 text-sm text-slate-600">
                       LCP {r.lcpP75 !== null ? `${r.lcpP75}ms` : '—'} · TTFB{' '}
                       {r.ttfbP75 !== null ? `${r.ttfbP75}ms` : '—'}
                     </span>
@@ -459,7 +459,7 @@ export default function AdminAnalyticsPage() {
                 ))}
               </div>
             ) : (
-              <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-[var(--line)] bg-[#090D22]/40 font-mono text-xs text-[#A0A8C8]">
+              <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 font-mono text-sm text-slate-600">
                 No route latency data recorded yet.
               </div>
             )}
