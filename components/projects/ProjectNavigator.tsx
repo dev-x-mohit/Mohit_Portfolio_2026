@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  ChevronRight,
   Code2,
   Compass,
   Cpu,
@@ -21,6 +22,7 @@ import {
   Search,
   Smartphone,
   Sparkles,
+  X,
 } from 'lucide-react';
 import ProjectCosmicBackdrop from '@/components/projects/ProjectCosmicBackdrop';
 import ProjectCommandAtlas from '@/components/projects/ProjectCommandAtlas';
@@ -125,6 +127,9 @@ export default function ProjectNavigator({
   const [activeSurfaceIdx, setActiveSurfaceIdx] = useState<number>(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [atlasOpen, setAtlasOpen] = useState<boolean>(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState<boolean>(false);
+  const [mobileQuery, setMobileQuery] = useState<string>('');
+  const [mobileVisibleCount, setMobileVisibleCount] = useState<number>(4);
 
   const touchStartXRef = useRef<number | null>(null);
   const dockItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -153,6 +158,7 @@ export default function ProjectNavigator({
     setActiveIndex(0);
     setActiveSurfaceIdx(0);
     setDirection(1);
+    setMobileVisibleCount(4);
   }, []);
 
   const stepPrev = useCallback(() => {
@@ -229,13 +235,196 @@ export default function ProjectNavigator({
 
   const categoryMeta = getCategoryCharacter(selectedCategory);
 
+  const mobileFilteredProjects = useMemo(() => {
+    const q = mobileQuery.trim().toLowerCase();
+    if (!q) return categoryProjects;
+    return categoryProjects.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.techStack.some((t) => t.toLowerCase().includes(q))
+    );
+  }, [categoryProjects, mobileQuery]);
+
+  const mobileVisibleProjects = mobileQuery.trim()
+    ? mobileFilteredProjects
+    : mobileFilteredProjects.slice(0, mobileVisibleCount);
+  const mobileRemainingCount = Math.max(
+    0,
+    mobileFilteredProjects.length - mobileVisibleProjects.length
+  );
+  const mobileSubtitle =
+    selectedCategory === 'All Projects'
+      ? "SaaS apps, developer tools, mobile products, and a few weekend games I couldn't stop tweaking."
+      : categoryMeta.motto;
+
   return (
     <div className="relative flex min-h-[100svh] flex-col bg-transparent text-[#EAE9FF] lg:h-[100svh] lg:overflow-hidden">
       <ProjectCosmicBackdrop />
       <HeroNavigation />
       <CustomCursor />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-4 pt-6 pb-24 sm:px-6 sm:pt-8 lg:flex-row lg:gap-8 lg:px-10 lg:pt-24 lg:pb-6">
+      {/* MOBILE PROJECTS UI (< lg) */}
+      <div className="relative z-10 mx-auto flex w-full max-w-xl flex-col px-4 pt-5 pb-28 lg:hidden">
+        {/* Top Bar: Projects + Count + Search Icon */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-baseline gap-2">
+            <span className="font-display text-xl font-bold tracking-tight text-[#EAE9FF]">
+              Projects
+            </span>
+            <span className="font-mono text-xs text-[#FFAA91]">
+              {projects.length}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            aria-label={mobileSearchOpen ? 'Close search' : 'Search projects'}
+            onClick={() => {
+              setMobileSearchOpen((prev) => {
+                if (prev) setMobileQuery('');
+                return !prev;
+              });
+            }}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#C9B9FF]/20 bg-[#151B3B]/60 text-[#EAE9FF] transition-colors hover:border-[#FFAA91]/50"
+          >
+            {mobileSearchOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Search className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+
+        {/* Inline Search Input */}
+        {mobileSearchOpen && (
+          <div className="mt-3">
+            <input
+              type="search"
+              autoFocus
+              value={mobileQuery}
+              onChange={(e) => setMobileQuery(e.target.value)}
+              placeholder="Search projects, stack, category..."
+              className="w-full rounded-xl border border-[#C9B9FF]/22 bg-[#0D122A]/90 px-4 py-2.5 text-sm text-[#EAE9FF] placeholder:text-[#A0A8C8]/60 outline-none focus:border-[#FFAA91]"
+            />
+          </div>
+        )}
+
+        {/* Eyebrow + Headline + Subtitle */}
+        <div className="mt-6">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[#FFAA91]">
+            {categoryMeta.tag}
+          </p>
+          <h1 className="mt-2 font-display text-[2rem] font-bold leading-[1.08] tracking-tight text-[#EAE9FF]">
+            {selectedCategory === 'All Projects'
+              ? `${projects.length} shipped builds.`
+              : `${categoryProjects.length} ${selectedCategory.toLowerCase()}.`}
+          </h1>
+          <p className="mt-2.5 text-[15px] leading-relaxed text-[#A0A8C8]">
+            {mobileSubtitle}
+          </p>
+        </div>
+
+        {/* Category Pills */}
+        <div
+          role="tablist"
+          aria-label="Project categories"
+          className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {normalizedCategories.map((category) => {
+            const isActive = selectedCategory === category;
+            const count = categoryCounts[category] ?? 0;
+            return (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => handleSelectCategory(category)}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-[#EAE9FF] text-[#090D22]'
+                    : 'border border-[#C9B9FF]/20 bg-[#151B3B]/45 text-[#EAE9FF]/85 hover:border-[#C9B9FF]/40'
+                }`}
+              >
+                <span>{category}</span>
+                <span
+                  className={`font-mono text-[11px] ${
+                    isActive ? 'text-[#090D22]/70' : 'text-[#A0A8C8]/75'
+                  }`}
+                >
+                  {String(count).padStart(2, '0')}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* List Header */}
+        <div className="mt-6 mb-3 flex items-center justify-between">
+          <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#A0A8C8]">
+            {selectedCategory.toUpperCase()} ({mobileFilteredProjects.length})
+          </span>
+        </div>
+
+        {/* Compact Project Cards */}
+        <div className="flex flex-col gap-3">
+          {mobileVisibleProjects.length === 0 ? (
+            <div className="rounded-2xl border border-[#C9B9FF]/15 bg-[#0D122A]/75 p-6 text-center text-sm text-[#A0A8C8]">
+              No projects match &ldquo;{mobileQuery}&rdquo;.
+            </div>
+          ) : (
+            mobileVisibleProjects.map((project) => (
+              <Link
+                key={project.id}
+                href={`/projects/${project.slug}`}
+                className="group flex items-center gap-3.5 rounded-2xl border border-[#C9B9FF]/14 bg-[#0D122A]/85 p-3.5 transition-colors hover:border-[#FFAA91]/35 active:scale-[0.99]"
+              >
+                <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-xl border border-[#C9B9FF]/15 bg-[#090D22]">
+                  {project.coverImage ? (
+                    <Image
+                      src={project.coverImage}
+                      alt={project.title}
+                      fill
+                      sizes="80px"
+                      className="object-cover object-top"
+                    />
+                  ) : null}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="font-mono text-[11px] text-[#FFAA91]">
+                    {project.indexLabel} · {project.year}
+                  </div>
+                  <div className="mt-0.5 truncate font-display text-base font-semibold text-[#EAE9FF]">
+                    {project.title}
+                  </div>
+                </div>
+
+                <ChevronRight
+                  className="h-4 w-4 shrink-0 text-[#A0A8C8]/70 transition-transform group-hover:translate-x-0.5 group-hover:text-[#FFAA91]"
+                  aria-hidden="true"
+                />
+              </Link>
+            ))
+          )}
+        </div>
+
+        {/* Show More Button */}
+        {mobileRemainingCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setMobileVisibleCount(mobileFilteredProjects.length)}
+            className="mt-3 w-full rounded-2xl border border-dashed border-[#C9B9FF]/25 bg-transparent py-4 font-mono text-xs uppercase tracking-[0.2em] text-[#A0A8C8] transition-colors hover:border-[#FFAA91]/50 hover:text-[#EAE9FF]"
+          >
+            SHOW {mobileRemainingCount} MORE
+          </button>
+        )}
+      </div>
+
+      {/* DESKTOP PROJECTS NAVIGATOR (lg+) */}
+      <div className="relative z-10 mx-auto hidden w-full max-w-[1440px] flex-1 flex-col px-4 pt-6 pb-24 sm:px-6 sm:pt-8 lg:flex lg:flex-row lg:gap-8 lg:px-10 lg:pt-24 lg:pb-6">
         {/* LEFT PERSISTENT VERTICAL CATEGORY NAVIGATOR (Desktop) / HORIZONTAL (Mobile) */}
         <aside
           aria-label="Project categories"
