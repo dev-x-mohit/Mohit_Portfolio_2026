@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefreshCw, TrendingDown } from 'lucide-react';
+import { Check, Copy, Link2, RefreshCw, TrendingDown } from 'lucide-react';
 import {
   HorizontalBarList,
   PerformanceTrendChart,
@@ -80,6 +80,47 @@ export default function AdminAnalyticsPage() {
   const [campaign, setCampaign] = useState('');
   const [data, setData] = useState<AnalyticsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Tracked URL Builder state
+  const [urlPath, setUrlPath] = useState('/');
+  const [urlSource, setUrlSource] = useState('linkedin');
+  const [urlMedium, setUrlMedium] = useState('social');
+  const [urlCampaign, setUrlCampaign] = useState('portfolio_2026');
+  const [urlMode, setUrlMode] = useState<'short' | 'utm'>('short');
+  const [copiedUrl, setCopiedUrl] = useState(false);
+
+  const builtTrackedUrl = (() => {
+    const base = 'https://mohitlakhara.vercel.app';
+    const params = new URLSearchParams();
+    if (urlMode === 'short') {
+      if (urlSource.trim()) params.set('ref', urlSource.trim());
+      if (urlMedium.trim()) params.set('medium', urlMedium.trim());
+      if (urlCampaign.trim()) params.set('campaign', urlCampaign.trim());
+    } else {
+      if (urlSource.trim()) params.set('utm_source', urlSource.trim());
+      if (urlMedium.trim()) params.set('utm_medium', urlMedium.trim());
+      if (urlCampaign.trim()) params.set('utm_campaign', urlCampaign.trim());
+    }
+    const qs = params.toString();
+    return qs ? `${base}${urlPath}?${qs}` : `${base}${urlPath}`;
+  })();
+
+  const handleCopyTrackedUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(builtTrackedUrl);
+    } catch {
+      const el = document.createElement('textarea');
+      el.value = builtTrackedUrl;
+      el.style.position = 'fixed';
+      el.style.opacity = '0';
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      el.remove();
+    }
+    setCopiedUrl(true);
+    window.setTimeout(() => setCopiedUrl(false), 1800);
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -346,6 +387,130 @@ export default function AdminAnalyticsPage() {
               label: p.slug,
               value: p.leads,
               sub: 'leads',
+            }))}
+          />
+        </div>
+      </section>
+
+      {/* Tracked URL Builder & Campaign Attribution */}
+      <section className="grid gap-4 lg:grid-cols-5">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-3">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2
+                className="flex items-center gap-2 text-xl font-bold text-slate-900"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                <Link2 className="h-5 w-5 text-indigo-600" />
+                Tracked URL Builder
+              </h2>
+              <p className="mt-0.5 text-sm text-slate-600">
+                Generate trackable links for LinkedIn, GitHub, your resume PDF, or outreach DMs.
+              </p>
+            </div>
+            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+              {(['short', 'utm'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setUrlMode(mode)}
+                  className={`rounded-lg px-3 py-1.5 font-mono text-xs uppercase transition-colors ${
+                    urlMode === mode
+                      ? 'bg-indigo-600 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {mode === 'short' ? 'Short (?ref=)' : 'Full UTM'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block font-mono text-xs uppercase text-slate-600">
+                Destination Route
+              </label>
+              <select
+                value={urlPath}
+                onChange={(e) => setUrlPath(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
+              >
+                <option value="/">/ (Home)</option>
+                <option value="/about">/about</option>
+                <option value="/projects">/projects</option>
+                <option value="/projects/soloflow">/projects/soloflow</option>
+                <option value="/projects/optikit">/projects/optikit</option>
+                <option value="/contact">/contact</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block font-mono text-xs uppercase text-slate-600">
+                Source (ref / utm_source)
+              </label>
+              <input
+                type="text"
+                value={urlSource}
+                onChange={(e) => setUrlSource(e.target.value)}
+                placeholder="linkedin, github, resume..."
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block font-mono text-xs uppercase text-slate-600">
+                Medium
+              </label>
+              <input
+                type="text"
+                value={urlMedium}
+                onChange={(e) => setUrlMedium(e.target.value)}
+                placeholder="social, pdf, email..."
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block font-mono text-xs uppercase text-slate-600">
+                Campaign
+              </label>
+              <input
+                type="text"
+                value={urlCampaign}
+                onChange={(e) => setUrlCampaign(e.target.value)}
+                placeholder="portfolio_2026, hiring..."
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
+              />
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <code className="truncate font-mono text-sm text-indigo-700" title={builtTrackedUrl}>
+              {builtTrackedUrl}
+            </code>
+            <button
+              type="button"
+              onClick={handleCopyTrackedUrl}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 font-mono text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+            >
+              {copiedUrl ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              <span>{copiedUrl ? 'Copied!' : 'Copy URL'}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
+          <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-violet-700">
+            Active Tracked Campaigns
+          </h3>
+          <HorizontalBarList
+            accent="#7C3AED"
+            emptyLabel="Share a ?ref= or ?utm_campaign= URL to see campaign traffic here."
+            items={(b?.campaigns || []).map((c) => ({
+              label: `${c.source} · ${c.campaign}`,
+              value: c.sessions,
+              sub: 'sessions',
             }))}
           />
         </div>

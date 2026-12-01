@@ -42,9 +42,20 @@ function wrapBrandedEmail({
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td align="left" style="vertical-align:middle;">
-                    <span style="display:inline-block; padding:6px 12px; border-radius:999px; background-color:#090D22; border:1px solid #353F7E; font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:0.14em; color:#FFAA91; text-transform:uppercase;">
-                      DEV &times; MOHIT
-                    </span>
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td style="vertical-align:middle; padding-right:10px;">
+                          <a href="https://mohitlakhara.vercel.app" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+                            <img src="https://res.cloudinary.com/dhjkbcdfm/image/upload/f_png,q_auto,w_128/portfolio_2026/Logo-transparent" alt="DEV × MOHIT" width="32" height="32" style="display:block; width:32px; height:32px; border:0; outline:none;" />
+                          </a>
+                        </td>
+                        <td style="vertical-align:middle;">
+                          <span style="display:inline-block; padding:6px 12px; border-radius:999px; background-color:#090D22; border:1px solid #353F7E; font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; font-weight:700; letter-spacing:0.14em; color:#FFAA91; text-transform:uppercase;">
+                            DEV &times; MOHIT
+                          </span>
+                        </td>
+                      </tr>
+                    </table>
                   </td>
                   <td align="right" style="vertical-align:middle; font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; letter-spacing:0.1em; color:#A0A8C8; text-transform:uppercase;">
                     Full Stack &amp; UI/UX

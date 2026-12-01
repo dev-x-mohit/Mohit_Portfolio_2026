@@ -13,7 +13,7 @@ export default function ProjectNotFound() {
       <main className="relative z-10 mx-auto max-w-lg text-center">
         <div className="mb-5 flex justify-center">
           <Image
-            src="/Logo-transparent.png"
+            src="https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099174/portfolio_2026/Logo-transparent.png"
             alt="Mohit Lakhara"
             width={52}
             height={52}

@@ -244,7 +244,7 @@ export default function ProjectNavigator({
           {/* Cosmic Luxury Marble Texture Backdrop */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[url('/images/cosmic-marble-bg.jpg')] bg-cover bg-center opacity-[0.42]"
+            className="pointer-events-none absolute inset-0 bg-[url('https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099166/portfolio_2026/images/cosmic-marble-bg.jpg')] bg-cover bg-center opacity-[0.42]"
             style={{
               maskImage:
                 'radial-gradient(ellipse at 20% 25%, black 0%, transparent 80%)',

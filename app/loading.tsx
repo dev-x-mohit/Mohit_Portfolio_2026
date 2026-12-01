@@ -18,11 +18,10 @@ export default function Loading() {
           className="absolute inset-0 rounded-full border-2 border-transparent border-t-[#FFAA91] border-r-[#91C9FF]/70 animate-spin motion-reduce:animate-none"
         />
         <Image
-          src="/Logo-transparent.png"
+          src="https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099174/portfolio_2026/Logo-transparent.png"
           alt="Mohit Lakhara"
           width={42}
           height={42}
-          priority
           className="h-10 w-10 object-contain"
         />
       </div>

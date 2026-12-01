@@ -309,7 +309,7 @@ h6 {
 .bg-cosmic-marble {
   background-image:
     radial-gradient(ellipse 80% 60% at 50% 0%, rgba(114, 121, 247, 0.14), transparent 70%),
-    url("/images/cosmic-marble-bg.jpg");
+    url("https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099166/portfolio_2026/images/cosmic-marble-bg.jpg");
 }
 
 .bg-cosmic-marble-soft {
@@ -320,7 +320,7 @@ h6 {
       rgba(9, 13, 34, 0.86) 100%),
     radial-gradient(ellipse 70% 50% at 20% 20%, rgba(145, 201, 255, 0.1), transparent 65%),
     radial-gradient(ellipse 60% 50% at 85% 80%, rgba(255, 170, 145, 0.08), transparent 65%),
-    url("/images/cosmic-marble-bg.jpg");
+    url("https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099163/portfolio_2026/images/cosmic-marble-transition.webp");
 }
 
 .bg-cosmic-marble-card {
@@ -330,7 +330,7 @@ h6 {
       rgba(21, 27, 59, 0.84) 55%,
       rgba(9, 13, 34, 0.94) 100%),
     radial-gradient(ellipse 75% 60% at 15% 15%, rgba(114, 121, 247, 0.1), transparent 65%),
-    url("/images/cosmic-marble-bg.jpg");
+    url("https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099163/portfolio_2026/images/cosmic-marble-transition.webp");
 }
 
 /* Shared combined marble texture across a 3-card group (stacked on mobile, 3-col on sm+) */
@@ -370,7 +370,21 @@ h6 {
       rgba(9, 13, 34, 0.94) 100%),
     radial-gradient(ellipse 70% 55% at 80% 15%, rgba(255, 170, 145, 0.08), transparent 60%),
     radial-gradient(ellipse 70% 55% at 15% 85%, rgba(145, 201, 255, 0.09), transparent 60%),
-    url("/images/cosmic-marble-bg.jpg");
+    url("https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099163/portfolio_2026/images/cosmic-marble-transition.webp");
+}
+
+@keyframes hero-marquee {
+  from {
+    transform: translate3d(0%, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.hero-marquee-track {
+  animation: hero-marquee 34s linear infinite;
+  will-change: transform;
 }
 
 /* ---------- Reduced Motion ------------------------------------------------ */

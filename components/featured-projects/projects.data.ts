@@ -60,40 +60,40 @@ export const FEATURED_PROJECTS: FeaturedProjectItem[] = [
  { value: 'GPT-4o', label: 'Proposal Engine' }
  ],
  stack: ['Next.js 16', 'TypeScript', 'PostgreSQL', 'Prisma 7', 'NextAuth v5', 'OpenAI', 'Razorpay'],
- screenshot: '/portfolio_projects/soloflow/desktop_latest.png',
+ screenshot: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099170/portfolio_2026/portfolio_projects/soloflow/desktop_latest.png',
  screenshots: [
  {
- src: '/portfolio_projects/soloflow/desktop_latest.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099170/portfolio_2026/portfolio_projects/soloflow/desktop_latest.png',
  label: 'Landing',
  alt: 'Soloflow AI client portal and billing SaaS desktop landing page'
  },
  {
- src: '/portfolio_projects/soloflow/dashboard.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099170/portfolio_2026/portfolio_projects/soloflow/dashboard.png',
  label: 'Dashboard',
  alt: 'Soloflow authenticated workspace overview dashboard'
  },
  {
- src: '/portfolio_projects/soloflow/ai-tools.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099170/portfolio_2026/portfolio_projects/soloflow/ai-tools.png',
  label: 'AI Proposals',
  alt: 'Soloflow GPT-4o AI proposal generator workspace'
  },
  {
- src: '/portfolio_projects/soloflow/invoice-builder.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099170/portfolio_2026/portfolio_projects/soloflow/invoice-builder.png',
  label: 'Invoices',
  alt: 'Soloflow smart invoice builder with Razorpay integration'
  },
  {
- src: '/portfolio_projects/soloflow/clients.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099170/portfolio_2026/portfolio_projects/soloflow/clients.png',
  label: 'Clients',
  alt: 'Soloflow client directory and CRM management view'
  },
  {
- src: '/portfolio_projects/soloflow/projects.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099171/portfolio_2026/portfolio_projects/soloflow/projects.png',
  label: 'Projects',
  alt: 'Soloflow active project tracking and milestones view'
  },
  {
- src: '/portfolio_projects/soloflow/time-logs.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099171/portfolio_2026/portfolio_projects/soloflow/time-logs.png',
  label: 'Time Logs',
  alt: 'Soloflow billable hours and time ledger view'
  }
@@ -121,35 +121,35 @@ export const FEATURED_PROJECTS: FeaturedProjectItem[] = [
  { value: '100/100', label: 'Socket Security' }
  ],
  stack: ['TypeScript', 'NPM Workspaces', 'Vitest', '80+ Modules', '29 MCP Tools', 'ESM / CJS'],
- screenshot: '/portfolio_projects/optikit/desktop_latest.png',
+ screenshot: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099168/portfolio_2026/portfolio_projects/optikit/desktop_latest.png',
  screenshots: [
  {
- src: '/portfolio_projects/optikit/desktop_latest.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099168/portfolio_2026/portfolio_projects/optikit/desktop_latest.png',
  label: 'Overview',
  alt: 'OptiKit zero-dependency TypeScript utility library show'
  },
  {
- src: '/portfolio_projects/optikit/playground.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099169/portfolio_2026/portfolio_projects/optikit/playground.png',
  label: 'Playground',
  alt: 'OptiKit interactive browser utility playground'
  },
  {
- src: '/portfolio_projects/optikit/mcp.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099169/portfolio_2026/portfolio_projects/optikit/mcp.png',
  label: 'MCP Server',
  alt: 'OptiKit 29-tool stdio MCP server documentation and explorer'
  },
  {
- src: '/portfolio_projects/optikit/compare.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099168/portfolio_2026/portfolio_projects/optikit/compare.png',
  label: 'Benchmarks',
  alt: 'OptiKit bundle size and performance comparison against Lodash and Ramda'
  },
  {
- src: '/portfolio_projects/optikit/tree-shaking.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099169/portfolio_2026/portfolio_projects/optikit/tree-shaking.png',
  label: 'Tree-Shaking',
  alt: 'OptiKit ESM tree-shaking and bundle analyzer breakdown'
  },
  {
- src: '/portfolio_projects/optikit/docs.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099169/portfolio_2026/portfolio_projects/optikit/docs.png',
  label: 'Quick Start',
  alt: 'OptiKit installation and quick start documentation'
  }
@@ -176,35 +176,35 @@ export const FEATURED_PROJECTS: FeaturedProjectItem[] = [
  { value: 'Graph', label: 'Debt Minimizer' }
  ],
  stack: ['React Native', 'Expo', 'React', 'Node.js', 'Express', 'MongoDB'],
- screenshot: '/portfolio_projects/splitwiser/desktop_latest.png',
+ screenshot: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099171/portfolio_2026/portfolio_projects/splitwiser/desktop_latest.png',
  screenshots: [
  {
- src: '/portfolio_projects/splitwiser/desktop_latest.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099171/portfolio_2026/portfolio_projects/splitwiser/desktop_latest.png',
  label: 'Overview',
  alt: 'Splitwiser web landing and instant split calculator'
  },
  {
- src: '/portfolio_projects/splitwiser/dashboard.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099171/portfolio_2026/portfolio_projects/splitwiser/dashboard.png',
  label: 'Dashboard',
  alt: 'Splitwiser authenticated balance overview and recent activity'
  },
  {
- src: '/portfolio_projects/splitwiser/groups.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099172/portfolio_2026/portfolio_projects/splitwiser/groups.png',
  label: 'Groups',
  alt: 'Splitwiser group expense budgets and settlement view'
  },
  {
- src: '/portfolio_projects/splitwiser/friends.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099172/portfolio_2026/portfolio_projects/splitwiser/friends.png',
  label: 'Friends',
  alt: 'Splitwiser friends balance and debt minimization view'
  },
  {
- src: '/portfolio_projects/splitwiser/profile.png',
+ src: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099172/portfolio_2026/portfolio_projects/splitwiser/profile.png',
  label: 'Profile',
  alt: 'Splitwiser user profile and Splitwise OAuth settings'
  }
  ],
- mobileScreenshot: '/portfolio_projects/splitwiser/mobile_latest.png',
+ mobileScreenshot: 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099172/portfolio_2026/portfolio_projects/splitwiser/mobile_latest.png',
  alt: 'Splitwiser web dashboard and mobile app dual-device preview',
  frame: 'dual',
  githubUrl: 'https://github.com/dev-x-mohit/splitsmart',

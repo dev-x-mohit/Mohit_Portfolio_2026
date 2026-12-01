@@ -57,16 +57,16 @@ export const projects: Project[] = [
     "accentColor": "#16A34A",
     "githubLink": "https://github.com/dev-x-mohit/soloflow",
     "liveLink": "https://soloflow-invoice.vercel.app",
-    "coverImage": "/portfolio_projects/soloflow/desktop_latest.png",
+    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099170/portfolio_2026/portfolio_projects/soloflow/desktop_latest.png",
     "screenshots": [
-      "/portfolio_projects/soloflow/desktop_latest.png",
-      "/portfolio_projects/soloflow/dashboard.png",
-      "/portfolio_projects/soloflow/ai-tools.png",
-      "/portfolio_projects/soloflow/invoice-builder.png",
-      "/portfolio_projects/soloflow/clients.png",
-      "/portfolio_projects/soloflow/projects.png",
-      "/portfolio_projects/soloflow/time-logs.png",
-      "/portfolio_projects/soloflow/mobile_latest.png"
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099170/portfolio_2026/portfolio_projects/soloflow/desktop_latest.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099170/portfolio_2026/portfolio_projects/soloflow/dashboard.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099170/portfolio_2026/portfolio_projects/soloflow/ai-tools.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099170/portfolio_2026/portfolio_projects/soloflow/invoice-builder.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099170/portfolio_2026/portfolio_projects/soloflow/clients.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099171/portfolio_2026/portfolio_projects/soloflow/projects.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099171/portfolio_2026/portfolio_projects/soloflow/time-logs.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099171/portfolio_2026/portfolio_projects/soloflow/mobile_latest.png"
     ],
     "type": "web",
     "stats": {
@@ -119,7 +119,7 @@ export const projects: Project[] = [
     "githubLink": "https://github.com/dev-x-mohit/opti-kit",
     "liveLink": "https://opti-kit-showcase.vercel.app",
     "npmLink": "https://www.npmjs.com/package/@dev_x_mohit/opti-kit",
-    "coverImage": "/portfolio_projects/optikit/desktop_latest.png",
+    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099168/portfolio_2026/portfolio_projects/optikit/desktop_latest.png",
     "type": "web",
     "status": "Open Source",
     "stats": {
@@ -135,13 +135,13 @@ export const projects: Project[] = [
       "100/100 Socket Security Audit\n"
     ],
     "screenshots": [
-      "/portfolio_projects/optikit/desktop_latest.png",
-      "/portfolio_projects/optikit/playground.png",
-      "/portfolio_projects/optikit/mcp.png",
-      "/portfolio_projects/optikit/compare.png",
-      "/portfolio_projects/optikit/tree-shaking.png",
-      "/portfolio_projects/optikit/docs.png",
-      "/portfolio_projects/optikit/mobile_latest.png"
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099168/portfolio_2026/portfolio_projects/optikit/desktop_latest.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099169/portfolio_2026/portfolio_projects/optikit/playground.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099169/portfolio_2026/portfolio_projects/optikit/mcp.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099168/portfolio_2026/portfolio_projects/optikit/compare.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099169/portfolio_2026/portfolio_projects/optikit/tree-shaking.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099169/portfolio_2026/portfolio_projects/optikit/docs.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099169/portfolio_2026/portfolio_projects/optikit/mobile_latest.png"
     ],
     "codeSnippet": "// OptiKit: Custom Isomorphic safeStorage\nexport const safeStorage = {\n  getItem(key: string) {\n    if (typeof window === 'undefined') return null;\n    try {\n      const item = window.localStorage.getItem(key);\n      return item ? JSON.parse(item) : null;\n    } catch { return null; }\n  }\n};",
     "learned": [
@@ -179,7 +179,7 @@ export const projects: Project[] = [
     "accentColor": "#0D9488",
     "githubLink": "https://github.com/dev-x-mohit/splitsmart",
     "liveLink": "https://splitwiser-expense.vercel.app/",
-    "coverImage": "/portfolio_projects/splitwiser/desktop_latest.png",
+    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099171/portfolio_2026/portfolio_projects/splitwiser/desktop_latest.png",
     "type": "both",
     "apkLink": "https://splitwiser-expense.vercel.app/splitsmart.apk",
     "stats": {
@@ -195,12 +195,12 @@ export const projects: Project[] = [
       "Cross-Platform Sync\n"
     ],
     "screenshots": [
-      "/portfolio_projects/splitwiser/desktop_latest.png",
-      "/portfolio_projects/splitwiser/dashboard.png",
-      "/portfolio_projects/splitwiser/groups.png",
-      "/portfolio_projects/splitwiser/friends.png",
-      "/portfolio_projects/splitwiser/profile.png",
-      "/portfolio_projects/splitwiser/mobile_latest.png"
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099171/portfolio_2026/portfolio_projects/splitwiser/desktop_latest.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099171/portfolio_2026/portfolio_projects/splitwiser/dashboard.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099172/portfolio_2026/portfolio_projects/splitwiser/groups.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099172/portfolio_2026/portfolio_projects/splitwiser/friends.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099172/portfolio_2026/portfolio_projects/splitwiser/profile.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099172/portfolio_2026/portfolio_projects/splitwiser/mobile_latest.png"
     ],
     "codeSnippet": "// Express API route for receipt OCR parsing\nrouter.post('/ocr', upload.single('file'), async (req, res) => {\n  const result = await ocrService.parseReceipt(req.file.buffer);\n  res.json({ merchant: result.merchant, total: result.total, items: result.items });\n});",
     "learned": [
@@ -241,14 +241,14 @@ export const projects: Project[] = [
     "accentColor": "#0EA5E9",
     "githubLink": "https://github.com/dev-x-mohit/nexus",
     "liveLink": "https://nexus-visuals.vercel.app/",
-    "coverImage": "/portfolio_projects/nexus/desktop_latest.png",
+    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099167/portfolio_2026/portfolio_projects/nexus/desktop_latest.png",
     "screenshots": [
-      "/portfolio_projects/nexus/desktop_latest.png",
-      "/portfolio_projects/nexus/dashboard.png",
-      "/portfolio_projects/nexus/discover.png",
-      "/portfolio_projects/nexus/ranks.png",
-      "/portfolio_projects/nexus/canvas.png",
-      "/portfolio_projects/nexus/mobile_latest.png"
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099167/portfolio_2026/portfolio_projects/nexus/desktop_latest.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099167/portfolio_2026/portfolio_projects/nexus/dashboard.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099168/portfolio_2026/portfolio_projects/nexus/discover.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099168/portfolio_2026/portfolio_projects/nexus/ranks.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099166/portfolio_2026/portfolio_projects/nexus/canvas.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099168/portfolio_2026/portfolio_projects/nexus/mobile_latest.png"
     ],
     "type": "web",
     "stats": {
@@ -299,7 +299,7 @@ export const projects: Project[] = [
     "accentColor": "#D97706",
     "githubLink": "https://github.com/dev-x-mohit/stitch",
     "liveLink": "",
-    "coverImage": "/portfolio_projects/stitch/banner.png",
+    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099173/portfolio_2026/portfolio_projects/stitch/banner.png",
     "type": "mobile",
     "stats": {
       "commits": 6,
@@ -314,7 +314,7 @@ export const projects: Project[] = [
       "Booking System\n"
     ],
     "screenshots": [
-      "/portfolio_projects/stitch/banner.png"
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099173/portfolio_2026/portfolio_projects/stitch/banner.png"
     ],
     "codeSnippet": "// Offline demo mode — auto-fallback\nconst isMockMode = !process.env.EXPO_PUBLIC_APPWRITE_PROJECT_ID;\nconst [user, setUser] = useState<MockUser | null>(\n  isMockMode ? mockUser : null\n);",
     "learned": [
@@ -366,10 +366,10 @@ export const projects: Project[] = [
       "topLanguage": "JavaScript",
       "issues": 0
     },
-    "coverImage": "/portfolio_projects/ekovym/desktop_latest.png",
+    "coverImage": "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099167/portfolio_2026/portfolio_projects/ekovym/desktop_latest.png",
     "screenshots": [
-      "/portfolio_projects/ekovym/desktop_latest.png",
-      "/portfolio_projects/ekovym/mobile_latest.png"
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099167/portfolio_2026/portfolio_projects/ekovym/desktop_latest.png",
+      "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099166/portfolio_2026/portfolio_projects/ekovym/mobile_latest.png"
     ],
     "accentColor": "#D94F3D",
     "summary": "A full-stack social media platform I built with React 19, Express 5, MongoDB, and Socket.io featuring live feeds, chat, Cloudinary media, plus 2FA.",

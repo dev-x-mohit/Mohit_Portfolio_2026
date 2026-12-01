@@ -47,9 +47,9 @@ export function useRealityBreak(): RealityBreakContextValue {
   return ctx;
 }
 
-// Total cover duration: last tile delay (0.16s) + width duration (0.32s) = 0.48s
-const COVER_DURATION_MS = 480;
-const REDUCED_COVER_MS = 90;
+// Total cover duration: snappy transition without blocking INP
+const COVER_DURATION_MS = 180;
+const REDUCED_COVER_MS = 60;
 const SAFETY_TIMEOUT_MS = 7000;
 
 function RouteObserver({
@@ -110,9 +110,9 @@ export function RealityBreakProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     const preload = () => {
       const img = new window.Image();
-      img.src = '/images/cosmic-marble-transition.webp';
+      img.src = 'https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099163/portfolio_2026/images/cosmic-marble-transition.webp';
       if (typeof img.decode === 'function') {
-        img.decode().catch(() => {});
+        img.decode().catch(() => { });
       }
     };
     if (typeof window.requestIdleCallback === 'function') {
@@ -369,11 +369,10 @@ export function RealityBreakProvider({ children }: { children: React.ReactNode }
         <div className="loader__tile" />
         <div className="loader__icon">
           <Image
-            src="/Logo-transparent.png"
+            src="https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099174/portfolio_2026/Logo-transparent.png"
             alt=""
             width={72}
             height={72}
-            priority
             className="loader__img"
           />
         </div>

@@ -88,7 +88,7 @@ export default function HeroNavigation() {
             className="group relative flex h-11 w-11 shrink-0 items-center justify-center transition-transform duration-300 hover:scale-105 focus-visible:outline-none sm:h-12 sm:w-12"
           >
             <Image
-              src="/Logo-transparent.png"
+              src="https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099174/portfolio_2026/Logo-transparent.png"
               alt="DEV × MOHIT"
               width={48}
               height={48}

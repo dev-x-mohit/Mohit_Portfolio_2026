@@ -27,7 +27,7 @@ export const featuredProjects: FeaturedProject[] = [
     githubLink: "https://github.com/dev-x-mohit/nexus",
     liveLink: "https://nexus-visuals.vercel.app/",
     liveLabel: "Live Demo",
-    coverImage: "/portfolio_projects/nexus/desktop_latest.png",
+    coverImage: "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099167/portfolio_2026/portfolio_projects/nexus/desktop_latest.png",
     year: "2026"
   },
   {
@@ -42,7 +42,7 @@ export const featuredProjects: FeaturedProject[] = [
     githubLink: "https://github.com/dev-x-mohit/ekovym",
     liveLink: "https://ekovym.vercel.app/",
     liveLabel: "Live Demo",
-    coverImage: "/portfolio_projects/ekovym/desktop_latest.png",
+    coverImage: "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099167/portfolio_2026/portfolio_projects/ekovym/desktop_latest.png",
     year: "2026"
   },
   {
@@ -57,7 +57,7 @@ export const featuredProjects: FeaturedProject[] = [
     githubLink: "https://github.com/dev-x-mohit/opti-kit",
     liveLink: "https://www.npmjs.com/package/@dev_x_mohit/opti-kit",
     liveLabel: "NPM Package",
-    coverImage: "/portfolio_projects/optikit/desktop_latest.png",
+    coverImage: "https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099168/portfolio_2026/portfolio_projects/optikit/desktop_latest.png",
     year: "2026"
   }
 ];

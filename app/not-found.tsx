@@ -19,7 +19,7 @@ export default function NotFound() {
             {/* Content — sits over the big number */}
             <div className="relative z-10 -mt-8 flex flex-col items-center text-center md:-mt-12">
                 <Image
-                    src="/Logo-transparent.png"
+                    src="https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099174/portfolio_2026/Logo-transparent.png"
                     alt="Mohit Lakhara"
                     width={48}
                     height={48}

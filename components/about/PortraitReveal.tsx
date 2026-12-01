@@ -28,40 +28,40 @@ export interface PortraitRevealProps {
 const CONTOUR_PARTS = [
   {
     id: 'hair-crown',
-    d: 'M 285 245 C 275 130, 360 35, 470 32 C 590 30, 675 120, 665 250 M 325 140 C 410 75, 535 75, 620 150',
-    width: 150,
+    d: 'M 285 245 C 275 130, 360 35, 470 32 C 590 30, 675 120, 665 250 M 325 140 C 410 75, 535 75, 620 150 M 355 210 Q 470 185 585 210',
+    width: 175,
   },
   {
     id: 'brows-eyes',
     d: 'M 365 290 Q 415 268 455 292 M 490 292 Q 535 268 585 290 M 372 322 Q 415 314 452 324 M 492 324 Q 535 314 578 322',
-    width: 95,
+    width: 115,
   },
   {
     id: 'face-features',
     d: 'M 470 295 L 470 405 M 415 445 Q 470 468 525 445 M 335 340 C 338 475, 405 555, 470 558 C 535 555, 602 475, 605 340',
-    width: 125,
+    width: 140,
   },
   {
     id: 'neck-collar',
     d: 'M 390 545 L 385 695 M 550 545 L 555 695 M 330 675 Q 470 765 610 675',
-    width: 155,
+    width: 175,
   },
   {
     id: 'jacket-shoulders',
     d: 'M 275 565 L 245 785 L 285 1005 M 665 565 L 695 785 L 655 1005 M 255 655 C 125 705, 55 810, 30 1005 M 685 655 C 815 705, 885 810, 905 1005 M 340 760 Q 470 865 600 760 L 580 1005 L 360 1005 Z',
-    width: 220,
+    width: 250,
   },
 ] as const;
 
 const WATERCOLOR_SPLASH_PATH =
-  'M 120 620 L 290 520 M 815 490 L 635 610 M 145 785 L 470 740 L 795 775';
+  'M 120 350 L 260 470 M 80 610 L 290 520 M 870 250 L 635 610 M 145 785 L 470 740 L 795 775';
 
 /**
  * Scroll-driven portrait transformation using transparent SVG stroke-path masks:
- * 1. Emerges as subtle white linework (`/images/mohit-outline.webp`).
+ * 1. Emerges as subtle white linework (`https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099164/portfolio_2026/images/mohit-outline.webp`).
  * 2. Renders part-by-part along anatomical SVG contour paths (hair -> eyes -> face -> neck -> jacket).
  * 3. Holds complete outline with restrained powder-blue / lunar-lavender glow.
- * 4. Colorizes `/images/mohit-watercolor.webp` part-by-part along the same SVG paths + splash sweep.
+ * 4. Colorizes `https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099163/portfolio_2026/images/mohit-watercolor.webp` part-by-part along the same SVG paths + splash sweep.
  * 5. Holds final watercolor portrait with subtle 3px ambient float.
  */
 export default function PortraitReveal({
@@ -275,7 +275,6 @@ export default function PortraitReveal({
 
   const outlineMaskId = `outline-path-mask-${uid}`;
   const wcMaskId = `wc-path-mask-${uid}`;
-  const softBlurId = `mask-feather-${uid}`;
 
   return (
     <figure
@@ -288,14 +287,10 @@ export default function PortraitReveal({
         className="pointer-events-none absolute h-0 w-0 overflow-hidden"
       >
         <defs>
-          <filter id={softBlurId} x="-15%" y="-15%" width="130%" height="130%">
-            <feGaussianBlur stdDeviation="16" />
-          </filter>
-
           {/* Mask 1: Part-by-part B&W outline reveal */}
           <mask id={outlineMaskId}>
             <rect x="0" y="0" width="935" height="1024" fill="black" />
-            <g filter={`url(#${softBlurId})`}>
+            <g>
               {CONTOUR_PARTS.map((part, idx) => (
                 <path
                   key={part.id}
@@ -319,7 +314,7 @@ export default function PortraitReveal({
           {/* Mask 2: Part-by-part watercolor colorization along the same contour paths */}
           <mask id={wcMaskId}>
             <rect x="0" y="0" width="935" height="1024" fill="black" />
-            <g filter={`url(#${softBlurId})`}>
+            <g>
               {CONTOUR_PARTS.map((part, idx) => (
                 <path
                   key={part.id}
@@ -342,7 +337,7 @@ export default function PortraitReveal({
                 d={WATERCOLOR_SPLASH_PATH}
                 fill="none"
                 stroke="white"
-                strokeWidth={240}
+                strokeWidth={270}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 pathLength={1}
@@ -371,14 +366,14 @@ export default function PortraitReveal({
           <svg viewBox="0 0 935 1024" className="h-full w-full" aria-hidden="true">
             {/* Subtle base blueprint silhouette visible before scroll drawing starts */}
             <image
-              href="/images/mohit-outline.webp"
+              href="https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099164/portfolio_2026/images/mohit-outline.webp"
               width="935"
               height="1024"
               preserveAspectRatio="xMidYMid meet"
               opacity="0.22"
             />
             <image
-              href="/images/mohit-outline.webp"
+              href="https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099164/portfolio_2026/images/mohit-outline.webp"
               width="935"
               height="1024"
               preserveAspectRatio="xMidYMid meet"
@@ -417,7 +412,7 @@ export default function PortraitReveal({
             aria-label="Portrait of Mohit Lakhara rendering part by part in linework and transforming into a cosmic watercolor illustration"
           >
             <image
-              href="/images/mohit-watercolor.webp"
+              href="https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099163/portfolio_2026/images/mohit-watercolor.webp"
               width="935"
               height="1024"
               preserveAspectRatio="xMidYMid meet"

@@ -63,7 +63,7 @@
   background-color: #06091a;
   background-image:
     linear-gradient(rgba(6, 9, 26, 0.9), rgba(6, 9, 26, 0.9)),
-    url('/images/cosmic-marble-transition.webp');
+    url('https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099163/portfolio_2026/images/cosmic-marble-transition.webp');
   background-repeat: no-repeat;
   background-size: 100% 100%, 100vw 100dvh;
   transition: width 0.32s cubic-bezier(0.77, 0, 0.175, 1);

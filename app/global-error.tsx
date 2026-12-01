@@ -20,7 +20,7 @@ export default function GlobalError({
       <body className="antialiased bg-[#090D22] text-[#EAE9FF]">
         <main className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-16 text-center">
           <Image
-            src="/Logo-transparent.png"
+            src="https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099174/portfolio_2026/Logo-transparent.png"
             alt="Mohit Lakhara"
             width={52}
             height={52}

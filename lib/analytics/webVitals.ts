@@ -57,19 +57,36 @@ export function observeWebVitals(onReport: (sample: WebVitalSample) => void): ()
   let latestLcp = 0;
   let clsValue = 0;
   let worstInp = 0;
+  const interactionDurations = new Map<number, number>();
   const observers: PerformanceObserver[] = [];
 
-  // Navigation timing: TTFB & Page Load
+  // Discard paint/LCP samples if the tab was hidden before first paint (background-tab outlier)
+  let firstHiddenTime = document.visibilityState === 'hidden' ? 0 : Infinity;
+  const onFirstHidden = () => {
+    if (document.visibilityState === 'hidden' && firstHiddenTime === Infinity) {
+      firstHiddenTime = performance.now();
+    }
+  };
+  document.addEventListener('visibilitychange', onFirstHidden, { passive: true });
+
+  // Navigation timing: TTFB & Page Load (initial document only)
   const captureNavTiming = () => {
     const nav = performance.getEntriesByType('navigation')[0] as
-      | PerformanceNavigationTiming
+      | (PerformanceNavigationTiming & { activationStart?: number })
       | undefined;
     if (!nav) return;
-    if (nav.responseStart > 0 && nav.requestStart >= 0) {
-      emit('TTFB', nav.responseStart - nav.requestStart);
+    const activationStart = nav.activationStart || 0;
+    if (nav.responseStart > 0 && nav.requestStart > 0) {
+      const ttfb = Math.max(0, nav.responseStart - Math.max(nav.requestStart, activationStart));
+      if (ttfb < 60_000) {
+        emit('TTFB', ttfb);
+      }
     }
     if (nav.loadEventEnd > 0) {
-      emit('LOAD', nav.loadEventEnd - nav.startTime);
+      const load = Math.max(0, nav.loadEventEnd - Math.max(nav.startTime, activationStart));
+      if (load < 120_000) {
+        emit('LOAD', load);
+      }
     }
   };
 
@@ -85,7 +102,9 @@ export function observeWebVitals(onReport: (sample: WebVitalSample) => void): ()
       const paintObs = new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
           if (entry.name === 'first-contentful-paint') {
-            emit('FCP', entry.startTime);
+            if (entry.startTime < firstHiddenTime) {
+              emit('FCP', entry.startTime);
+            }
             paintObs.disconnect();
           }
         }
@@ -101,7 +120,9 @@ export function observeWebVitals(onReport: (sample: WebVitalSample) => void): ()
       const lcpObs = new PerformanceObserver((list) => {
         const entries = list.getEntries();
         const last = entries[entries.length - 1];
-        if (last) latestLcp = last.startTime;
+        if (last && last.startTime < firstHiddenTime) {
+          latestLcp = last.startTime;
+        }
       });
       lcpObs.observe({ type: 'largest-contentful-paint', buffered: true });
       observers.push(lcpObs);
@@ -126,10 +147,18 @@ export function observeWebVitals(onReport: (sample: WebVitalSample) => void): ()
       // unsupported entry type
     }
 
-    // INP (approximate max interaction duration)
+    // INP (grouped by interactionId per Web Vitals spec)
     try {
       const inpObs = new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) {
+        for (const entry of list.getEntries() as Array<
+          PerformanceEntry & { interactionId?: number }
+        >) {
+          const id = entry.interactionId;
+          if (!id || id <= 0) continue;
+          const prev = interactionDurations.get(id) ?? 0;
+          if (entry.duration > prev) {
+            interactionDurations.set(id, entry.duration);
+          }
           if (entry.duration > worstInp) {
             worstInp = entry.duration;
           }
@@ -172,6 +201,7 @@ export function observeWebVitals(onReport: (sample: WebVitalSample) => void): ()
     clearTimeout(settleTimer);
     window.removeEventListener('load', captureNavTiming);
     document.removeEventListener('visibilitychange', onVisibility);
+    document.removeEventListener('visibilitychange', onFirstHidden);
     window.removeEventListener('pagehide', flushDeferredVitals);
     for (const obs of observers) {
       obs.disconnect();

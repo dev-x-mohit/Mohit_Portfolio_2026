@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe';
@@ -15,7 +16,9 @@ import {
   SECTION_TIMING,
 } from '@/components/motion/sectionTransitions';
 
-import HeroSceneCanvas from '@/components/hero/HeroSceneCanvas';
+const HeroSceneCanvas = dynamic(() => import('@/components/hero/HeroSceneCanvas'), {
+  ssr: false,
+});
 
 const MARQUEE_ROW_A = [
   'Full Stack',
@@ -58,7 +61,7 @@ export default function Hero() {
   const shouldReduceMotion = useReducedMotionSafe();
   const sectionRef = useRef<HTMLElement>(null);
   const inertiaRef = useRef<HTMLDivElement>(null);
-  const [mountScene, setMountScene] = useState(true);
+  const [mountScene, setMountScene] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -102,14 +105,38 @@ export default function Hero() {
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry) setMountScene(entry.isIntersecting);
-      },
-      { rootMargin: '300px 0px' }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
+
+    let idleHandle: number | null = null;
+    let timerHandle: number | null = null;
+    let obs: IntersectionObserver | null = null;
+
+    const startObserving = () => {
+      setMountScene(true);
+      obs = new IntersectionObserver(
+        ([entry]) => {
+          if (entry) setMountScene(entry.isIntersecting);
+        },
+        { rootMargin: '300px 0px' }
+      );
+      obs.observe(el);
+    };
+
+    // Defer 3D WebGL scene until after initial paint & LCP settle
+    if (typeof window.requestIdleCallback === 'function') {
+      idleHandle = window.requestIdleCallback(startObserving, { timeout: 600 });
+    } else {
+      timerHandle = window.setTimeout(startObserving, 150);
+    }
+
+    return () => {
+      if (idleHandle !== null && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleHandle);
+      }
+      if (timerHandle !== null) {
+        window.clearTimeout(timerHandle);
+      }
+      obs?.disconnect();
+    };
   }, []);
 
   return (
@@ -240,11 +267,10 @@ export default function Hero() {
             <motion.span
               className="mb-2 block font-display font-semibold tracking-[-0.02em] text-lunar-lavender"
               style={{ fontSize: 'clamp(1.4rem, 3.2vw, 2.125rem)', lineHeight: 1.2 }}
-              initial={shouldReduceMotion ? false : { y: 10, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
+              initial={shouldReduceMotion ? false : { y: 8 }}
+              animate={{ y: 0 }}
               transition={{
-                duration: shouldReduceMotion ? 0 : 0.45,
-                delay: shouldReduceMotion ? 0 : 0.14,
+                duration: shouldReduceMotion ? 0 : 0.4,
                 ease: EASE,
               }}
             >
@@ -254,11 +280,10 @@ export default function Hero() {
             {/* "Software" inside 2px sunset-peach box with 4x 10px corner selection handles */}
             <motion.span
               className="relative mb-2 inline-block overflow-visible whitespace-nowrap rounded-[6px] border-2 border-sunset-peach px-4 pt-[4px] pb-[10px] shadow-[0_0_28px_rgba(255,170,145,0.16)] sm:px-[26px]"
-              initial={shouldReduceMotion ? false : { y: 16, scale: 0.94, opacity: 0 }}
-              animate={{ y: 0, scale: 1, opacity: 1 }}
+              initial={shouldReduceMotion ? false : { y: 12, scale: 0.97 }}
+              animate={{ y: 0, scale: 1 }}
               transition={{
-                duration: shouldReduceMotion ? 0 : 0.48,
-                delay: shouldReduceMotion ? 0 : 0.14,
+                duration: shouldReduceMotion ? 0 : 0.42,
                 ease: EASE,
               }}
             >
@@ -281,11 +306,10 @@ export default function Hero() {
             {/* "that ships." on next line */}
             <motion.span
               className="block whitespace-nowrap"
-              initial={shouldReduceMotion ? false : { y: 14, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
+              initial={shouldReduceMotion ? false : { y: 10 }}
+              animate={{ y: 0 }}
               transition={{
-                duration: shouldReduceMotion ? 0 : 0.44,
-                delay: shouldReduceMotion ? 0 : 0.2,
+                duration: shouldReduceMotion ? 0 : 0.4,
                 ease: EASE,
               }}
             >
@@ -296,11 +320,10 @@ export default function Hero() {
             {/* Title continuation: "Engineered for scale. / Built for production." */}
             <motion.span
               className="mt-3.5 flex items-stretch gap-3.5"
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={shouldReduceMotion ? false : { y: 8 }}
+              animate={{ y: 0 }}
               transition={{
-                duration: shouldReduceMotion ? 0 : 0.42,
-                delay: shouldReduceMotion ? 0 : 0.25,
+                duration: shouldReduceMotion ? 0 : 0.4,
                 ease: EASE,
               }}
             >
@@ -341,9 +364,9 @@ export default function Hero() {
             <span className="block overflow-hidden">
               <motion.span
                 className="block"
-                initial={shouldReduceMotion ? false : { y: '105%', opacity: 0 }}
-                animate={{ y: '0%', opacity: 1 }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.42, delay: shouldReduceMotion ? 0 : 0.3, ease: EASE }}
+                initial={shouldReduceMotion ? false : { y: 8 }}
+                animate={{ y: 0 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.36, ease: EASE }}
               >
                 I&apos;m{' '}
                 <span className="text-[1.125rem] font-semibold text-[#EAE9FF] sm:text-[1.28rem] lg:text-[1.38rem]">
@@ -355,9 +378,9 @@ export default function Hero() {
             <span className="block overflow-hidden">
               <motion.span
                 className="block"
-                initial={shouldReduceMotion ? false : { y: '105%', opacity: 0 }}
-                animate={{ y: '0%', opacity: 1 }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.42, delay: shouldReduceMotion ? 0 : 0.36, ease: EASE }}
+                initial={shouldReduceMotion ? false : { y: 8 }}
+                animate={{ y: 0 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.36, delay: shouldReduceMotion ? 0 : 0.05, ease: EASE }}
               >
                 AI tools, and mobile apps from database schema to live deployment.
               </motion.span>
@@ -524,14 +547,8 @@ export default function Hero() {
           }}
         >
           <div className="flex w-max items-center whitespace-nowrap">
-            <motion.div
-              animate={shouldReduceMotion ? undefined : { x: ['0%', '-50%'] }}
-              transition={
-                shouldReduceMotion
-                  ? undefined
-                  : { duration: 34, repeat: Infinity, ease: 'linear' }
-              }
-              className="flex shrink-0 items-center"
+            <div
+              className={`flex shrink-0 items-center ${shouldReduceMotion ? '' : 'hero-marquee-track'}`}
             >
               {[0, 1].map((pass) => (
                 <div key={pass} className="flex shrink-0 items-center">
@@ -562,7 +579,7 @@ export default function Hero() {
                   })}
                 </div>
               ))}
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>

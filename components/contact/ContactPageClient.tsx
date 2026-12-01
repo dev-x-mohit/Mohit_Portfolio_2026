@@ -55,6 +55,41 @@ export default function ContactPageClient() {
     website: '', // honeypot
   });
 
+  // Pre-fill inquiry context from URL query params (?type=, ?budget=, ?project=, ?subject=)
+  React.useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const typeParam = params.get('type');
+    const budgetParam = params.get('budget');
+    const projectParam = params.get('project');
+    const subjectParam = params.get('subject');
+
+    if (!typeParam && !budgetParam && !projectParam && !subjectParam) return;
+
+    setFormData((prev) => {
+      const matchedType =
+        typeParam && PROJECT_TYPES.find((t) => t.toLowerCase() === typeParam.toLowerCase());
+      const matchedBudget =
+        budgetParam && BUDGET_RANGES.find((b) => b.toLowerCase() === budgetParam.toLowerCase());
+      const prefillLines = [
+        subjectParam ? `Subject: ${subjectParam}` : null,
+        projectParam ? `Regarding project: ${projectParam}` : null,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      return {
+        ...prev,
+        projectType: matchedType || prev.projectType,
+        budgetRange: matchedBudget || prev.budgetRange,
+        message: prev.message || (prefillLines ? `${prefillLines}\n\n` : ''),
+      };
+    });
+
+    if (budgetParam) {
+      setShowOptionalScope(true);
+    }
+  }, []);
+
   const markFormStarted = () => {
     if (!formStartedRef.current) {
       formStartedRef.current = true;
@@ -219,7 +254,7 @@ export default function ContactPageClient() {
       <div className="relative flex w-full flex-col justify-between overflow-hidden border-b border-[var(--line)] bg-[var(--cosmic-navy)]/65 p-8 pt-10 backdrop-blur-md md:p-16 md:pt-12 lg:min-h-screen lg:w-[40%] lg:border-r lg:border-b-0 lg:p-20 lg:pt-28">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[url('/images/cosmic-marble-bg.jpg')] bg-cover bg-center opacity-[0.42]"
+          className="pointer-events-none absolute inset-0 bg-[url('https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099166/portfolio_2026/images/cosmic-marble-bg.jpg')] bg-cover bg-center opacity-[0.42]"
           style={{
             maskImage:
               'radial-gradient(ellipse at 20% 25%, black 0%, transparent 78%)',
@@ -408,7 +443,7 @@ export default function ContactPageClient() {
                             setFormData({ ...formData, name: e.target.value })
                           }
                         />
-                        <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-[url('/images/watercolor-texture.webp')] bg-cover bg-center transition-all duration-500 ease-out group-focus-within:w-full" />
+                        <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-[url('https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099164/portfolio_2026/images/watercolor-texture.webp')] bg-cover bg-center transition-all duration-500 ease-out group-focus-within:w-full" />
                       </div>
                     </div>
 
@@ -432,7 +467,7 @@ export default function ContactPageClient() {
                             setFormData({ ...formData, email: e.target.value })
                           }
                         />
-                        <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-[url('/images/watercolor-texture.webp')] bg-cover bg-center transition-all duration-500 ease-out group-focus-within:w-full" />
+                        <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-[url('https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099164/portfolio_2026/images/watercolor-texture.webp')] bg-cover bg-center transition-all duration-500 ease-out group-focus-within:w-full" />
                       </div>
                     </div>
                   </div>
@@ -600,7 +635,7 @@ export default function ContactPageClient() {
                           setFormData({ ...formData, message: e.target.value })
                         }
                       />
-                      <div className="absolute bottom-1 left-0 h-[2px] w-0 bg-[url('/images/watercolor-texture.webp')] bg-cover bg-center transition-all duration-500 ease-out group-focus-within:w-full" />
+                      <div className="absolute bottom-1 left-0 h-[2px] w-0 bg-[url('https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099164/portfolio_2026/images/watercolor-texture.webp')] bg-cover bg-center transition-all duration-500 ease-out group-focus-within:w-full" />
                     </div>
                   </div>
 

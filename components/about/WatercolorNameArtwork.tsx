@@ -4,7 +4,7 @@ import React, { useId } from 'react';
 
 /**
  * Static illustrated "MOHIT LAKHARA" name artwork using real watercolor pigment
- * texture sampled from `/images/mohit-watercolor.webp` + SVG paper-grain turbulence,
+ * texture sampled from `https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099163/portfolio_2026/images/mohit-watercolor.webp` + SVG paper-grain turbulence,
  * with a bold solid cosmic-navy offset shadow (#090D22).
  */
 export default function WatercolorNameArtwork({
@@ -99,7 +99,7 @@ export default function WatercolorNameArtwork({
           <g clipPath={`url(#${textClipId})`} filter={`url(#${pigmentTexId})`}>
             <rect x="0" y="0" width="920" height="150" fill="#EAE9FF" />
             <image
-              href="/images/watercolor-texture.webp"
+              href="https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099164/portfolio_2026/images/watercolor-texture.webp"
               x="0"
               y="0"
               width="920"

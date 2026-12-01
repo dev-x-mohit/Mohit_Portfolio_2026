@@ -124,9 +124,20 @@ export function getOrCreateSessionId(): string {
 function captureUtmAndReferrer() {
   if (typeof window === 'undefined') return {};
   const params = new URLSearchParams(window.location.search);
-  const utmSource = params.get('utm_source') || undefined;
-  const utmMedium = params.get('utm_medium') || undefined;
-  const utmCampaign = params.get('utm_campaign') || undefined;
+  const utmSource =
+    params.get('utm_source') ||
+    params.get('ref') ||
+    params.get('via') ||
+    params.get('source') ||
+    params.get('src') ||
+    undefined;
+  const utmMedium =
+    params.get('utm_medium') || params.get('medium') || undefined;
+  const utmCampaign =
+    params.get('utm_campaign') ||
+    params.get('campaign') ||
+    params.get('tag') ||
+    undefined;
   const utmTerm = params.get('utm_term') || undefined;
   const utmContent = params.get('utm_content') || undefined;
   const referrer = document.referrer || undefined;

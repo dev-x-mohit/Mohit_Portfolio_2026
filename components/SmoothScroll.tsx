@@ -26,21 +26,8 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       smoothWheel: true,
     });
 
-    lenis.on('scroll', (e: { scroll: number; limit: number; velocity: number; progress: number }) => {
+    lenis.on('scroll', () => {
       ScrollTrigger.update();
-      window.dispatchEvent(
-        new CustomEvent(SCROLL_VELOCITY_EVENT, { detail: { velocity: e.velocity } })
-      );
-      window.dispatchEvent(
-        new CustomEvent(LENIS_SCROLL_EVENT, {
-          detail: {
-            scroll: e.scroll,
-            limit: e.limit,
-            velocity: e.velocity,
-            progress: e.progress,
-          },
-        })
-      );
     });
 
     const tick = (time: number) => {

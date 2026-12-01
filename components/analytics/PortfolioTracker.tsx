@@ -24,7 +24,25 @@ export default function PortfolioTracker() {
 
     if (lastPathRef.current !== pathname) {
       lastPathRef.current = pathname;
-      analytics.track('page_view', { path: pathname });
+      const search = typeof window !== 'undefined' ? window.location.search : '';
+      const hash = typeof window !== 'undefined' ? window.location.hash : '';
+      analytics.track('page_view', {
+        path: pathname,
+        metadata: {
+          ...(search ? { query: search.slice(0, 160) } : {}),
+          ...(hash ? { hash: hash.slice(0, 64) } : {}),
+        },
+      });
+
+      if (hash) {
+        const hashSection = hash.replace(/^#/, '');
+        if (hashSection) {
+          analytics.track('section_view', {
+            path: pathname,
+            sectionId: `hash:${hashSection}`,
+          });
+        }
+      }
 
       if (pathname.startsWith('/projects/') && pathname !== '/projects/') {
         const slug = pathname.replace('/projects/', '').split('/')[0];
@@ -178,10 +196,16 @@ export default function PortfolioTracker() {
   }, [pathname]);
 
   useEffect(() => {
-    if (!pathname || pathname.startsWith('/admin')) return;
+    if (typeof window === 'undefined') return;
+    const host = window.location.hostname;
+    // Do not pollute production Web Vitals with local dev/test runs
+    if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local')) return;
+    const initialPath = window.location.pathname || '/';
+    if (initialPath.startsWith('/admin')) return;
+
     return observeWebVitals((sample) => {
       analytics.track('web_vital', {
-        path: pathname,
+        path: initialPath,
         durationMs: sample.unit === 'ms' ? Math.round(sample.value) : Math.round(sample.value * 1000),
         metadata: {
           metric: sample.metric,
@@ -191,7 +215,7 @@ export default function PortfolioTracker() {
         },
       });
     });
-  }, [pathname]);
+  }, []);
 
   return null;
 }
