@@ -501,13 +501,14 @@
 
   .ap-tile--story {
     grid-column: 1 / -1;
+    grid-row: 1;
     min-height: 220px;
   }
 
-  .ap-tile--years { grid-column: 1; }
-  .ap-tile--shipped { grid-column: 2; }
-  .ap-tile--tests { grid-column: 1; }
-  .ap-tile--now { grid-column: 2; }
+  .ap-tile--years { grid-column: 1; grid-row: 2; }
+  .ap-tile--shipped { grid-column: 2; grid-row: 2; }
+  .ap-tile--tests { grid-column: 1; grid-row: 3; }
+  .ap-tile--now { grid-column: 2; grid-row: 3; }
 
   .ap-years__svg {
     width: 92px;
