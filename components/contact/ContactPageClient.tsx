@@ -239,7 +239,7 @@ export default function ContactPageClient() {
   };
 
   const inputClasses =
-    'w-full bg-transparent border-b border-[var(--line)] py-3.5 outline-none transition-all duration-300 placeholder:text-[var(--muted-blue-gray)]/35 text-lg md:text-xl font-light text-[var(--soft-mist)] focus:ring-0';
+    'w-full bg-transparent border-b border-[var(--line)] py-2.5 lg:py-3.5 outline-none transition-all duration-300 placeholder:text-[var(--muted-blue-gray)]/35 text-base sm:text-lg lg:text-xl font-light text-[var(--soft-mist)] focus:ring-0';
 
   const selectClasses =
     'w-full rounded-xl border border-[var(--line)] bg-[#090D22]/80 px-3.5 py-2.5 text-sm text-[var(--soft-mist)] outline-none transition-colors focus:border-[var(--sunset-peach)]';
@@ -251,7 +251,7 @@ export default function ContactPageClient() {
       <CustomCursor />
 
       {/* Left Column: 40% Width — Architectural Dark Sidebar */}
-      <div className="relative flex w-full flex-col justify-between overflow-hidden border-b border-[var(--line)] bg-[var(--cosmic-navy)]/65 p-8 pt-10 backdrop-blur-md md:p-16 md:pt-12 lg:min-h-screen lg:w-[40%] lg:border-r lg:border-b-0 lg:p-20 lg:pt-28">
+      <div className="relative flex w-full flex-col justify-between overflow-hidden border-b border-[var(--line)] bg-[var(--cosmic-navy)]/65 px-5 py-6 backdrop-blur-md sm:p-10 md:p-14 lg:min-h-screen lg:w-[40%] lg:border-r lg:border-b-0 lg:p-20 lg:pt-28">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[url('https://res.cloudinary.com/dhjkbcdfm/image/upload/f_auto,q_auto/v1796099166/portfolio_2026/images/cosmic-marble-bg.jpg')] bg-cover bg-center opacity-[0.42]"
@@ -264,12 +264,12 @@ export default function ContactPageClient() {
         />
 
         {/* Top: Status & Display Headline */}
-        <div className="relative z-10 flex flex-col gap-6">
+        <div className="relative z-10 flex flex-col gap-3.5 lg:gap-6">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="inline-flex items-center gap-2.5 self-start rounded-full border border-[var(--line)] bg-[var(--cosmic-navy)]/70 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--soft-mist)] backdrop-blur-md"
+            className="inline-flex items-center gap-2 self-start rounded-full border border-[var(--line)] bg-[var(--cosmic-navy)]/70 px-3.5 py-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[var(--soft-mist)] backdrop-blur-md lg:gap-2.5 lg:px-4 lg:py-2 lg:text-[11px] lg:tracking-[0.2em]"
           >
             <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--sunset-peach)]" />
             Accepting New Projects
@@ -279,7 +279,7 @@ export default function ContactPageClient() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="text-5xl font-bold leading-[0.94] tracking-tighter text-[var(--soft-mist)] md:text-7xl"
+            className="text-4xl font-bold leading-[0.95] tracking-tighter text-[var(--soft-mist)] sm:text-5xl md:text-7xl"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             Hello. <br />
@@ -290,15 +290,15 @@ export default function ContactPageClient() {
         </div>
 
         {/* Bottom: Direct Contact Details & Socials */}
-        <div className="relative z-10 mt-16 flex flex-col gap-10 lg:mt-0">
+        <div className="relative z-10 mt-6 flex flex-col gap-5 lg:mt-0 lg:gap-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col gap-6"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-6"
           >
             <div className="group">
-              <h2 className="mb-2 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-[var(--muted-blue-gray)]">
+              <h2 className="mb-1 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--muted-blue-gray)] lg:mb-2 lg:text-xs lg:tracking-[0.2em]">
                 <Mail className="h-3.5 w-3.5 text-[var(--sunset-peach)]" />
                 Email
                 {copiedEmail && (
@@ -311,18 +311,18 @@ export default function ContactPageClient() {
                 href={`mailto:${LETS_BUILD_DATA.links.email}`}
                 onClick={handleCopyEmail}
                 title="Click to copy email"
-                className="break-all text-xl font-medium text-[var(--soft-mist)] transition-colors group-hover:text-[var(--sunset-peach)] md:text-2xl"
+                className="break-all text-base font-medium text-[var(--soft-mist)] transition-colors group-hover:text-[var(--sunset-peach)] sm:text-lg md:text-2xl"
               >
                 {LETS_BUILD_DATA.links.email}
               </a>
             </div>
 
             <div>
-              <h2 className="mb-2 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-[var(--muted-blue-gray)]">
+              <h2 className="mb-1 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--muted-blue-gray)] lg:mb-2 lg:text-xs lg:tracking-[0.2em]">
                 <MapPin className="h-3.5 w-3.5 text-[var(--powder-blue)]" />
                 Base
               </h2>
-              <p className="text-xl font-medium text-[var(--soft-mist)] md:text-2xl">
+              <p className="text-base font-medium text-[var(--soft-mist)] sm:text-lg md:text-2xl">
                 Remote / Worldwide
               </p>
             </div>
@@ -332,7 +332,7 @@ export default function ContactPageClient() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-wrap gap-x-5 gap-y-3 border-t border-[var(--line)] pt-8"
+            className="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-[var(--line)] pt-4 lg:gap-x-5 lg:gap-y-3 lg:pt-8"
           >
             {SOCIAL_LINKS.map((social) => (
               <a
@@ -340,7 +340,7 @@ export default function ContactPageClient() {
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex min-h-[40px] items-center gap-1 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[var(--muted-blue-gray)] transition-colors hover:text-[var(--sunset-peach)] lg:min-h-0 lg:py-0"
+                className="group inline-flex min-h-[36px] items-center gap-1 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--muted-blue-gray)] transition-colors hover:text-[var(--sunset-peach)] lg:min-h-0 lg:py-0 lg:text-xs"
               >
                 {social.label}
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -351,7 +351,7 @@ export default function ContactPageClient() {
       </div>
 
       {/* Right Column: 60% Width — Open Architectural Form Area */}
-      <div className="relative z-10 flex min-h-screen w-full items-center justify-center p-8 pb-28 md:p-16 md:pb-28 lg:w-[60%] lg:p-20 lg:pt-28">
+      <div className="relative z-10 flex w-full items-center justify-center px-5 py-7 pb-28 sm:p-10 sm:pb-28 md:p-16 md:pb-28 lg:min-h-screen lg:w-[60%] lg:p-20 lg:pt-28">
         <motion.div
           initial={{ opacity: 0, x: 24 }}
           animate={{ opacity: 1, x: 0 }}
@@ -399,12 +399,12 @@ export default function ContactPageClient() {
               </motion.div>
             ) : (
               <motion.div key="form-wrap" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                <p className="mb-10 text-xl font-light leading-relaxed text-[var(--muted-blue-gray)] md:text-2xl">
+                <p className="mb-6 text-base font-light leading-relaxed text-[var(--muted-blue-gray)] sm:text-xl md:text-2xl lg:mb-10">
                   Got a vision that needs executing? Share a quick brief below and
                   I&apos;ll reply within 24 hours.
                 </p>
 
-                <form onSubmit={handleSubmit} noValidate className="space-y-8">
+                <form onSubmit={handleSubmit} noValidate className="space-y-6 lg:space-y-8">
                   {/* Honeypot field for bot filtering */}
                   <div className="hidden" aria-hidden="true">
                     <label htmlFor="contact-website">Website</label>
