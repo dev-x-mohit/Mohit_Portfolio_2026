@@ -50,6 +50,14 @@ function isDntEnabled(): boolean {
   return dnt === '1' || dnt === 'yes';
 }
 
+function isAutomatedClient(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  if (navigator.webdriver) return true;
+  return /bot|crawler|spider|slurp|bingpreview|facebookexternalhit|linkedinbot|whatsapp|headless|puppeteer|playwright|lighthouse/i.test(
+    navigator.userAgent || ''
+  );
+}
+
 export function getConsentPreference(): { decided: boolean; analyticsAllowed: boolean } {
   if (typeof window === 'undefined') return { decided: false, analyticsAllowed: true };
   try {
@@ -231,7 +239,7 @@ class PortfolioAnalyticsClient {
     if (path.startsWith('/admin')) return;
 
     const consent = getConsentPreference();
-    if (!consent.analyticsAllowed || isDntEnabled()) return;
+    if (!consent.analyticsAllowed || isDntEnabled() || isAutomatedClient()) return;
 
     if (name === 'section_view' && props.sectionId) {
       const key = `${path}:${props.sectionId}`;

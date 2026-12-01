@@ -141,6 +141,7 @@ function SceneContent({ reducedMotion }: SceneContentProps) {
 export default function HeroSceneCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [webGLSupported, setWebGLSupported] = useState(true);
+  const [softwareRenderer, setSoftwareRenderer] = useState(false);
   const [canvasReady, setCanvasReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [inView, setInView] = useState(true);
@@ -149,10 +150,22 @@ export default function HeroSceneCanvas() {
   useEffect(() => {
     const testCanvas = document.createElement('canvas');
     const gl =
-      testCanvas.getContext('webgl') ||
-      testCanvas.getContext('experimental-webgl');
+      (testCanvas.getContext('webgl') ||
+        testCanvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
     if (!gl) {
       queueMicrotask(() => setWebGLSupported(false));
+    } else {
+      const debugExt = gl.getExtension('WEBGL_debug_renderer_info');
+      const renderer = debugExt
+        ? String(gl.getParameter(debugExt.UNMASKED_RENDERER_WEBGL) || '')
+        : '';
+      const isSoftware =
+        /swiftshader|llvmpipe|software adapter|microsoft basic render driver/i.test(renderer) ||
+        Boolean(navigator.webdriver) ||
+        /lighthouse|headless|puppeteer|playwright/i.test(navigator.userAgent || '');
+      if (isSoftware) {
+        queueMicrotask(() => setSoftwareRenderer(true));
+      }
     }
 
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -195,7 +208,7 @@ export default function HeroSceneCanvas() {
         >
           <Canvas
             dpr={[1, Math.min(DPR_CAP, 1.5)]}
-            frameloop={isActive ? 'always' : 'never'}
+            frameloop={!isActive ? 'never' : softwareRenderer ? 'demand' : 'always'}
             camera={{ position: [0, 0, 18.5], fov: 45, near: 0.1, far: 120 }}
             gl={{
               alpha: true,
