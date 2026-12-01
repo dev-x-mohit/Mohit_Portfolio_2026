@@ -122,11 +122,125 @@
   max-width: 56ch;
 }
 
-/* ============ Sticky Stacking Case Panels ============ */
-.fp__stack {
+/* ============ Interactive Project Carousel ============ */
+.fp-carousel__bar {
   display: flex;
-  flex-direction: column;
-  gap: clamp(28px, 4vw, 48px);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.fp-carousel__tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+.fp-carousel__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.fp__quicknav-pill.is-active {
+  border-color: var(--panel-accent);
+  background: color-mix(in srgb, var(--panel-accent) 16%, rgba(13, 17, 42, 0.92));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--panel-accent) 22%, transparent);
+}
+
+.fp-carousel__arrows {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.fp-carousel__counter {
+  font-family: var(--fp-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: var(--fp-muted);
+  margin-right: 4px;
+}
+
+.fp-carousel__nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--fp-line);
+  background: rgba(13, 17, 42, 0.8);
+  color: var(--fp-ink);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.18s ease;
+}
+
+.fp-carousel__nav-btn:hover {
+  border-color: var(--fp-lavender);
+  background: rgba(114, 121, 247, 0.18);
+}
+
+.fp-carousel__nav-btn:active {
+  transform: scale(0.95);
+}
+
+.fp-carousel {
+  position: relative;
+}
+
+.fp-carousel__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.fp-carousel__dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(201, 185, 255, 0.28);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.fp-carousel__dot.is-active {
+  width: 26px;
+  background: var(--panel-accent, var(--fp-peach));
+}
+
+.fp-panel__readmore {
+  display: inline;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font-family: var(--fp-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--panel-accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fp-panel__stack-more {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: var(--panel-accent);
+  cursor: pointer;
 }
 
 .fp-panel {
@@ -140,13 +254,6 @@
   box-shadow: 0 28px 70px rgba(4, 6, 18, 0.78);
   overflow: hidden;
   transition: border-color 0.35s ease, box-shadow 0.35s ease;
-}
-
-@media (min-width: 1024px) {
-  .fp-panel {
-    position: sticky;
-    top: calc(76px + var(--panel-index) * 26px);
-  }
 }
 
 @media (hover: hover) {

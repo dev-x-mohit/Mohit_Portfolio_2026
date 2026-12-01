@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowUpRight, Code2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Code2 } from 'lucide-react';
 import gsap from 'gsap';
 import DeviceMockup from './DeviceMockup';
-import { StaggerReveal, VIEWPORT_ONCE } from '@/components/motion/StaggerReveal';
+import { StaggerReveal } from '@/components/motion/StaggerReveal';
 import MagneticButton from '@/components/ui/MagneticButton';
 import { useReducedMotionSafe } from '@/hooks/useReducedMotionSafe';
 import {
@@ -18,6 +18,17 @@ import {
 import { FEATURED_PROJECTS, type FeaturedProjectItem, type FrameType, type ProofStat } from './projects.data';
 import { featuredProjects, type FeaturedProject } from '@/data/featuredProjectsData';
 import './featured-projects.css';
+
+const TRIM_CHAR_LIMIT = 105;
+const COLLAPSED_STACK_LIMIT = 4;
+
+function trimAtWord(text: string, limit: number): { short: string; truncated: boolean } {
+  if (text.length <= limit) return { short: text, truncated: false };
+  const slice = text.slice(0, limit);
+  const lastSpace = slice.lastIndexOf(' ');
+  const cut = lastSpace > limit * 0.6 ? slice.slice(0, lastSpace) : slice;
+  return { short: cut.replace(/[.,;:\s]+$/, ''), truncated: true };
+}
 
 const ACCENT_PALETTE = ['#FFAA91', '#91C9FF', '#C9B9FF'] as const;
 
@@ -96,28 +107,51 @@ function toDisplayProject(project: FeaturedProject, index: number): FeaturedProj
 export default function FeaturedProjects() {
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const lastPanelRef = useRef<HTMLElement>(null);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const touchStartXRef = useRef<number | null>(null);
   const reducedMotion = useReducedMotionSafe();
   const [entered, setEntered] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [expandedMap, setExpandedMap] = useState<Record<string, boolean>>({});
 
-  // Featured Projects -> How I Engineer transition: last card scales down (0.8) and slides left (-100)
-  const { scrollYProgress: lastExitProgress } = useScroll({
-    target: lastPanelRef,
-    offset: ['center start', 'end start'],
-  });
-  const lastCardScale = useTransform(lastExitProgress, [0, 1], [1, 0.8]);
-  const lastCardX = useTransform(lastExitProgress, [0, 1], [0, -100]);
+  const displayProjects = featuredProjects.map(toDisplayProject);
+  const totalCount = displayProjects.length;
+  const totalLabel = String(totalCount).padStart(2, '0');
+  const activeProject = displayProjects[activeIndex] ?? displayProjects[0];
 
-  // 2. What I Build -> Featured Projects: Center-Out Split Shutter & Velocity Tilt
+  const goToIndex = useCallback(
+    (nextIdx: number) => {
+      const normalized = ((nextIdx % totalCount) + totalCount) % totalCount;
+      if (normalized === activeIndex) return;
+      setDirection(nextIdx > activeIndex ? 1 : -1);
+      setActiveIndex(normalized);
+    },
+    [activeIndex, totalCount]
+  );
+
+  const goPrev = useCallback(() => {
+    setDirection(-1);
+    setActiveIndex((prev) => (prev - 1 + totalCount) % totalCount);
+  }, [totalCount]);
+
+  const goNext = useCallback(() => {
+    setDirection(1);
+    setActiveIndex((prev) => (prev + 1) % totalCount);
+  }, [totalCount]);
+
+  const toggleExpanded = useCallback((slug: string) => {
+    setExpandedMap((prev) => ({ ...prev, [slug]: !prev[slug] }));
+  }, []);
+
+  // Section entrance: Center-Out Split Shutter & Braking Tilt on Headline + Carousel
   useEffect(() => {
     const sectionEl = sectionRef.current;
     if (!sectionEl || reducedMotion || prefersReducedMotion()) return;
 
     ensureScrollTrigger();
     const ctx = gsap.context(() => {
-      const panels = gsap.utils.toArray<HTMLElement>('.fp-panel', sectionEl);
-      const firstPanel = panels[0];
-      const subsequentPanels = panels.slice(1);
+      const panelEl = carouselRef.current;
 
       gsap.set(sectionEl, { clipPath: 'inset(0 50% 0 50%)' });
       if (headingRef.current) {
@@ -130,14 +164,11 @@ export default function FeaturedProjects() {
           transformOrigin: 'center bottom',
         });
       }
-      if (firstPanel) {
-        gsap.set(firstPanel, {
-          y: 44,
-          rotationX: 8,
-          scale: 0.96,
+      if (panelEl) {
+        gsap.set(panelEl, {
+          y: 36,
+          scale: 0.97,
           opacity: 0,
-          transformPerspective: 1200,
-          transformOrigin: 'center bottom',
         });
       }
 
@@ -148,23 +179,20 @@ export default function FeaturedProjects() {
           once: true,
         },
         onComplete: () => {
-          // Clear clip-path after shutter snaps open so sticky panels work cleanly
           gsap.set(sectionEl, { clearProps: 'clipPath' });
         },
       });
 
-      // Split-Curtain Snap: inset(0 50% 0 50%) -> inset(0 0% 0 0%) over 650ms expo.out
       tl.to(sectionEl, {
         clipPath: 'inset(0 0% 0 0%)',
         duration: SECTION_TIMING.shutterSnapDuration,
         ease: SECTION_EASE.expoOut,
       });
 
-      // Braking Tilt on Headline & First Card (Soloflow)
-      const brakingTargets = [headingRef.current, firstPanel].filter(Boolean);
-      if (brakingTargets.length > 0) {
+      const targets = [headingRef.current, panelEl].filter(Boolean);
+      if (targets.length > 0) {
         tl.to(
-          brakingTargets,
+          targets,
           {
             y: 0,
             rotationX: 0,
@@ -178,27 +206,6 @@ export default function FeaturedProjects() {
           0.08
         );
       }
-
-      // Subsequent project cards (index > 0): crisp momentum entries on viewport entry
-      subsequentPanels.forEach((panel) => {
-        gsap.fromTo(
-          panel,
-          { y: 36, scale: 0.97, opacity: 0 },
-          {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: SECTION_TIMING.cardEnterDuration,
-            ease: SECTION_EASE.power3Out,
-            clearProps: 'transform',
-            scrollTrigger: {
-              trigger: panel,
-              start: 'top 88%',
-              once: true,
-            },
-          }
-        );
-      });
     }, sectionEl);
 
     return () => ctx.revert();
@@ -246,8 +253,12 @@ export default function FeaturedProjects() {
     };
   }, []);
 
-  const displayProjects = featuredProjects.map(toDisplayProject);
-  const totalLabel = String(displayProjects.length).padStart(2, '0');
+  const { short: trimmedLine, truncated } = trimAtWord(activeProject.line, TRIM_CHAR_LIMIT);
+  const isExpanded = Boolean(expandedMap[activeProject.slug]);
+  const visibleStack = isExpanded
+    ? activeProject.stack
+    : activeProject.stack.slice(0, COLLAPSED_STACK_LIMIT);
+  const hiddenStackCount = Math.max(0, activeProject.stack.length - COLLAPSED_STACK_LIMIT);
 
   return (
     <section
@@ -290,130 +301,208 @@ export default function FeaturedProjects() {
           </StaggerReveal>
         </header>
 
-        {/* Mobile / Tablet Quick-Jump Nav */}
-        <nav className="fp__quicknav" aria-label="Jump to featured project">
-          {displayProjects.map((project) => (
-            <a
-              key={project.slug}
-              href={`#fp-${project.slug}`}
-              className="fp__quicknav-pill"
-              style={{ ['--panel-accent' as string]: project.accent }}
-              onClick={(e) => {
-                e.preventDefault();
-                document.getElementById(`fp-${project.slug}`)?.scrollIntoView({
-                  behavior: 'smooth',
-                  block: 'start',
-                });
-              }}
+        {/* Carousel Controls Bar */}
+        <div className="fp-carousel__bar">
+          <div className="fp-carousel__tabs" role="tablist" aria-label="Select featured project">
+            {displayProjects.map((project, idx) => {
+              const isSelected = idx === activeIndex;
+              return (
+                <button
+                  key={project.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => goToIndex(idx)}
+                  className={`fp__quicknav-pill ${isSelected ? 'is-active' : ''}`}
+                  style={{ ['--panel-accent' as string]: project.accent }}
+                >
+                  <span className="fp__quicknav-num">{project.num}</span>
+                  <span>{project.title}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="fp-carousel__arrows">
+            <span className="fp-carousel__counter" aria-live="polite">
+              {activeProject.num} / {totalLabel}
+            </span>
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Previous project"
+              className="fp-carousel__nav-btn"
             >
-              <span className="fp__quicknav-num">{project.num}</span>
-              <span>{project.title}</span>
-            </a>
-          ))}
-        </nav>
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Next project"
+              className="fp-carousel__nav-btn"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
 
-        {/* Sticky Stacking Depth Showcase */}
-        <div className="fp__stack">
-          {displayProjects.map((project, index) => {
-            const isLast = index === displayProjects.length - 1;
-            return (
-              <motion.article
-                key={project.slug}
-                ref={isLast ? lastPanelRef : undefined}
-                id={`fp-${project.slug}`}
-                className="fp-panel"
-                style={{
-                  ['--panel-accent' as string]: project.accent,
-                  ['--panel-index' as string]: index,
-                  ...(isLast && !reducedMotion ? { scale: lastCardScale, x: lastCardX } : {}),
-                }}
-              >
-                <div className="fp-panel__topborder" aria-hidden="true" />
+        {/* Single-Card Interactive Carousel */}
+        <div
+          ref={carouselRef}
+          className="fp-carousel"
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft') goPrev();
+            if (e.key === 'ArrowRight') goNext();
+          }}
+          onTouchStart={(e) => {
+            touchStartXRef.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartXRef.current === null) return;
+            const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+            const delta = endX - touchStartXRef.current;
+            touchStartXRef.current = null;
+            if (Math.abs(delta) > 45) {
+              if (delta < 0) goNext();
+              else goPrev();
+            }
+          }}
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.article
+              key={activeProject.slug}
+              id={`fp-${activeProject.slug}`}
+              role="tabpanel"
+              className="fp-panel"
+              style={{ ['--panel-accent' as string]: activeProject.accent }}
+              initial={
+                reducedMotion
+                  ? false
+                  : { opacity: 0, x: direction * 28 }
+              }
+              animate={{ opacity: 1, x: 0 }}
+              exit={
+                reducedMotion
+                  ? undefined
+                  : { opacity: 0, x: direction * -28 }
+              }
+              transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="fp-panel__topborder" aria-hidden="true" />
 
-                <div className="fp-panel__grid">
-                  {/* Left Column: Engineering Proof & Links */}
-                  <div className="fp-panel__content">
-                    <div className="fp-panel__meta">
-                      <span className="fp-panel__num">{project.num} / {totalLabel}</span>
-                      <span className="fp-panel__tag">
-                        <span className="fp-panel__dot" aria-hidden="true" />
-                        {project.tag}
-                      </span>
-                    </div>
-
-                    <div className="fp-panel__titles">
-                      <h3 className="fp-panel__title">{project.title}</h3>
-                      <p className="fp-panel__subtitle">{project.subtitle}</p>
-                    </div>
-
-                    <p className="fp-panel__line">{project.line}</p>
-
-                    {/* Verified Proof Strip — spring bounce stagger */}
-                    <dl className="fp-panel__proof">
-                      {project.proofStats.map((stat, statIdx) => (
-                        <motion.div
-                          key={stat.label}
-                          className="fp-panel__stat"
-                          initial={reducedMotion ? false : { scale: 0.85, opacity: 0, y: 12 }}
-                          whileInView={{ scale: 1, opacity: 1, y: 0 }}
-                          viewport={VIEWPORT_ONCE}
-                          transition={{
-                            type: 'spring',
-                            stiffness: 300,
-                            damping: 15,
-                            delay: reducedMotion ? 0 : 0.25 + statIdx * 0.06,
-                          }}
-                        >
-                          <dt className="fp-panel__stat-label">{stat.label}</dt>
-                          <dd className="fp-panel__stat-val">{stat.value}</dd>
-                        </motion.div>
-                      ))}
-                    </dl>
-
-                    {/* Stack Pills */}
-                    <ul className="fp-panel__stack" aria-label={`${project.title} tech stack`}>
-                      {project.stack.map((tech) => (
-                        <li key={tech}>{tech}</li>
-                      ))}
-                    </ul>
-
-                    {/* Action Links */}
-                    <div className="fp-panel__actions">
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="fp-panel__btn-live"
-                      >
-                        <span>{project.liveLabel}</span>
-                        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                      </a>
-
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="fp-panel__btn-repo"
-                      >
-                        <Code2 className="h-4 w-4" aria-hidden="true" />
-                        <span>Source</span>
-                      </a>
-
-                      <Link href={project.href} className="fp-panel__case">
-                        <span>Case study</span>
-                        <span className="fp-panel__case-arrow" aria-hidden="true">→</span>
-                      </Link>
-                    </div>
+              <div className="fp-panel__grid">
+                {/* Left Column: Engineering Proof & Links */}
+                <div className="fp-panel__content">
+                  <div className="fp-panel__meta">
+                    <span className="fp-panel__num">{activeProject.num} / {totalLabel}</span>
+                    <span className="fp-panel__tag">
+                      <span className="fp-panel__dot" aria-hidden="true" />
+                      {activeProject.tag}
+                    </span>
                   </div>
 
-                  {/* Right Column: Tailored Device Mockup */}
-                  <div className="fp-panel__media">
-                    <DeviceMockup project={project} priority={index === 0} isFirst={index === 0} />
+                  <div className="fp-panel__titles">
+                    <h3 className="fp-panel__title">{activeProject.title}</h3>
+                    <p className="fp-panel__subtitle">{activeProject.subtitle}</p>
+                  </div>
+
+                  <p className="fp-panel__line">
+                    {isExpanded || !truncated ? activeProject.line : `${trimmedLine}... `}
+                    {truncated && (
+                      <button
+                        type="button"
+                        onClick={() => toggleExpanded(activeProject.slug)}
+                        className="fp-panel__readmore"
+                        aria-expanded={isExpanded}
+                      >
+                        {isExpanded ? ' Show less' : 'Read more'}
+                      </button>
+                    )}
+                  </p>
+
+                  {/* Verified Proof Strip */}
+                  <dl className="fp-panel__proof">
+                    {activeProject.proofStats.map((stat) => (
+                      <div key={stat.label} className="fp-panel__stat">
+                        <dt className="fp-panel__stat-label">{stat.label}</dt>
+                        <dd className="fp-panel__stat-val">{stat.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  {/* Stack Pills */}
+                  <ul className="fp-panel__stack" aria-label={`${activeProject.title} tech stack`}>
+                    {visibleStack.map((tech) => (
+                      <li key={tech}>{tech}</li>
+                    ))}
+                    {!isExpanded && hiddenStackCount > 0 && (
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => toggleExpanded(activeProject.slug)}
+                          className="fp-panel__stack-more"
+                        >
+                          +{hiddenStackCount}
+                        </button>
+                      </li>
+                    )}
+                  </ul>
+
+                  {/* Action Links */}
+                  <div className="fp-panel__actions">
+                    <a
+                      href={activeProject.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="fp-panel__btn-live"
+                    >
+                      <span>{activeProject.liveLabel}</span>
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+
+                    <a
+                      href={activeProject.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="fp-panel__btn-repo"
+                    >
+                      <Code2 className="h-4 w-4" aria-hidden="true" />
+                      <span>Source</span>
+                    </a>
+
+                    <Link href={activeProject.href} className="fp-panel__case">
+                      <span>Case study</span>
+                      <span className="fp-panel__case-arrow" aria-hidden="true">→</span>
+                    </Link>
                   </div>
                 </div>
-              </motion.article>
-            );
-          })}
+
+                {/* Right Column: Tailored Device Mockup */}
+                <div className="fp-panel__media">
+                  <DeviceMockup
+                    project={activeProject}
+                    priority={activeIndex === 0}
+                    isFirst={activeIndex === 0}
+                  />
+                </div>
+              </div>
+            </motion.article>
+          </AnimatePresence>
+
+          {/* Carousel Dots */}
+          <div className="fp-carousel__dots" aria-label="Project slides">
+            {displayProjects.map((project, idx) => (
+              <button
+                key={project.slug}
+                type="button"
+                aria-label={`Show ${project.title}`}
+                aria-current={idx === activeIndex ? 'true' : undefined}
+                onClick={() => goToIndex(idx)}
+                className={`fp-carousel__dot ${idx === activeIndex ? 'is-active' : ''}`}
+                style={{ ['--panel-accent' as string]: project.accent }}
+              />
+            ))}
+          </div>
         </div>
 
         {/* Section Footer CTA */}

@@ -359,170 +359,198 @@ export default function Hero() {
               </motion.span>
             </h1>
 
-          {/* CTAs — inline on all viewports */}
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: shouldReduceMotion ? 0 : 0.42,
-              delay: shouldReduceMotion ? 0 : 0.42,
-              ease: EASE,
-            }}
-            className="mt-4 flex flex-wrap items-center gap-2.5 sm:mt-5 sm:gap-3"
-          >
-            <MagneticButton className="w-auto">
-              <Link href="/projects" className="btn-primary group !px-4 !pr-1.5 !text-[0.84rem] sm:min-w-[11.5rem] sm:!px-7 sm:!pr-2 sm:!text-[0.92rem]">
-                <span>Explore Work</span>
-              <span
-                aria-hidden="true"
-                className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#090D22]/15 transition-colors duration-300 group-hover:bg-[#090D22] sm:h-8 sm:w-8"
+          {/* Stage 4: Description Reveal */}
+          <p className="mt-3 w-full max-w-[640px] text-[0.95rem] leading-[1.55] text-[#A0A8C8] sm:mt-4 sm:text-[1.125rem] sm:leading-[1.6] lg:text-[1.2rem]">
+            <span className="inline sm:block sm:overflow-hidden">
+              <motion.span
+                className="inline sm:block"
+                initial={shouldReduceMotion ? false : { y: 8 }}
+                animate={{ y: 0 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.36, ease: EASE }}
               >
-                <ArrowUpRight className="h-[16px] w-[16px] text-[#090D22] transition-all duration-300 group-hover:-translate-y-5 group-hover:translate-x-5 group-hover:text-[#EAE9FF] sm:h-[18px] sm:w-[18px]" />
-                <ArrowUpRight className="absolute h-[16px] w-[16px] -translate-x-5 translate-y-5 text-[#EAE9FF] transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 sm:h-[18px] sm:w-[18px]" />
-              </span>
-            </Link>
-            </MagneticButton>
+                I&apos;m{' '}
+                <span className="text-[1.05rem] font-semibold text-[#EAE9FF] sm:text-[1.28rem] lg:text-[1.38rem]">
+                  Mohit Lakhara
+                </span>
+                . I work with teams to take SaaS platforms,{' '}
+              </motion.span>
+            </span>
+            <span className="inline sm:block sm:overflow-hidden">
+              <motion.span
+                className="inline sm:block"
+                initial={shouldReduceMotion ? false : { y: 8 }}
+                animate={{ y: 0 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.36, delay: shouldReduceMotion ? 0 : 0.05, ease: EASE }}
+              >
+                AI tools, and mobile apps from database schema to live deployment.
+              </motion.span>
+            </span>
+          </p>
 
-            <a href="mailto:dev@mohitlakhara.pro" className="btn-ghost group !px-4 !pr-1.5 !text-[0.84rem] sm:min-w-[11.5rem] sm:!px-7 sm:!pr-2 sm:!text-[0.92rem]">
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 shrink-0 rounded-full bg-[#FFAA91] transition-transform duration-300 group-hover:scale-125"
-              />
-              <span>Let&apos;s Connect</span>
-              <span
-                aria-hidden="true"
-                className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#C9B9FF]/12 transition-colors duration-300 group-hover:bg-[#C9B9FF]/22 sm:h-8 sm:w-8"
-              >
-                <ArrowUpRight className="h-[16px] w-[16px] text-[#C9B9FF] transition-all duration-300 group-hover:-translate-y-5 group-hover:translate-x-5 group-hover:text-[#FFAA91] sm:h-[18px] sm:w-[18px]" />
-                <ArrowUpRight className="absolute h-[16px] w-[16px] -translate-x-5 translate-y-5 text-[#FFAA91] transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 sm:h-[18px] sm:w-[18px]" />
-              </span>
-            </a>
-          </motion.div>
+            {/* CTAs — inline on all viewports */}
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.42,
+                delay: shouldReduceMotion ? 0 : 0.42,
+                ease: EASE,
+              }}
+              className="mt-4 flex flex-wrap items-center gap-2.5 sm:mt-5 sm:gap-3"
+            >
+              <MagneticButton className="w-auto">
+                <Link href="/projects" className="btn-primary group !px-4 !pr-1.5 !text-[0.84rem] sm:min-w-[11.5rem] sm:!px-7 sm:!pr-2 sm:!text-[0.92rem]">
+                  <span>Explore Work</span>
+                  <span
+                    aria-hidden="true"
+                    className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#090D22]/15 transition-colors duration-300 group-hover:bg-[#090D22] sm:h-8 sm:w-8"
+                  >
+                    <ArrowUpRight className="h-[16px] w-[16px] text-[#090D22] transition-all duration-300 group-hover:-translate-y-5 group-hover:translate-x-5 group-hover:text-[#EAE9FF] sm:h-[18px] sm:w-[18px]" />
+                    <ArrowUpRight className="absolute h-[16px] w-[16px] -translate-x-5 translate-y-5 text-[#EAE9FF] transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 sm:h-[18px] sm:w-[18px]" />
+                  </span>
+                </Link>
+              </MagneticButton>
+
+              <a href="mailto:dev@mohitlakhara.pro" className="btn-ghost group !px-4 !pr-1.5 !text-[0.84rem] sm:min-w-[11.5rem] sm:!px-7 sm:!pr-2 sm:!text-[0.92rem]">
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 shrink-0 rounded-full bg-[#FFAA91] transition-transform duration-300 group-hover:scale-125"
+                />
+                <span>Let&apos;s Connect</span>
+                <span
+                  aria-hidden="true"
+                  className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#C9B9FF]/12 transition-colors duration-300 group-hover:bg-[#C9B9FF]/22 sm:h-8 sm:w-8"
+                >
+                  <ArrowUpRight className="h-[16px] w-[16px] text-[#C9B9FF] transition-all duration-300 group-hover:-translate-y-5 group-hover:translate-x-5 group-hover:text-[#FFAA91] sm:h-[18px] sm:w-[18px]" />
+                  <ArrowUpRight className="absolute h-[16px] w-[16px] -translate-x-5 translate-y-5 text-[#FFAA91] transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 sm:h-[18px] sm:w-[18px]" />
+                </span>
+              </a>
+            </motion.div>
 
           {/* Mobile/tablet stage spacer so the 3D globe & silk waves breathe cleanly */}
-          <div className="h-[270px] sm:h-[290px] lg:hidden" aria-hidden="true" />
+          <div className="h-[210px] sm:h-[240px] lg:hidden" aria-hidden="true" />
         </div>
 
-          {/* Right ~54% column: 3D Globe breathing space + 3 equal-width cards centered under globe + HUD */}
-          <div className="hidden lg:flex lg:min-h-[calc(100svh-8.5rem)] lg:flex-col lg:justify-end lg:pb-4">
-            <div className="mx-auto flex w-full max-w-[560px] flex-col items-end gap-3">
-              <div className="grid w-full grid-cols-3 gap-2.5">
-                {HIGHLIGHTS.map((item, idx) => (
-                  <motion.div
-                    key={item.label}
-                    data-marble-slot={idx}
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: shouldReduceMotion ? 0 : 0.45,
-                      delay: shouldReduceMotion ? 0 : 0.56 + idx * 0.06,
-                      ease: EASE,
-                    }}
-                    className={`bg-cosmic-marble-card group rounded-xl border border-[#C9B9FF]/15 border-t-2 ${item.accentBorder} px-3.5 py-2.5 backdrop-blur-md transition-colors duration-200 hover:border-[#C9B9FF]/35`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span
-                        aria-hidden="true"
-                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${item.dotClass}`}
-                      />
-                      <span
-                        className={`font-mono text-xs font-semibold uppercase tracking-[0.12em] ${item.accentText}`}
-                      >
-                        {item.label}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs leading-snug text-[#EAE9FF]/85">
-                      {item.detail}
-                    </p>
-                  </motion.div>
-                ))}
+        {/* Right ~54% column: 3D Globe breathing space + 3 equal-width cards centered under globe + HUD */}
+        <div className="hidden lg:flex lg:min-h-[calc(100svh-8.5rem)] lg:flex-col lg:justify-end lg:pb-4">
+          <div className="mx-auto flex w-full max-w-[560px] flex-col items-end gap-3">
+            <div className="grid w-full grid-cols-3 gap-2.5">
+              {HIGHLIGHTS.map((item, idx) => (
+                <motion.div
+                  key={item.label}
+                  data-marble-slot={idx}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.45,
+                    delay: shouldReduceMotion ? 0 : 0.56 + idx * 0.06,
+                    ease: EASE,
+                  }}
+                  className={`bg-cosmic-marble-card group rounded-xl border border-[#C9B9FF]/15 border-t-2 ${item.accentBorder} px-3.5 py-2.5 backdrop-blur-md transition-colors duration-200 hover:border-[#C9B9FF]/35`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${item.dotClass}`}
+                    />
+                    <span
+                      className={`font-mono text-xs font-semibold uppercase tracking-[0.12em] ${item.accentText}`}
+                    >
+                      {item.label}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-snug text-[#EAE9FF]/85">
+                    {item.detail}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Bottom-Right Mission Control Scroll HUD aligned with cards' right edge */}
+            <motion.div
+              aria-hidden="true"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.75, delay: shouldReduceMotion ? 0 : 0.65, ease: EASE }}
+              className="pointer-events-none flex flex-col items-end gap-1.5"
+            >
+              <div className="flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-[#91C9FF]/75">
+                <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[#FFAA91]" />
+                <span>Available for work</span>
               </div>
 
-              {/* Bottom-Right Mission Control Scroll HUD aligned with cards' right edge */}
-              <motion.div
-                aria-hidden="true"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.75, delay: shouldReduceMotion ? 0 : 0.65, ease: EASE }}
-                className="pointer-events-none flex flex-col items-end gap-1.5"
-              >
-                <div className="flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-[#91C9FF]/75">
-                  <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-[#FFAA91]" />
-                  <span>Available for work</span>
-                </div>
-
-                <div className="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.18em] text-[#EAE9FF]/90">
-                  <motion.span
-                    animate={shouldReduceMotion ? undefined : { y: [0, 3, 0], opacity: [0.6, 1, 0.6] }}
-                    transition={shouldReduceMotion ? undefined : { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                    className="text-[#FFAA91]"
-                  >
-                    ▼
-                  </motion.span>
-                  <span>Scroll to explore</span>
-                  <motion.span
-                    animate={shouldReduceMotion ? undefined : { y: [0, 3, 0], opacity: [0.6, 1, 0.6] }}
-                    transition={shouldReduceMotion ? undefined : { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                    className="text-[#FFAA91]"
-                  >
-                    ▼
-                  </motion.span>
-                </div>
-              </motion.div>
-            </div>
+              <div className="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.18em] text-[#EAE9FF]/90">
+                <motion.span
+                  animate={shouldReduceMotion ? undefined : { y: [0, 3, 0], opacity: [0.6, 1, 0.6] }}
+                  transition={shouldReduceMotion ? undefined : { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                  className="text-[#FFAA91]"
+                >
+                  ▼
+                </motion.span>
+                <span>Scroll to explore</span>
+                <motion.span
+                  animate={shouldReduceMotion ? undefined : { y: [0, 3, 0], opacity: [0.6, 1, 0.6] }}
+                  transition={shouldReduceMotion ? undefined : { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                  className="text-[#FFAA91]"
+                >
+                  ▼
+                </motion.span>
+              </div>
+            </motion.div>
           </div>
         </div>
+      </div>
 
-        {/* 7. Marquee Peek Strip — single-row edge-faded pill band breaking the bottom fold */}
+      {/* 7. Marquee Peek Strip — single-row edge-faded pill band breaking the bottom fold */}
+      <div
+        aria-hidden="true"
+        className="relative z-30 w-full translate-y-2 pb-[calc(4.5rem+env(safe-area-inset-bottom))] select-none lg:pb-0"
+      >
         <div
-          aria-hidden="true"
-          className="relative z-30 w-full translate-y-2 pb-[calc(4.5rem+env(safe-area-inset-bottom))] select-none lg:pb-0"
+          className="relative overflow-hidden border-y border-lunar-lavender/15 bg-gradient-to-r from-cosmic-navy/90 via-midnight-indigo/70 to-cosmic-navy/90 py-3 backdrop-blur-md"
+          style={{
+            maskImage: 'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+          }}
         >
-          <div
-            className="relative overflow-hidden border-y border-lunar-lavender/15 bg-gradient-to-r from-cosmic-navy/90 via-midnight-indigo/70 to-cosmic-navy/90 py-3 backdrop-blur-md"
-            style={{
-              maskImage: 'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
-            }}
-          >
-            <div className="flex w-max items-center whitespace-nowrap">
-              <div
-                className={`flex shrink-0 items-center ${shouldReduceMotion ? '' : 'hero-marquee-track'}`}
-              >
-                {[0, 1].map((pass) => (
-                  <div key={pass} className="flex shrink-0 items-center">
-                    {[...MARQUEE_ROW_A, ...MARQUEE_ROW_A].map((item, i) => {
-                      const dotColor =
-                        i % 3 === 0
-                          ? 'bg-sunset-peach shadow-[0_0_8px_rgba(255,170,145,0.65)]'
-                          : i % 3 === 1
-                            ? 'bg-powder-blue shadow-[0_0_8px_rgba(145,201,255,0.65)]'
-                            : 'bg-lunar-lavender shadow-[0_0_8px_rgba(201,185,255,0.65)]';
-                      return (
-                        <span key={`${pass}-${i}`} className="flex items-center">
-                          <span className="inline-flex items-center gap-2.5 rounded-full border border-lunar-lavender/18 bg-cosmic-navy/75 px-4 py-1.5 shadow-[inset_0_1px_0_rgba(201,185,255,0.08)]">
-                            <span
-                              className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${dotColor}`}
-                              aria-hidden="true"
-                            />
-                            <span className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-soft-mist/85 sm:text-[13px]">
-                              {item}
-                            </span>
-                          </span>
+          <div className="flex w-max items-center whitespace-nowrap">
+            <div
+              className={`flex shrink-0 items-center ${shouldReduceMotion ? '' : 'hero-marquee-track'}`}
+            >
+              {[0, 1].map((pass) => (
+                <div key={pass} className="flex shrink-0 items-center">
+                  {[...MARQUEE_ROW_A, ...MARQUEE_ROW_A].map((item, i) => {
+                    const dotColor =
+                      i % 3 === 0
+                        ? 'bg-sunset-peach shadow-[0_0_8px_rgba(255,170,145,0.65)]'
+                        : i % 3 === 1
+                          ? 'bg-powder-blue shadow-[0_0_8px_rgba(145,201,255,0.65)]'
+                          : 'bg-lunar-lavender shadow-[0_0_8px_rgba(201,185,255,0.65)]';
+                    return (
+                      <span key={`${pass}-${i}`} className="flex items-center">
+                        <span className="inline-flex items-center gap-2.5 rounded-full border border-lunar-lavender/18 bg-cosmic-navy/75 px-4 py-1.5 shadow-[inset_0_1px_0_rgba(201,185,255,0.08)]">
                           <span
+                            className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${dotColor}`}
                             aria-hidden="true"
-                            className="mx-3 h-px w-4 shrink-0 bg-gradient-to-r from-transparent via-lunar-lavender/35 to-transparent"
                           />
+                          <span className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-soft-mist/85 sm:text-[13px]">
+                            {item}
+                          </span>
                         </span>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
+                        <span
+                          aria-hidden="true"
+                          className="mx-3 h-px w-4 shrink-0 bg-gradient-to-r from-transparent via-lunar-lavender/35 to-transparent"
+                        />
+                      </span>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+    </section >
   );
 }
