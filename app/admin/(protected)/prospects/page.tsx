@@ -67,6 +67,9 @@ interface ProspectItem {
     status: string;
     provider: string | null;
     errorMessage: string | null;
+    openCount: number;
+    firstOpenedAt: string | null;
+    lastOpenedAt: string | null;
     scheduledFor: string | null;
     sentAt: string | null;
     createdAt: string;
@@ -166,6 +169,7 @@ export default function AdminProspectsPage() {
   const [scheduleFollowUp, setScheduleFollowUp] = useState(true);
   const [followUpDays, setFollowUpDays] = useState(4);
   const [followUpBody, setFollowUpBody] = useState('');
+  const [trackOpens, setTrackOpens] = useState(true);
   const [sendingEmail, setSendingEmail] = useState(false);
   const [emailFeedback, setEmailFeedback] = useState('');
 
@@ -279,6 +283,7 @@ export default function AdminProspectsPage() {
           body: emailBody.trim(),
           scheduleFollowUpDays: scheduleFollowUp ? followUpDays : 0,
           followUpBody: scheduleFollowUp ? followUpBody.trim() : undefined,
+          trackOpens,
         }),
       });
       const data = await res.json();
@@ -759,16 +764,23 @@ export default function AdminProspectsPage() {
                     </td>
                     <td className="px-4 py-3.5 align-top">
                       <p className="font-semibold text-slate-900">{item.businessName}</p>
-                      <a
-                        href={item.officialWebsite}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="mt-0.5 inline-flex items-center gap-1 text-xs text-indigo-600 hover:underline"
-                      >
-                        {item.normalizedDomain}
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                        <a
+                          href={item.officialWebsite}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 text-xs text-indigo-600 hover:underline"
+                        >
+                          {item.normalizedDomain}
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                        {(item.emails || []).some((e) => e.openCount > 0) && (
+                          <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                            Opened ({(item.emails || []).reduce((acc, e) => acc + e.openCount, 0)}x)
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-3.5 align-top text-xs text-slate-600">
                       <p className="font-medium text-slate-800">{item.niche}</p>
@@ -991,6 +1003,15 @@ export default function AdminProspectsPage() {
                   <label className="flex items-center gap-2 text-xs font-medium text-slate-800">
                     <input
                       type="checkbox"
+                      checked={trackOpens}
+                      onChange={(e) => setTrackOpens(e.target.checked)}
+                      className="rounded border-slate-300 text-indigo-600"
+                    />
+                    Track email opens (1×1 pixel)
+                  </label>
+                  <label className="flex items-center gap-2 text-xs font-medium text-slate-800">
+                    <input
+                      type="checkbox"
                       checked={scheduleFollowUp}
                       onChange={(e) => setScheduleFollowUp(e.target.checked)}
                       className="rounded border-slate-300 text-indigo-600"
@@ -1043,11 +1064,18 @@ export default function AdminProspectsPage() {
                         <span className="truncate text-slate-700">
                           <strong>{em.type}</strong> · {em.toEmail} · {em.subject}
                         </span>
-                        <span className="ml-2 shrink-0 font-mono text-slate-500">
-                          {em.status}
-                          {em.scheduledFor && em.status === 'scheduled'
-                            ? ` (${em.scheduledFor.slice(0, 10)})`
-                            : ''}
+                        <span className="ml-2 flex shrink-0 items-center gap-1.5 font-mono text-slate-500">
+                          {em.openCount > 0 && (
+                            <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                              Opened {em.openCount}x
+                            </span>
+                          )}
+                          <span>
+                            {em.status}
+                            {em.scheduledFor && em.status === 'scheduled'
+                              ? ` (${em.scheduledFor.slice(0, 10)})`
+                              : ''}
+                          </span>
                         </span>
                       </div>
                     ))}

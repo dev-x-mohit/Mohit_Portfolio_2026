@@ -109,6 +109,11 @@ export async function GET(request: Request) {
     prisma.prospect.findMany({
       where,
       orderBy: [{ leadScore: 'desc' }, { updatedAt: 'desc' }],
+      include: {
+        emails: {
+          select: { openCount: true, lastOpenedAt: true, status: true },
+        },
+      },
     }),
     prisma.prospect.groupBy({
       by: ['status'],

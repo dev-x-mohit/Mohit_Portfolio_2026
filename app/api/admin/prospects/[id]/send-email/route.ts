@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdminApi } from '@/lib/auth/csrf';
@@ -12,15 +13,27 @@ const sendColdEmailSchema = z.object({
   scheduleFollowUpDays: z.number().int().min(0).max(30).optional().default(0),
   followUpSubject: z.string().trim().max(250).optional(),
   followUpBody: z.string().trim().max(6000).optional(),
+  trackOpens: z.boolean().optional().default(true),
 });
 
-function toHtml(text: string): string {
+function resolveBaseUrl(request: Request): string {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (siteUrl) return siteUrl.replace(/\/$/, '');
+  const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelUrl) return `https://${vercelUrl.replace(/\/$/, '')}`;
+  return new URL(request.url).origin;
+}
+
+function toHtml(text: string, trackingPixelUrl?: string): string {
   const escaped = text
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/\n/g, '<br />');
-  return `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.6; color: #1e293b;">${escaped}</div>`;
+  const pixel = trackingPixelUrl
+    ? `<img src="${trackingPixelUrl}" width="1" height="1" alt="" style="display:none;width:1px;height:1px;border:0;" />`
+    : '';
+  return `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.6; color: #1e293b;">${escaped}${pixel}</div>`;
 }
 
 export async function POST(
@@ -69,12 +82,16 @@ export async function POST(
     );
   }
 
-  const { to, subject, body, scheduleFollowUpDays, followUpSubject, followUpBody } = parsed.data;
+  const { to, subject, body, scheduleFollowUpDays, followUpSubject, followUpBody, trackOpens } = parsed.data;
+  const trackingToken = trackOpens ? crypto.randomBytes(16).toString('hex') : null;
+  const baseUrl = resolveBaseUrl(request);
+  const pixelUrl = trackingToken ? `${baseUrl}/api/track/open/${trackingToken}` : undefined;
+
   const result = await sendEmail({
     to,
     subject,
     text: body,
-    html: toHtml(body),
+    html: toHtml(body, pixelUrl),
     replyTo: providerStatus.adminNotificationEmail || undefined,
   });
 
@@ -90,6 +107,7 @@ export async function POST(
       provider: result.provider,
       messageId: result.messageId ?? null,
       errorMessage: result.error ?? null,
+      trackingToken,
       sentAt: result.ok ? now : null,
     },
   });
@@ -124,6 +142,7 @@ export async function POST(
         subject: followUpSubject?.trim() || `Re: ${subject}`,
         bodyText: followUpBody.trim(),
         status: 'scheduled',
+        trackingToken: trackOpens ? crypto.randomBytes(16).toString('hex') : null,
         scheduledFor: followUpDate,
       },
     });

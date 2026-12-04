@@ -388,6 +388,10 @@ model ProspectEmail {
   provider     String?
   messageId    String?
   errorMessage String?
+  trackingToken String?  @unique
+  openCount    Int       @default(0)
+  firstOpenedAt DateTime?
+  lastOpenedAt DateTime?
   scheduledFor DateTime?
   sentAt       DateTime?
   createdAt    DateTime  @default(now())
