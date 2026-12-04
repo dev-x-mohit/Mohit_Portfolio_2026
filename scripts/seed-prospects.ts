@@ -154,6 +154,10 @@ const INITIAL_PROSPECTS = [
     confidence: 'Medium',
     estimatedHours: '20-28 hrs',
     status: 'Ready for Approval',
+    outreachEmailDraft:
+      "Subject: Mobile layout & JS fix for jaipurhandcraftjewel.com\n\nHi team,\n\nI'm Mohit, a full-stack developer based in Jaipur. I checked jaipurhandcraftjewel.com on my phone today and spotted a few issues that make it tough for wholesale buyers on mobile.\n\nWhat I spotted:\n1. The site forces a 555px desktop layout on a 375px phone screen instead of scaling cleanly.\n2. There's a JavaScript runtime error (innerHTML of null) and 2 broken 404 assets.\n3. No one-tap WhatsApp or phone button for quick wholesale enquiries.\n\nWhy work with me?\n- I build fast, mobile-first Next.js product catalogues with direct WhatsApp RFQ buttons so overseas and domestic buyers can enquire in one tap.\n- Being local to Jaipur, I can coordinate directly with your Shastri Nagar team with clear INR 15,000-25,000 fixed pricing.\n- Portfolio & live projects: https://mohitlakhara.vercel.app/projects\n\nNext step:\nWant me to share a 2-minute breakdown of the JS errors and how a mobile-first wholesale catalogue would look? Reach me here or at https://mohitlakhara.vercel.app/contact",
+    outreachFollowUpDraft:
+      "Hi team,\n\nJust following up on jaipurhandcraftjewel.com. I checked Shastri Nagar wholesale listings on a 375px phone screen today. That forced 555px desktop layout, the innerHTML JavaScript error, and 2 broken 404 assets are still live after 7 seconds of loading. I've got the exact error details ready for your developer. Want me to email them across?\n\nBest,\nMohit",
     nextAction: 'Send email to contact@jaipurhandcraftjewel.com with mobile viewport & JS error findings.',
     notes: 'Wholesale sterling silver & gemstone jewellery exporter.',
   },
@@ -176,6 +180,10 @@ const INITIAL_PROSPECTS = [
     confidence: 'Medium',
     estimatedHours: '20-28 hrs',
     status: 'Qualified',
+    outreachEmailDraft:
+      "Subject: B2B mobile speed & sample-request flow for khatritex.in\n\nHi Mukul and Heera,\n\nI'm Mohit, a web developer here in Jaipur. I was looking at Jaipur block-print exporters on mobile and checked khatritex.in.\n\nWhat I spotted:\n1. The site took ~15.8 seconds to load on mobile (and over 5 seconds just for initial HTML).\n2. There's no WhatsApp button, clickable phone link, or sample-request form on the homepage.\n3. The viewport scales to 406px on a 375px phone screen.\n\nWhy work with me?\n- I build fast Next.js B2B catalogues with instant WhatsApp and sample-request flows tailored for textile buyers.\n- Direct local collaboration in Jaipur with transparent INR 15,000-25,000 scoped delivery.\n- Portfolio: https://mohitlakhara.vercel.app\n\nNext step:\nWould you be open to a quick 10-minute chat this week about a faster B2B catalogue for Khatritex? Reach me here or at https://mohitlakhara.vercel.app/contact",
+    outreachFollowUpDraft:
+      "Hi Mukul and Heera,\n\nQuick follow-up on khatritex.in. I'm reaching out because that 15.8-second mobile load and the missing sample-request form on the homepage are easy fixes for B2B buyers. I've put together a 3-point improvement list for your team. Want me to send it over?\n\nBest,\nMohit",
     nextAction: 'Check /contact page or LinkedIn for Mukul Khatri before outreach.',
     notes: 'Established since 1989; strong B2B export fit.',
   },
@@ -197,6 +205,10 @@ const INITIAL_PROSPECTS = [
     confidence: 'Medium',
     estimatedHours: '14-20 hrs',
     status: 'Qualified',
+    outreachEmailDraft:
+      "Subject: Mobile speed & broken partner logo on eduvoyagerimmigration.com\n\nHi Anand,\n\nI'm Mohit, a full-stack developer in Jaipur. I checked eduvoyagerimmigration.com on mobile today and noticed a couple of quick wins for IELTS and SAT student enquiries.\n\nWhat I spotted:\n1. The WordPress site took ~15.5 seconds to load on mobile.\n2. One partner logo hosted on S3 is returning a 404 broken image.\n\nWhy work with me?\n- I build fast Next.js landing pages (under 2s load) so students don't drop off before booking a counselling call.\n- Local Jaipur support with clear INR 12,000-18,000 pricing and 1-week turnaround.\n- Live work: https://mohitlakhara.vercel.app/projects\n\nNext step:\nWant me to send over the broken S3 image URL and a quick speed breakdown? Reply here or reach me at https://mohitlakhara.vercel.app/contact",
+    outreachFollowUpDraft:
+      "Hi Anand,\n\nJust checking if you saw my earlier note on eduvoyagerimmigration.com. I checked again today. That 15.5-second mobile load and the broken S3 partner logo returning a 404 are still showing up for IELTS students. I've got the exact broken URL ready if your team wants to fix it. Let me know!\n\nBest,\nMohit",
     nextAction: "Verify Anand Singh's LinkedIn/email on contact page before outreach.",
     notes: 'IELTS & SAT coaching + study abroad.',
   },
@@ -218,6 +230,10 @@ const INITIAL_PROSPECTS = [
     confidence: 'Medium',
     estimatedHours: '18-24 hrs',
     status: 'Qualified',
+    outreachEmailDraft:
+      "Subject: Mobile lookbook & WhatsApp RFQ for jaitexart.com\n\nHi Udit and Hemant,\n\nI'm Mohit, a full-stack developer based in Jaipur. I checked jaitexart.com on mobile today while looking at Jaipur block-print manufacturers.\n\nWhat I spotted:\n1. The homepage took ~12.3 seconds to load on mobile.\n2. There's no WhatsApp button or wholesale enquiry form on the front page.\n3. Missing main H1 heading and slight 388px horizontal scaling on a 375px screen.\n\nWhy work with me?\n- I build clean, fast Next.js textile lookbooks with one-tap WhatsApp wholesale enquiry flows.\n- Local Jaipur collaboration with transparent INR 15,000-22,000 pricing.\n- Portfolio: https://mohitlakhara.vercel.app\n\nNext step:\nOpen to a quick 10-minute chat about turning your homepage into a faster B2B enquiry funnel? Reach me here or at https://mohitlakhara.vercel.app/contact",
+    outreachFollowUpDraft:
+      "Hi Udit and Hemant,\n\nQuick follow-up on jaitexart.com. I checked again. Adding a one-tap WhatsApp wholesale button, an enquiry form, and fixing that 12.3-second mobile load can make B2B enquiries much smoother for Jaipur textile buyers. I've got a 3-point checklist ready for you. Want me to email it over?\n\nBest,\nMohit",
     nextAction: 'Draft B2B lookbook + WhatsApp enquiry pitch.',
     notes: 'LLP registered; wholesale block-printed textiles.',
   },
@@ -239,6 +255,10 @@ const INITIAL_PROSPECTS = [
     confidence: 'Low-Medium',
     estimatedHours: '20-26 hrs',
     status: 'Qualified',
+    outreachEmailDraft:
+      "Subject: Mobile speed & WhatsApp enquiry capture on parishkarcoachinginstitute.org\n\nHi Dr. Prakash and team,\n\nI'm Mohit, a full-stack developer based in Jaipur. I checked parishkarcoachinginstitute.org on mobile today and spotted a couple of quick improvements for student admissions.\n\nWhat I spotted:\n1. The homepage took ~14.5 seconds to finish loading on mobile.\n2. There's no one-tap WhatsApp link on the front page, and no main H1 heading.\n\nWhy work with me?\n- I build fast Next.js course landing pages that load in under 2 seconds on student phones and route enquiries straight to WhatsApp.\n- Direct local Jaipur developer with fixed INR 15,000-25,000 scope for batch landing pages.\n- Live work: https://mohitlakhara.vercel.app/projects\n\nNext step:\nIf you're planning any website updates for upcoming RAS batches, I'd be glad to share a quick 10-minute walkthrough: https://mohitlakhara.vercel.app/contact",
+    outreachFollowUpDraft:
+      "Hi team,\n\nJust following up on my note about parishkarcoachinginstitute.org. That 14-second mobile load and missing WhatsApp button on the homepage are quick fixes before the next admission cycle. I can send over a 3-point mobile audit if helpful. Let me know!\n\nBest,\nMohit",
     nextAction: 'Secondary outreach target; larger institution so longer sales cycle expected.',
     notes: 'Well-established RAS/competitive exam institute.',
   },
