@@ -8,7 +8,9 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FileText,
   Mail,
+  MessageCircle,
   Plus,
   RefreshCw,
   Search,
@@ -17,6 +19,12 @@ import {
   X,
 } from 'lucide-react';
 import { PROSPECT_STATUSES } from '@/lib/prospects/schema';
+import {
+  extractPhoneForWhatsApp,
+  formatWhatsAppPitch,
+  generateProposalText,
+  parseBudgetMidpointInr,
+} from '@/lib/prospects/helpers';
 import { AdminTableSkeleton } from '@/components/admin/AdminSkeletons';
 import ProspectPlaybookGuide from '@/components/admin/ProspectPlaybookGuide';
 
@@ -152,6 +160,8 @@ export default function AdminProspectsPage() {
   const [nicheFilter, setNicheFilter] = useState('ALL');
   const [minScore, setMinScore] = useState('0');
   const [followUpsDueOnly, setFollowUpsDueOnly] = useState(false);
+  const [openedOnly, setOpenedOnly] = useState(false);
+  const [showProposal, setShowProposal] = useState(false);
 
   const [activeTab, setActiveTab] = useState<'pipeline' | 'reminders' | 'guide'>('pipeline');
   const [reminders, setReminders] = useState<RemindersData | null>(null);
@@ -721,6 +731,82 @@ export default function AdminProspectsPage() {
         </div>
       </div>
 
+      {/* Quick Filter Chips & Pipeline Value */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {[
+            {
+              label: 'All',
+              active: statusFilter === 'ALL' && !followUpsDueOnly && !openedOnly,
+              onClick: () => {
+                setStatusFilter('ALL');
+                setFollowUpsDueOnly(false);
+                setOpenedOnly(false);
+              },
+            },
+            {
+              label: 'Ready to Send',
+              active: statusFilter === 'Ready for Approval',
+              onClick: () => {
+                setStatusFilter('Ready for Approval');
+                setFollowUpsDueOnly(false);
+                setOpenedOnly(false);
+              },
+            },
+            {
+              label: 'Opened Emails',
+              active: openedOnly,
+              onClick: () => {
+                setStatusFilter('ALL');
+                setFollowUpsDueOnly(false);
+                setOpenedOnly(!openedOnly);
+              },
+            },
+            {
+              label: 'Follow-Ups Due',
+              active: followUpsDueOnly,
+              onClick: () => {
+                setStatusFilter('ALL');
+                setOpenedOnly(false);
+                setFollowUpsDueOnly(!followUpsDueOnly);
+              },
+            },
+            {
+              label: 'Replied',
+              active: statusFilter === 'Replied',
+              onClick: () => {
+                setStatusFilter('Replied');
+                setFollowUpsDueOnly(false);
+                setOpenedOnly(false);
+              },
+            },
+          ].map((chip) => (
+            <button
+              key={chip.label}
+              type="button"
+              onClick={chip.onClick}
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                chip.active
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+        <div className="text-xs text-slate-600">
+          Active Pipeline Value:{' '}
+          <strong className="font-mono text-slate-900">
+            INR{' '}
+            {items
+              .filter((i) => !['Rejected', 'Lost', 'Deferred', 'Do Not Contact'].includes(i.status))
+              .reduce((acc, i) => acc + parseBudgetMidpointInr(i.estimatedBudget), 0)
+              .toLocaleString('en-IN')}
+          </strong>
+        </div>
+      </div>
+
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
         <div className="relative min-w-[220px] flex-1">
@@ -793,14 +879,16 @@ export default function AdminProspectsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {items.length === 0 ? (
+              {items.filter((i) => !openedOnly || (i.emails || []).some((e) => e.openCount > 0)).length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
                     No prospects match the current filters.
                   </td>
                 </tr>
               ) : (
-                items.map((item) => (
+                items
+                  .filter((i) => !openedOnly || (i.emails || []).some((e) => e.openCount > 0))
+                  .map((item) => (
                   <tr
                     key={item.id}
                     onClick={() => void openDetail(item.id)}
@@ -959,6 +1047,56 @@ export default function AdminProspectsPage() {
                   </div>
                 )}
               </div>
+
+              {/* Quick Actions: WhatsApp & Proposal Generator */}
+              <div className="flex flex-wrap gap-2">
+                {extractPhoneForWhatsApp(selected.publicContactRoute) && (
+                  <a
+                    href={`https://wa.me/${extractPhoneForWhatsApp(selected.publicContactRoute)}?text=${encodeURIComponent(
+                      formatWhatsAppPitch({
+                        businessName: selected.businessName,
+                        outreachEmailDraft: selected.outreachEmailDraft,
+                        verifiedProblem: selected.verifiedProblem,
+                      })
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    Open WhatsApp Pitch
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowProposal((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  <FileText className="h-3.5 w-3.5 text-indigo-600" />
+                  {showProposal ? 'Hide Proposal Scope' : 'Generate Proposal & Scope'}
+                </button>
+              </div>
+
+              {showProposal && (
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Ready-to-Send Proposal &amp; Scope
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => copyText('proposal', generateProposalText(selected))}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                    >
+                      {copiedKey === 'proposal' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copiedKey === 'proposal' ? 'Copied' : 'Copy Proposal'}
+                    </button>
+                  </div>
+                  <pre className="mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg bg-white p-3 font-sans text-xs leading-relaxed text-slate-700 ring-1 ring-slate-200">
+                    {generateProposalText(selected)}
+                  </pre>
+                </div>
+              )}
 
               {/* Outreach Drafts */}
               {(selected.outreachEmailDraft || selected.outreachFollowUpDraft) && (
