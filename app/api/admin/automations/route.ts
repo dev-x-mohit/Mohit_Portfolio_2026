@@ -50,7 +50,7 @@ export async function GET(request: Request) {
   const auth = await requireAdminApi(request);
   if (!auth.ok) return auth.response;
 
-  const [workflows, executions, deliveries] = await Promise.all([
+  const [workflows, executions, deliveries, prospectEmails, dueFollowUpsCount] = await Promise.all([
     prisma.automationWorkflow.findMany({ orderBy: { createdAt: 'asc' } }),
     prisma.automationExecution.findMany({
       orderBy: { createdAt: 'desc' },
@@ -76,12 +76,27 @@ export async function GET(request: Request) {
         createdAt: true,
       },
     }),
+    prisma.prospectEmail.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 30,
+      include: {
+        prospect: { select: { id: true, businessName: true, status: true } },
+      },
+    }),
+    prisma.prospect.count({
+      where: {
+        nextFollowUpAt: { lte: new Date() },
+        status: { notIn: ['Replied', 'Meeting', 'Proposal', 'Won', 'Lost', 'Rejected', 'Do Not Contact'] },
+      },
+    }),
   ]);
 
   return NextResponse.json({
     workflows,
     executions,
     deliveries,
+    prospectEmails,
+    dueFollowUpsCount,
     emailStatus: getEmailProviderStatus(),
   });
 }

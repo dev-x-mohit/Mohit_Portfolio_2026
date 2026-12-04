@@ -1,7 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
+  Bell,
+  Mail,
   Play,
   Plus,
   RefreshCw,
@@ -53,12 +56,32 @@ interface DeliveryRow {
   createdAt: string;
 }
 
+interface ProspectEmailRow {
+  id: string;
+  prospectId: string;
+  type: string;
+  toEmail: string;
+  subject: string;
+  status: string;
+  provider: string | null;
+  errorMessage: string | null;
+  openCount: number;
+  lastOpenedAt: string | null;
+  scheduledFor: string | null;
+  sentAt: string | null;
+  createdAt: string;
+  prospect: { id: string; businessName: string; status: string };
+}
+
 export default function AdminAutomationsPage() {
   const [workflows, setWorkflows] = useState<WorkflowRow[]>([]);
   const [executions, setExecutions] = useState<ExecutionRow[]>([]);
   const [deliveries, setDeliveries] = useState<DeliveryRow[]>([]);
+  const [prospectEmails, setProspectEmails] = useState<ProspectEmailRow[]>([]);
+  const [dueFollowUpsCount, setDueFollowUpsCount] = useState(0);
   const [emailConfigured, setEmailConfigured] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [runningReminder, setRunningReminder] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const [showCreate, setShowCreate] = useState(false);
@@ -79,6 +102,8 @@ export default function AdminAutomationsPage() {
         setWorkflows(json.workflows || []);
         setExecutions(json.executions || []);
         setDeliveries(json.deliveries || []);
+        setProspectEmails(json.prospectEmails || []);
+        setDueFollowUpsCount(Number(json.dueFollowUpsCount || 0));
         setEmailConfigured(Boolean(json.emailStatus?.configured));
       }
     } finally {
@@ -89,6 +114,46 @@ export default function AdminAutomationsPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  const runProspectReminders = async (action: 'process_followups' | 'send_digest') => {
+    setRunningReminder(true);
+    setFeedback(null);
+    try {
+      const res = await fetch('/api/admin/prospects/reminders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback(data.error || 'Reminder action failed');
+      } else {
+        setFeedback(
+          action === 'process_followups'
+            ? `Follow-ups processed — sent: ${data.sentFollowUps}, cancelled: ${data.cancelledFollowUps}, failed: ${data.failedFollowUps}`
+            : data.digestSent
+              ? 'Daily pipeline reminder digest sent to your notification email.'
+              : `Digest not sent: ${data.digestError || 'check email configuration'}`
+        );
+        await load();
+      }
+    } finally {
+      setRunningReminder(false);
+    }
+  };
+
+  const markProspectEmailBounced = async (prospectId: string, emailId: string) => {
+    setFeedback(null);
+    const res = await fetch(`/api/admin/prospects/${prospectId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ emailId }),
+    });
+    if (res.ok) {
+      setFeedback('Marked email as bounced and cancelled any scheduled follow-ups.');
+      await load();
+    }
+  };
 
   const toggleWorkflow = async (wf: WorkflowRow) => {
     await fetch(`/api/admin/automations/${wf.id}`, {
@@ -420,6 +485,113 @@ export default function AdminAutomationsPage() {
         )}
       </section>
 
+      {/* Outbound Cold Email & Follow-Up Delivery Log */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2
+              className="text-xl font-bold text-slate-900"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              Outbound Cold Email &amp; Follow-Up Delivery
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Sent: {prospectEmails.filter((e) => e.status === 'sent').length} · Scheduled:{' '}
+              {prospectEmails.filter((e) => e.status === 'scheduled').length} · Opened:{' '}
+              {prospectEmails.filter((e) => e.openCount > 0).length} · Bounced/Failed:{' '}
+              {prospectEmails.filter((e) => e.status === 'bounced' || e.status === 'failed').length} ·
+              Manual Follow-ups Due: {dueFollowUpsCount}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={runningReminder}
+              onClick={() => void runProspectReminders('process_followups')}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              Process Due Follow-Ups
+            </button>
+            <button
+              type="button"
+              disabled={runningReminder}
+              onClick={() => void runProspectReminders('send_digest')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            >
+              <Bell className="h-3.5 w-3.5" />
+              Send Daily Digest
+            </button>
+            <Link
+              href="/admin/prospects"
+              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-indigo-600 hover:bg-indigo-50"
+            >
+              Open Client Pipeline
+            </Link>
+          </div>
+        </div>
+        {prospectEmails.length === 0 ? (
+          <p className="py-6 text-center font-mono text-sm text-slate-600">
+            No outbound prospect emails sent or scheduled yet.
+          </p>
+        ) : (
+          <div className="space-y-2 text-sm">
+            {prospectEmails.map((em) => (
+              <div
+                key={em.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="break-words font-medium text-slate-900">
+                    {em.prospect.businessName} — {em.subject}
+                  </p>
+                  <p className="break-all font-mono text-xs text-slate-600">
+                    {em.type} → {em.toEmail} · Provider: {em.provider || 'queued'}
+                    {em.scheduledFor && em.status === 'scheduled'
+                      ? ` · Scheduled for ${em.scheduledFor.slice(0, 10)}`
+                      : ''}
+                  </p>
+                  {em.errorMessage && (
+                    <p className="mt-0.5 break-words font-mono text-xs text-rose-700">
+                      {em.errorMessage}
+                    </p>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  {em.openCount > 0 && (
+                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-emerald-700">
+                      OPENED {em.openCount}x
+                    </span>
+                  )}
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 font-mono text-xs ${
+                      em.status === 'sent'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        : em.status === 'scheduled'
+                          ? 'border-sky-200 bg-sky-50 text-sky-700'
+                          : em.status === 'cancelled'
+                            ? 'border-slate-200 bg-slate-100 text-slate-600'
+                            : 'border-rose-200 bg-rose-50 text-rose-700'
+                    }`}
+                  >
+                    {em.status.toUpperCase()}
+                  </span>
+                  {em.status === 'sent' && (
+                    <button
+                      type="button"
+                      onClick={() => void markProspectEmailBounced(em.prospectId, em.id)}
+                      className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                    >
+                      Bounced?
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Email Delivery Log */}
       <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
         <h2
@@ -467,9 +639,13 @@ export default function AdminAutomationsPage() {
 
       {/* Create Workflow Modal */}
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={() => setShowCreate(false)}
+        >
           <form
             onSubmit={createWorkflow}
+            onClick={(e) => e.stopPropagation()}
             className="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-3xl border border-slate-200 bg-slate-50 p-5 sm:p-6"
           >
             <div className="flex items-center justify-between">
