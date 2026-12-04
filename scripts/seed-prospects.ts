@@ -20,12 +20,12 @@ const INITIAL_PROSPECTS = [
     serviceOffer: 'Direct-booking & WhatsApp enquiry Next.js overhaul + gallery fix',
     leadScore: 78,
     scoreBreakdown: { fit: 18, problem: 18, timing: 10, pay: 12, dm: 7, feasibility: 9, repeat: 4 },
-    estimatedBudget: 'INR 15,000 - 25,000',
+    estimatedBudget: 'INR 9,000 - 15,000',
     confidence: 'Medium',
     estimatedHours: '20-28 hrs',
     status: 'Qualified',
     outreachEmailDraft:
-      "Subject: Quick mobile check on camelliajaipur.com (speed & broken photos)\n\nHi Pushpendra and Sneh,\n\nI'm Mohit, a full-stack web developer based here in Jaipur. I checked camelliajaipur.com on my phone while looking at Civil Lines boutique stays, and your property looks lovely.\n\nWhat I spotted:\n1. The homepage took around 18 seconds to load on mobile.\n2. 3 Google-hosted gallery photos aren't rendering.\n3. There's no one-tap WhatsApp or booking enquiry button on the front page.\n\nWhy work with me?\n- I'm local to Jaipur, so we can hop on a quick call or meet in person whenever needed.\n- I build fast, mobile-first Next.js sites (under 2s load) with direct WhatsApp booking flows so guests don't bounce back to MakeMyTrip or Booking.com.\n- Transparent, fixed-scope pricing (typically INR 15,000-25,000) with no agency overhead. You can see my live work here: https://mohitlakhara.vercel.app/projects\n\nNext step:\nIf you'd like, I can build a quick 1-page mobile preview for Camellia Jaipur or just email you the broken image links. Let me know here or at https://mohitlakhara.vercel.app/contact",
+      "Subject: Quick mobile check on camelliajaipur.com (speed & broken photos)\n\nHi Pushpendra and Sneh,\n\nI'm Mohit, a full-stack web developer based here in Jaipur. I checked camelliajaipur.com on my phone while looking at Civil Lines boutique stays, and your property looks lovely.\n\nWhat I spotted:\n1. The homepage took around 18 seconds to load on mobile.\n2. 3 Google-hosted gallery photos aren't rendering.\n3. There's no one-tap WhatsApp or booking enquiry button on the front page.\n\nWhy work with me?\n- I'm local to Jaipur, so we can hop on a quick call or meet in person whenever needed.\n- I build fast, mobile-first Next.js sites (under 2s load) with direct WhatsApp booking flows so guests don't bounce back to MakeMyTrip or Booking.com.\n- Transparent, fixed-scope pricing (typically INR 9,000-15,000) with no agency overhead. You can see my live work here: https://mohitlakhara.vercel.app/projects\n\nNext step:\nIf you'd like, I can build a quick 1-page mobile preview for Camellia Jaipur or just email you the broken image links. Let me know here or at https://mohitlakhara.vercel.app/contact",
     outreachFollowUpDraft:
       "Hi Pushpendra and Sneh,\n\nJust checking if you saw my earlier note on camelliajaipur.com. The 18-second mobile load and the 3 broken Google gallery photos are easy fixes before the December rush picks up. I recorded a quick 2-minute walkthrough on my phone showing where they're breaking. Want me to send it over?\n\nBest,\nMohit",
     nextAction: 'Verify direct email/WhatsApp on /contact page, then request approval for outreach + optional mini-demo.',
@@ -46,12 +46,12 @@ const INITIAL_PROSPECTS = [
     serviceOffer: 'Mobile-first heritage hotel redesign + instant WhatsApp booking flow + SEO structure',
     leadScore: 77,
     scoreBreakdown: { fit: 18, problem: 16, timing: 10, pay: 13, dm: 8, feasibility: 8, repeat: 4 },
-    estimatedBudget: 'INR 18,000 - 25,000',
+    estimatedBudget: 'INR 11,000 - 15,000',
     confidence: 'Medium',
     estimatedHours: '24-30 hrs',
     status: 'Ready for Approval',
     outreachEmailDraft:
-      "Subject: Mobile speed & direct WhatsApp booking for kailashheritage.com\n\nHi Rajesh and team,\n\nI'm Mohit, a Jaipur-based full-stack developer. I ran a quick mobile check on kailashheritage.com today.\n\nWhat I spotted:\n1. The homepage took ~15 seconds to load on a phone.\n2. There's no tap-to-call or WhatsApp room enquiry button on the front page.\n3. Missing H1 heading and 2 console 404 errors.\n\nWhy work with me?\n- I build fast Next.js and React websites tailored for mobile guests, instead of slow WordPress templates.\n- Since I'm right here in Jaipur, we get fast 1-2 week turnaround and clear INR 18,000-25,000 scoped pricing.\n- Live work: https://mohitlakhara.vercel.app\n\nNext step:\nWant to hop on a quick 10-minute call this week? Happy to share a 3-point mobile upgrade plan: https://mohitlakhara.vercel.app/contact",
+      "Subject: Mobile speed & direct WhatsApp booking for kailashheritage.com\n\nHi Rajesh and team,\n\nI'm Mohit, a Jaipur-based full-stack developer. I ran a quick mobile check on kailashheritage.com today.\n\nWhat I spotted:\n1. The homepage took ~15 seconds to load on a phone.\n2. There's no tap-to-call or WhatsApp room enquiry button on the front page.\n3. Missing H1 heading and 2 console 404 errors.\n\nWhy work with me?\n- I build fast Next.js and React websites tailored for mobile guests, instead of slow WordPress templates.\n- Since I'm right here in Jaipur, we get fast 1-2 week turnaround and clear INR 11,000-15,000 scoped pricing.\n- Live work: https://mohitlakhara.vercel.app\n\nNext step:\nWant to hop on a quick 10-minute call this week? Happy to share a 3-point mobile upgrade plan: https://mohitlakhara.vercel.app/contact",
     outreachFollowUpDraft:
       "Hi Rajesh and team,\n\nJust following up on my note about kailashheritage.com. That 15-second mobile load and missing WhatsApp enquiry button are quick wins if you're looking for more direct Bani Park bookings. I put together a 3-point mobile checklist for your team. Shall I email it across?\n\nBest,\nMohit",
     nextAction: 'Review and send personalized email/WhatsApp outreach to info@kailashheritage.com / +91 9257043905.',
@@ -72,7 +72,7 @@ const INITIAL_PROSPECTS = [
     serviceOffer: 'Fast Next.js boutique hotel showcase + room enquiry form + broken media/email fix',
     leadScore: 76,
     scoreBreakdown: { fit: 18, problem: 18, timing: 10, pay: 12, dm: 7, feasibility: 7, repeat: 4 },
-    estimatedBudget: 'INR 18,000 - 25,000',
+    estimatedBudget: 'INR 11,000 - 15,000',
     confidence: 'Medium',
     estimatedHours: '24-32 hrs',
     status: 'Ready for Approval',
@@ -98,12 +98,12 @@ const INITIAL_PROSPECTS = [
     serviceOffer: 'HTTPS/Mixed-Content cleanup + mobile-first redesign with WhatsApp & click-to-call',
     leadScore: 74,
     scoreBreakdown: { fit: 17, problem: 16, timing: 10, pay: 11, dm: 6, feasibility: 10, repeat: 4 },
-    estimatedBudget: 'INR 12,000 - 20,000',
+    estimatedBudget: 'INR 7,500 - 12,000',
     confidence: 'Medium',
     estimatedHours: '16-24 hrs',
     status: 'Ready for Approval',
     outreachEmailDraft:
-      "Subject: Quick security & mobile fix for divineboutiquehotel.com\n\nHi team,\n\nI'm Mohit, a web developer based in Jaipur. I opened divineboutiquehotel.com on mobile today and noticed a few issues affecting guest trust and bookings.\n\nWhat I spotted:\n1. Browsers flag Mixed Content warnings (insecure HTTP assets loading on your HTTPS page).\n2. The Crazy Bite Resto Lounge image is broken.\n3. No one-tap WhatsApp or phone call button on mobile.\n\nWhy work with me?\n- I handle both the technical cleanup (HTTPS, broken assets, SEO tags) and mobile UX in one go.\n- Fast, fixed-price local delivery (INR 12,000-20,000) with zero agency fluff.\n- See my work at https://mohitlakhara.vercel.app\n\nNext step:\nWould you like me to send over the exact list of HTTP links causing the warning? You can reply here or reach me at https://mohitlakhara.vercel.app/contact",
+      "Subject: Quick security & mobile fix for divineboutiquehotel.com\n\nHi team,\n\nI'm Mohit, a web developer based in Jaipur. I opened divineboutiquehotel.com on mobile today and noticed a few issues affecting guest trust and bookings.\n\nWhat I spotted:\n1. Browsers flag Mixed Content warnings (insecure HTTP assets loading on your HTTPS page).\n2. The Crazy Bite Resto Lounge image is broken.\n3. No one-tap WhatsApp or phone call button on mobile.\n\nWhy work with me?\n- I handle both the technical cleanup (HTTPS, broken assets, SEO tags) and mobile UX in one go.\n- Fast, fixed-price local delivery (INR 7,500-12,000) with zero agency fluff.\n- See my work at https://mohitlakhara.vercel.app\n\nNext step:\nWould you like me to send over the exact list of HTTP links causing the warning? You can reply here or reach me at https://mohitlakhara.vercel.app/contact",
     outreachFollowUpDraft:
       "Hi team,\n\nJust checking if my note about divineboutiquehotel.com reached the right person. The Mixed Content HTTPS warnings and that broken Crazy Bite image are still popping up on mobile, and there's no sticky WhatsApp button yet. Happy to send the 2-minute fix list over. Just reply here if you'd like it.\n\nBest,\nMohit",
     nextAction: 'Send personalized email to info@divineboutiquehotel.com highlighting Mixed Content & mobile CTA gaps.',
@@ -124,12 +124,12 @@ const INITIAL_PROSPECTS = [
     serviceOffer: 'High-speed Next.js IELTS/language lead-gen site + demo-class & WhatsApp booking flow',
     leadScore: 74,
     scoreBreakdown: { fit: 17, problem: 15, timing: 10, pay: 11, dm: 8, feasibility: 9, repeat: 4 },
-    estimatedBudget: 'INR 12,000 - 20,000',
+    estimatedBudget: 'INR 7,500 - 12,000',
     confidence: 'Medium',
     estimatedHours: '16-22 hrs',
     status: 'Ready for Approval',
     outreachEmailDraft:
-      "Subject: Mobile load time (31s) & student enquiries on coachuplanguage.com\n\nHi Priyanca,\n\nI'm Mohit, a full-stack developer here in Jaipur. I checked coachuplanguage.com on mobile today and noticed a couple of gaps that usually cost coaching centres student enquiries.\n\nWhat I spotted:\n1. The site took ~31 seconds to finish loading on mobile.\n2. There's no one-tap phone link or main H1 heading on the homepage.\n\nWhy work with me?\n- I build fast Next.js landing pages that load in under 2 seconds on mobile, with instant demo-class & WhatsApp enquiry capture.\n- Direct solo-developer pricing (INR 12,000-20,000) and quick 1-week turnaround before your next IELTS batch.\n- Portfolio & live projects: https://mohitlakhara.vercel.app/projects\n\nNext step:\nIf you're open to it, I'd love to show you a quick 10-minute walkthrough of what a faster version could look like. Reply here or book a slot at https://mohitlakhara.vercel.app/contact",
+      "Subject: Mobile load time (31s) & student enquiries on coachuplanguage.com\n\nHi Priyanca,\n\nI'm Mohit, a full-stack developer here in Jaipur. I checked coachuplanguage.com on mobile today and noticed a couple of gaps that usually cost coaching centres student enquiries.\n\nWhat I spotted:\n1. The site took ~31 seconds to finish loading on mobile.\n2. There's no one-tap phone link or main H1 heading on the homepage.\n\nWhy work with me?\n- I build fast Next.js landing pages that load in under 2 seconds on mobile, with instant demo-class & WhatsApp enquiry capture.\n- Direct solo-developer pricing (INR 7,500-12,000) and quick 1-week turnaround before your next IELTS batch.\n- Portfolio & live projects: https://mohitlakhara.vercel.app/projects\n\nNext step:\nIf you're open to it, I'd love to show you a quick 10-minute walkthrough of what a faster version could look like. Reply here or book a slot at https://mohitlakhara.vercel.app/contact",
     outreachFollowUpDraft:
       "Hi Priyanca,\n\nJust following up on my earlier email about coachuplanguage.com. On mobile it's still taking around 31 seconds to load, and students can't tap to call directly from the homepage. I can send over a quick before/after concept for your next IELTS batch if you're interested. Let me know!\n\nBest,\nMohit",
     nextAction: 'Send personalized outreach to Priyanca Patel (info@coachuplanguage.com).',
@@ -150,12 +150,12 @@ const INITIAL_PROSPECTS = [
     serviceOffer: 'Mobile-first wholesale jewellery catalogue + WhatsApp/RFQ enquiry flow',
     leadScore: 73,
     scoreBreakdown: { fit: 17, problem: 18, timing: 10, pay: 11, dm: 5, feasibility: 8, repeat: 4 },
-    estimatedBudget: 'INR 15,000 - 25,000',
+    estimatedBudget: 'INR 9,000 - 15,000',
     confidence: 'Medium',
     estimatedHours: '20-28 hrs',
     status: 'Ready for Approval',
     outreachEmailDraft:
-      "Subject: Mobile layout & JS fix for jaipurhandcraftjewel.com\n\nHi team,\n\nI'm Mohit, a full-stack developer based in Jaipur. I checked jaipurhandcraftjewel.com on my phone today and spotted a few issues that make it tough for wholesale buyers on mobile.\n\nWhat I spotted:\n1. The site forces a 555px desktop layout on a 375px phone screen instead of scaling cleanly.\n2. There's a JavaScript runtime error (innerHTML of null) and 2 broken 404 assets.\n3. No one-tap WhatsApp or phone button for quick wholesale enquiries.\n\nWhy work with me?\n- I build fast, mobile-first Next.js product catalogues with direct WhatsApp RFQ buttons so overseas and domestic buyers can enquire in one tap.\n- Being local to Jaipur, I can coordinate directly with your Shastri Nagar team with clear INR 15,000-25,000 fixed pricing.\n- Portfolio & live projects: https://mohitlakhara.vercel.app/projects\n\nNext step:\nWant me to share a 2-minute breakdown of the JS errors and how a mobile-first wholesale catalogue would look? Reach me here or at https://mohitlakhara.vercel.app/contact",
+      "Subject: Mobile layout & JS fix for jaipurhandcraftjewel.com\n\nHi team,\n\nI'm Mohit, a full-stack developer based in Jaipur. I checked jaipurhandcraftjewel.com on my phone today and spotted a few issues that make it tough for wholesale buyers on mobile.\n\nWhat I spotted:\n1. The site forces a 555px desktop layout on a 375px phone screen instead of scaling cleanly.\n2. There's a JavaScript runtime error (innerHTML of null) and 2 broken 404 assets.\n3. No one-tap WhatsApp or phone button for quick wholesale enquiries.\n\nWhy work with me?\n- I build fast, mobile-first Next.js product catalogues with direct WhatsApp RFQ buttons so overseas and domestic buyers can enquire in one tap.\n- Being local to Jaipur, I can coordinate directly with your Shastri Nagar team with clear INR 9,000-15,000 fixed pricing.\n- Portfolio & live projects: https://mohitlakhara.vercel.app/projects\n\nNext step:\nWant me to share a 2-minute breakdown of the JS errors and how a mobile-first wholesale catalogue would look? Reach me here or at https://mohitlakhara.vercel.app/contact",
     outreachFollowUpDraft:
       "Hi team,\n\nJust following up on jaipurhandcraftjewel.com. I checked Shastri Nagar wholesale listings on a 375px phone screen today. That forced 555px desktop layout, the innerHTML JavaScript error, and 2 broken 404 assets are still live after 7 seconds of loading. I've got the exact error details ready for your developer. Want me to email them across?\n\nBest,\nMohit",
     nextAction: 'Send email to contact@jaipurhandcraftjewel.com with mobile viewport & JS error findings.',
@@ -176,12 +176,12 @@ const INITIAL_PROSPECTS = [
     serviceOffer: 'B2B/Export block-print textile catalogue + sample request & WhatsApp RFQ',
     leadScore: 72,
     scoreBreakdown: { fit: 17, problem: 15, timing: 10, pay: 11, dm: 7, feasibility: 8, repeat: 4 },
-    estimatedBudget: 'INR 15,000 - 25,000',
+    estimatedBudget: 'INR 9,000 - 15,000',
     confidence: 'Medium',
     estimatedHours: '20-28 hrs',
     status: 'Qualified',
     outreachEmailDraft:
-      "Subject: B2B mobile speed & sample-request flow for khatritex.in\n\nHi Mukul and Heera,\n\nI'm Mohit, a web developer here in Jaipur. I was looking at Jaipur block-print exporters on mobile and checked khatritex.in.\n\nWhat I spotted:\n1. The site took ~15.8 seconds to load on mobile (and over 5 seconds just for initial HTML).\n2. There's no WhatsApp button, clickable phone link, or sample-request form on the homepage.\n3. The viewport scales to 406px on a 375px phone screen.\n\nWhy work with me?\n- I build fast Next.js B2B catalogues with instant WhatsApp and sample-request flows tailored for textile buyers.\n- Direct local collaboration in Jaipur with transparent INR 15,000-25,000 scoped delivery.\n- Portfolio: https://mohitlakhara.vercel.app\n\nNext step:\nWould you be open to a quick 10-minute chat this week about a faster B2B catalogue for Khatritex? Reach me here or at https://mohitlakhara.vercel.app/contact",
+      "Subject: B2B mobile speed & sample-request flow for khatritex.in\n\nHi Mukul and Heera,\n\nI'm Mohit, a web developer here in Jaipur. I was looking at Jaipur block-print exporters on mobile and checked khatritex.in.\n\nWhat I spotted:\n1. The site took ~15.8 seconds to load on mobile (and over 5 seconds just for initial HTML).\n2. There's no WhatsApp button, clickable phone link, or sample-request form on the homepage.\n3. The viewport scales to 406px on a 375px phone screen.\n\nWhy work with me?\n- I build fast Next.js B2B catalogues with instant WhatsApp and sample-request flows tailored for textile buyers.\n- Direct local collaboration in Jaipur with transparent INR 9,000-15,000 scoped delivery.\n- Portfolio: https://mohitlakhara.vercel.app\n\nNext step:\nWould you be open to a quick 10-minute chat this week about a faster B2B catalogue for Khatritex? Reach me here or at https://mohitlakhara.vercel.app/contact",
     outreachFollowUpDraft:
       "Hi Mukul and Heera,\n\nQuick follow-up on khatritex.in. I'm reaching out because that 15.8-second mobile load and the missing sample-request form on the homepage are easy fixes for B2B buyers. I've put together a 3-point improvement list for your team. Want me to send it over?\n\nBest,\nMohit",
     nextAction: 'Check /contact page or LinkedIn for Mukul Khatri before outreach.',
@@ -201,12 +201,12 @@ const INITIAL_PROSPECTS = [
     serviceOffer: 'Speed optimization + IELTS/SAT lead-gen funnel & broken asset fix',
     leadScore: 71,
     scoreBreakdown: { fit: 16, problem: 13, timing: 10, pay: 12, dm: 7, feasibility: 9, repeat: 4 },
-    estimatedBudget: 'INR 12,000 - 18,000',
+    estimatedBudget: 'INR 7,500 - 11,000',
     confidence: 'Medium',
     estimatedHours: '14-20 hrs',
     status: 'Qualified',
     outreachEmailDraft:
-      "Subject: Mobile speed & broken partner logo on eduvoyagerimmigration.com\n\nHi Anand,\n\nI'm Mohit, a full-stack developer in Jaipur. I checked eduvoyagerimmigration.com on mobile today and noticed a couple of quick wins for IELTS and SAT student enquiries.\n\nWhat I spotted:\n1. The WordPress site took ~15.5 seconds to load on mobile.\n2. One partner logo hosted on S3 is returning a 404 broken image.\n\nWhy work with me?\n- I build fast Next.js landing pages (under 2s load) so students don't drop off before booking a counselling call.\n- Local Jaipur support with clear INR 12,000-18,000 pricing and 1-week turnaround.\n- Live work: https://mohitlakhara.vercel.app/projects\n\nNext step:\nWant me to send over the broken S3 image URL and a quick speed breakdown? Reply here or reach me at https://mohitlakhara.vercel.app/contact",
+      "Subject: Mobile speed & broken partner logo on eduvoyagerimmigration.com\n\nHi Anand,\n\nI'm Mohit, a full-stack developer in Jaipur. I checked eduvoyagerimmigration.com on mobile today and noticed a couple of quick wins for IELTS and SAT student enquiries.\n\nWhat I spotted:\n1. The WordPress site took ~15.5 seconds to load on mobile.\n2. One partner logo hosted on S3 is returning a 404 broken image.\n\nWhy work with me?\n- I build fast Next.js landing pages (under 2s load) so students don't drop off before booking a counselling call.\n- Local Jaipur support with clear INR 7,500-11,000 pricing and 1-week turnaround.\n- Live work: https://mohitlakhara.vercel.app/projects\n\nNext step:\nWant me to send over the broken S3 image URL and a quick speed breakdown? Reply here or reach me at https://mohitlakhara.vercel.app/contact",
     outreachFollowUpDraft:
       "Hi Anand,\n\nJust checking if you saw my earlier note on eduvoyagerimmigration.com. I checked again today. That 15.5-second mobile load and the broken S3 partner logo returning a 404 are still showing up for IELTS students. I've got the exact broken URL ready if your team wants to fix it. Let me know!\n\nBest,\nMohit",
     nextAction: "Verify Anand Singh's LinkedIn/email on contact page before outreach.",
@@ -226,12 +226,12 @@ const INITIAL_PROSPECTS = [
     serviceOffer: 'Wholesale block-print lookbook + WhatsApp/form B2B enquiry flow',
     leadScore: 70,
     scoreBreakdown: { fit: 16, problem: 14, timing: 10, pay: 11, dm: 7, feasibility: 8, repeat: 4 },
-    estimatedBudget: 'INR 15,000 - 22,000',
+    estimatedBudget: 'INR 9,000 - 13,000',
     confidence: 'Medium',
     estimatedHours: '18-24 hrs',
     status: 'Qualified',
     outreachEmailDraft:
-      "Subject: Mobile lookbook & WhatsApp RFQ for jaitexart.com\n\nHi Udit and Hemant,\n\nI'm Mohit, a full-stack developer based in Jaipur. I checked jaitexart.com on mobile today while looking at Jaipur block-print manufacturers.\n\nWhat I spotted:\n1. The homepage took ~12.3 seconds to load on mobile.\n2. There's no WhatsApp button or wholesale enquiry form on the front page.\n3. Missing main H1 heading and slight 388px horizontal scaling on a 375px screen.\n\nWhy work with me?\n- I build clean, fast Next.js textile lookbooks with one-tap WhatsApp wholesale enquiry flows.\n- Local Jaipur collaboration with transparent INR 15,000-22,000 pricing.\n- Portfolio: https://mohitlakhara.vercel.app\n\nNext step:\nOpen to a quick 10-minute chat about turning your homepage into a faster B2B enquiry funnel? Reach me here or at https://mohitlakhara.vercel.app/contact",
+      "Subject: Mobile lookbook & WhatsApp RFQ for jaitexart.com\n\nHi Udit and Hemant,\n\nI'm Mohit, a full-stack developer based in Jaipur. I checked jaitexart.com on mobile today while looking at Jaipur block-print manufacturers.\n\nWhat I spotted:\n1. The homepage took ~12.3 seconds to load on mobile.\n2. There's no WhatsApp button or wholesale enquiry form on the front page.\n3. Missing main H1 heading and slight 388px horizontal scaling on a 375px screen.\n\nWhy work with me?\n- I build clean, fast Next.js textile lookbooks with one-tap WhatsApp wholesale enquiry flows.\n- Local Jaipur collaboration with transparent INR 9,000-13,000 pricing.\n- Portfolio: https://mohitlakhara.vercel.app\n\nNext step:\nOpen to a quick 10-minute chat about turning your homepage into a faster B2B enquiry funnel? Reach me here or at https://mohitlakhara.vercel.app/contact",
     outreachFollowUpDraft:
       "Hi Udit and Hemant,\n\nQuick follow-up on jaitexart.com. I checked again. Adding a one-tap WhatsApp wholesale button, an enquiry form, and fixing that 12.3-second mobile load can make B2B enquiries much smoother for Jaipur textile buyers. I've got a 3-point checklist ready for you. Want me to email it over?\n\nBest,\nMohit",
     nextAction: 'Draft B2B lookbook + WhatsApp enquiry pitch.',
@@ -251,12 +251,12 @@ const INITIAL_PROSPECTS = [
     serviceOffer: 'Fast Next.js course & batch-enquiry landing pages with WhatsApp lead capture',
     leadScore: 68,
     scoreBreakdown: { fit: 15, problem: 13, timing: 10, pay: 13, dm: 5, feasibility: 8, repeat: 4 },
-    estimatedBudget: 'INR 15,000 - 25,000',
+    estimatedBudget: 'INR 9,000 - 15,000',
     confidence: 'Low-Medium',
     estimatedHours: '20-26 hrs',
     status: 'Qualified',
     outreachEmailDraft:
-      "Subject: Mobile speed & WhatsApp enquiry capture on parishkarcoachinginstitute.org\n\nHi Dr. Prakash and team,\n\nI'm Mohit, a full-stack developer based in Jaipur. I checked parishkarcoachinginstitute.org on mobile today and spotted a couple of quick improvements for student admissions.\n\nWhat I spotted:\n1. The homepage took ~14.5 seconds to finish loading on mobile.\n2. There's no one-tap WhatsApp link on the front page, and no main H1 heading.\n\nWhy work with me?\n- I build fast Next.js course landing pages that load in under 2 seconds on student phones and route enquiries straight to WhatsApp.\n- Direct local Jaipur developer with fixed INR 15,000-25,000 scope for batch landing pages.\n- Live work: https://mohitlakhara.vercel.app/projects\n\nNext step:\nIf you're planning any website updates for upcoming RAS batches, I'd be glad to share a quick 10-minute walkthrough: https://mohitlakhara.vercel.app/contact",
+      "Subject: Mobile speed & WhatsApp enquiry capture on parishkarcoachinginstitute.org\n\nHi Dr. Prakash and team,\n\nI'm Mohit, a full-stack developer based in Jaipur. I checked parishkarcoachinginstitute.org on mobile today and spotted a couple of quick improvements for student admissions.\n\nWhat I spotted:\n1. The homepage took ~14.5 seconds to finish loading on mobile.\n2. There's no one-tap WhatsApp link on the front page, and no main H1 heading.\n\nWhy work with me?\n- I build fast Next.js course landing pages that load in under 2 seconds on student phones and route enquiries straight to WhatsApp.\n- Direct local Jaipur developer with fixed INR 9,000-15,000 scope for batch landing pages.\n- Live work: https://mohitlakhara.vercel.app/projects\n\nNext step:\nIf you're planning any website updates for upcoming RAS batches, I'd be glad to share a quick 10-minute walkthrough: https://mohitlakhara.vercel.app/contact",
     outreachFollowUpDraft:
       "Hi team,\n\nJust following up on my note about parishkarcoachinginstitute.org. That 14-second mobile load and missing WhatsApp button on the homepage are quick fixes before the next admission cycle. I can send over a 3-point mobile audit if helpful. Let me know!\n\nBest,\nMohit",
     nextAction: 'Secondary outreach target; larger institution so longer sales cycle expected.',
@@ -276,7 +276,7 @@ const INITIAL_PROSPECTS = [
     serviceOffer: 'Booking form & 404 cleanup',
     leadScore: 63,
     scoreBreakdown: { fit: 14, problem: 10, timing: 8, pay: 11, dm: 8, feasibility: 9, repeat: 3 },
-    estimatedBudget: 'INR 10,000 - 15,000',
+    estimatedBudget: 'INR 6,000 - 9,000',
     confidence: 'Low',
     estimatedHours: '12-16 hrs',
     status: 'Deferred',
@@ -356,6 +356,7 @@ async function main() {
       await prisma.prospect.update({
         where: { id: existing.id },
         data: {
+          estimatedBudget: item.estimatedBudget,
           publicContactRoute: item.publicContactRoute,
           contactVerificationStatus: item.contactVerificationStatus,
           outreachEmailDraft: item.outreachEmailDraft ?? existing.outreachEmailDraft,

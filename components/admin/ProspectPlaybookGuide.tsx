@@ -15,7 +15,7 @@ export default function ProspectPlaybookGuide() {
             </h2>
             <p className="mt-1 text-sm text-indigo-900/80">
               Your step-by-step operating manual for qualifying leads, sending approved cold emails,
-              running follow-up reminders, and closing paid ₹10,000–₹25,000+ projects.
+              running follow-up reminders, and closing paid ₹6,000–₹15,000+ projects.
             </p>
           </div>
         </div>
@@ -131,7 +131,7 @@ export default function ProspectPlaybookGuide() {
             </li>
             <li>
               On a 10–15 min discovery call, qualify: (a) what problem matters most to them, (b) timeline,
-              (c) budget range (<code className="rounded bg-slate-100 px-1">₹10k–₹25k</code> for scoped site; higher for custom portals).
+              (c) budget range (<code className="rounded bg-slate-100 px-1">₹6k–₹15k</code> for scoped site; higher for custom portals).
             </li>
             <li>
               Move to <strong>Proposal</strong>: send a written scope with explicit exclusions, 2 revision rounds,

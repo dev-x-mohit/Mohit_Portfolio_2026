@@ -69,7 +69,7 @@ Offer: ${prospect.serviceOffer || 'Mobile-first website redesign & enquiry flow'
 
 4. TIMELINE & INVESTMENT
 - Estimated Effort: ${prospect.estimatedHours || '16-24 hours'} (approx. 1-2 weeks)
-- Estimated Investment: ${prospect.estimatedBudget || 'INR 15,000 - 25,000'} (final quote confirmed after brief discovery call)
+- Estimated Investment: ${prospect.estimatedBudget || 'INR 9,000 - 15,000'} (final quote confirmed after brief discovery call)
 
 5. PAYMENT MILESTONES
 - 40% advance to kick off design & build

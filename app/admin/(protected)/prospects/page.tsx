@@ -210,7 +210,7 @@ export default function AdminProspectsPage() {
     publicContactRoute: 'UNKNOWN',
     serviceOffer: '',
     leadScore: 65,
-    estimatedBudget: 'INR 15,000 - 25,000',
+    estimatedBudget: 'INR 9,000 - 15,000',
     status: 'Qualified',
     nextAction: '',
   });
