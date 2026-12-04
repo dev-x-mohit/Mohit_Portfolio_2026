@@ -25,9 +25,9 @@ const INITIAL_PROSPECTS = [
     estimatedHours: '20-28 hrs',
     status: 'Qualified',
     outreachEmailDraft:
-      "Hi Pushpendra & Sneh, I'm Mohit, a full-stack developer based in Jaipur. I came across Camellia Jaipur while looking at boutique stays in Civil Lines—your property photos look lovely, though I noticed on mobile the site takes ~18 seconds to load, three Google-hosted images aren't rendering, and there's no direct WhatsApp or enquiry button on the homepage. With peak season underway, fixing load speed and adding a one-tap WhatsApp/direct-booking enquiry flow could help capture guests before they bounce back to OTAs. Would you be open to a quick 10-minute look at a lightweight prototype I put together for you?",
+      "Subject: Quick note on camelliajaipur.com (mobile speed & photos)\n\nHi Pushpendra and Sneh,\n\nI'm Mohit, a web developer here in Jaipur. I was checking out boutique stays in Civil Lines on my phone and noticed a couple of things on camelliajaipur.com: the homepage took around 18 seconds to load on mobile, three Google-hosted gallery photos aren't showing up, and there isn't a direct WhatsApp or enquiry button on the front page.\n\nSince December is peak season, fixing those photos and adding a one-tap WhatsApp booking button could stop guests from bouncing back to MakeMyTrip or Booking.com.\n\nIf you'd like, I can put together a quick 1-page mobile preview for you to look at, or just send over the broken image links. Let me know what works.\n\nBest,\nMohit Lakhara\nJaipur | mohitlakhara.vercel.app",
     outreachFollowUpDraft:
-      'Hi Pushpendra & Sneh, just following up on my note about Camellia Jaipur’s mobile speed and broken gallery links. Happy to share a 2-minute screen recording showing the exact fixes if useful—no obligation.',
+      "Hi Pushpendra and Sneh, just checking if you saw my earlier note about the slow mobile load and the three broken photos on camelliajaipur.com. Happy to send over a quick 2-minute screen recording of what I spotted whenever you have a moment.",
     nextAction: 'Verify direct email/WhatsApp on /contact page, then request approval for outreach + optional mini-demo.',
     notes: 'Peak Dec tourism season. No explicit RFP; opportunity inferred from verified UX/speed gaps.',
   },
@@ -51,9 +51,9 @@ const INITIAL_PROSPECTS = [
     estimatedHours: '24-30 hrs',
     status: 'Ready for Approval',
     outreachEmailDraft:
-      "Subject: Quick mobile observation on kailashheritage.com — Jaipur developer\n\nHi Rajesh & team, I'm Mohit, a Jaipur-based web developer. While checking Bani Park heritage stays on mobile, I noticed kailashheritage.com takes ~15 seconds to load and doesn't have a direct tap-to-call or WhatsApp room enquiry button on the homepage. A faster mobile-first landing experience with instant WhatsApp room enquiry can make direct bookings much smoother for travellers on mobile. Would you be open to a brief 10-minute call this week to see how a lightweight upgrade would look?",
+      "Subject: Quick mobile check on kailashheritage.com\n\nHi Rajesh and team,\n\nI'm Mohit, a web developer based in Jaipur. While looking at Bani Park heritage hotels on mobile, I noticed kailashheritage.com takes around 15 seconds to load and doesn't have a tap-to-call or WhatsApp room enquiry button on the homepage.\n\nMost travellers browse on their phones first, so making the mobile page load fast with a direct WhatsApp enquiry button makes it much easier for guests to book directly with you instead of going through an OTA.\n\nWould you be up for a quick 10-minute chat this week? I can walk you through what a cleaner mobile version would look like.\n\nBest,\nMohit Lakhara\nJaipur | mohitlakhara.vercel.app",
     outreachFollowUpDraft:
-      "Hi team, circling back on kailashheritage.com—happy to send over a 3-point mobile audit PDF or a quick concept layout if you're looking at improving direct bookings this season.",
+      "Hi team, just following up on my note about kailashheritage.com. If you're planning any website updates this season, I'd be happy to send over a short 3-point mobile checklist for your site.",
     nextAction: 'Review and send personalized email/WhatsApp outreach to info@kailashheritage.com / +91 9257043905.',
     notes: 'Part of Kailash Group of Hotels -> strong repeat/multi-property upside.',
   },
@@ -77,9 +77,9 @@ const INITIAL_PROSPECTS = [
     estimatedHours: '24-32 hrs',
     status: 'Ready for Approval',
     outreachEmailDraft:
-      "Subject: Broken images & enquiry flow on thelivhotel.com\n\nHi Jaimni & Ishan, I'm Mohit, a full-stack developer in Jaipur. I checked thelivhotel.com on mobile today and spotted a few quick wins: 9 images aren't loading on the homepage, there's no direct room enquiry form on the landing page, and an email typo (care@thelivehotel.com) appears in the page markup alongside care@thelivhotel.com. Cleaning those up and moving to a fast mobile-first showcase could help convert more direct C-Scheme enquiries. Open to a quick 10-minute chat?",
+      "Subject: Spotted a few broken images & an email typo on thelivhotel.com\n\nHi Jaimni and Ishan,\n\nI'm Mohit, a web developer in Jaipur. I was checking out thelivhotel.com on mobile today and noticed a few things that are easy to miss:\n1. 9 images on the homepage aren't loading.\n2. There's no room enquiry form on the landing page.\n3. There's a typo in one of the email links (care@thelivehotel.com instead of care@thelivhotel.com).\n\nFixing those and speeding up the mobile page (it's currently taking ~20s to load) should help you get more direct C-Scheme enquiries. Want me to send over the exact list of broken image URLs, or hop on a quick 10-minute call?\n\nBest,\nMohit Lakhara\nJaipur | mohitlakhara.vercel.app",
     outreachFollowUpDraft:
-      "Hi Jaimni & Ishan, quick follow-up regarding the 9 broken images and enquiry form gap on thelivhotel.com. Let me know if you'd like me to send the exact list of URLs.",
+      "Hi Jaimni and Ishan, quick follow-up on the 9 broken images and the care@thelivehotel.com typo on thelivhotel.com. Let me know if you'd like me to email over the exact list for your team.",
     nextAction: 'Send outreach to Jaimni/Ishan Uberoi via care@thelivhotel.com or +91-9216111995.',
     notes: 'Playwright MCP hit Cloudflare check, while Puppeteer loaded full DOM (20.56s).',
   },
@@ -103,9 +103,9 @@ const INITIAL_PROSPECTS = [
     estimatedHours: '16-24 hrs',
     status: 'Ready for Approval',
     outreachEmailDraft:
-      "Subject: Quick security & mobile fix for divineboutiquehotel.com\n\nHello Divine Boutique Hotel team, I'm Mohit, a web developer based in Jaipur. When opening divineboutiquehotel.com on mobile, the browser flags Mixed Content warnings (insecure HTTP assets on an HTTPS page), one restaurant image (Crazy Bite) is broken, and there's no one-tap WhatsApp or phone link on mobile. Fixing the HTTPS assets and adding a sticky WhatsApp/call booking bar is a fast, straightforward upgrade. Would you like me to send a quick 2-minute breakdown?",
+      "Subject: Quick security & mobile fix for divineboutiquehotel.com\n\nHi team,\n\nI'm Mohit, a web developer based in Jaipur. When I opened divineboutiquehotel.com on mobile, the browser showed Mixed Content warnings (some HTTP assets on your HTTPS site), the Crazy Bite image wasn't loading, and there was no one-tap WhatsApp or phone link on the page.\n\nCleaning up the HTTPS warnings and adding a sticky WhatsApp/call button on mobile is a pretty quick fix. Would you like me to send over a short breakdown of what needs fixing?\n\nBest,\nMohit Lakhara\nJaipur | mohitlakhara.vercel.app",
     outreachFollowUpDraft:
-      'Hi team, just checking if my note on the HTTPS Mixed Content warning and mobile WhatsApp button on divineboutiquehotel.com reached the right person.',
+      "Hi team, just checking if my note about the HTTPS warnings and mobile WhatsApp button on divineboutiquehotel.com reached the right person.",
     nextAction: 'Send personalized email to info@divineboutiquehotel.com highlighting Mixed Content & mobile CTA gaps.',
     notes: 'Decision-maker name UNKNOWN; address email to Hotel Manager / Owner.',
   },
@@ -129,9 +129,9 @@ const INITIAL_PROSPECTS = [
     estimatedHours: '16-22 hrs',
     status: 'Ready for Approval',
     outreachEmailDraft:
-      "Subject: Mobile load speed on coachuplanguage.com\n\nHi Priyanca, I'm Mohit, a Jaipur-based full-stack developer. I checked coachuplanguage.com on mobile and noticed it took ~31 seconds to finish loading, with no one-tap phone link for students browsing on their phones. For IELTS/language enquiries, a fast mobile landing page with instant demo-class and WhatsApp lead capture usually reduces drop-offs significantly. Would you be open to a quick 10-minute call to walk through what a faster version would look like?",
+      "Subject: Mobile load time on coachuplanguage.com\n\nHi Priyanca,\n\nI'm Mohit, a web developer here in Jaipur. I opened coachuplanguage.com on my phone today and noticed it took about 31 seconds to finish loading, and there isn't a one-tap phone link for students browsing on mobile.\n\nSince most IELTS students look up coaching on their phones, a fast mobile page with an instant demo-class and WhatsApp enquiry button usually keeps a lot more people from dropping off.\n\nIf you're open to it, I'd love to show you a quick 10-minute walkthrough of what a faster version could look like.\n\nBest,\nMohit Lakhara\nJaipur | mohitlakhara.vercel.app",
     outreachFollowUpDraft:
-      "Hi Priyanca, following up on my note about coachuplanguage.com's mobile speed. Happy to share a short before/after concept if you're planning any website updates before the next batch.",
+      "Hi Priyanca, just following up on my note about coachuplanguage.com's mobile speed. Happy to share a quick before/after mockup if you're planning any updates before your next batch.",
     nextAction: 'Send personalized outreach to Priyanca Patel (info@coachuplanguage.com).',
     notes: 'Slowest mobile load in entire audit (31.89s).',
   },
@@ -333,7 +333,14 @@ async function main() {
     const normalizedDomain = normalizeDomain(item.officialWebsite);
     const existing = await prisma.prospect.findUnique({ where: { normalizedDomain } });
     if (existing) {
-      console.log(`Skipped existing: ${item.businessName} (${normalizedDomain})`);
+      await prisma.prospect.update({
+        where: { id: existing.id },
+        data: {
+          outreachEmailDraft: item.outreachEmailDraft ?? existing.outreachEmailDraft,
+          outreachFollowUpDraft: item.outreachFollowUpDraft ?? existing.outreachFollowUpDraft,
+        },
+      });
+      console.log(`Updated drafts for existing: ${item.businessName} (${normalizedDomain})`);
       continue;
     }
     const created = await prisma.prospect.create({
