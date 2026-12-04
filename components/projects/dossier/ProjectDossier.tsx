@@ -6,8 +6,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Check,
-  Code2,
   Download,
   Package,
 } from 'lucide-react';
@@ -37,13 +35,12 @@ export default function ProjectDossier({
   nextProject,
   relatedProjects,
 }: ProjectDossierProps) {
-  const accent = project.accentColor || '#FFAA91';
   const screenshots =
     project.screenshots && project.screenshots.length > 0
       ? project.screenshots
       : project.coverImage
-      ? [project.coverImage]
-      : [];
+        ? [project.coverImage]
+        : [];
 
   const heroImage = screenshots[0] || project.coverImage;
   const isHeroMobile =
@@ -60,8 +57,12 @@ export default function ProjectDossier({
       <HeroNavigation />
       <CustomCursor />
 
-      <main id="main-content" tabIndex={-1} className="relative z-10 mx-auto max-w-[1280px] px-5 pt-6 pb-24 outline-none sm:px-8 sm:pt-8 lg:px-12 lg:pt-24 lg:pb-24">
-        {/* Top Observatory Bar & Sticky Section Jump Rail */}
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="relative z-10 mx-auto max-w-[1280px] px-5 pb-28 outline-none sm:px-8 lg:px-12 lg:pt-16 lg:pb-24"
+      >
+        {/* Top Case Study Bar */}
         <ProjectCaseStudyNav
           project={project}
           allProjects={allProjects}
@@ -72,21 +73,14 @@ export default function ProjectDossier({
         {/* SECTION 1: Hero & Visual Stage */}
         <header
           id="overview"
-          className="mt-8 grid scroll-mt-36 grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10"
+          className="mt-8 grid scroll-mt-24 grid-cols-1 items-center gap-8 lg:mt-12 lg:grid-cols-12 lg:gap-12"
         >
           <div className="lg:col-span-5">
-            <div className="flex items-center gap-2.5 font-mono text-sm uppercase tracking-[0.18em] text-[#91C9FF]">
-              <span>
-                {project.category} / {project.year}
-              </span>
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: accent }}
-                aria-hidden="true"
-              />
-            </div>
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#FFAA91]">
+              {project.category} · {project.year}
+            </p>
 
-            <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-[#EAE9FF] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.03]">
+            <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#EAE9FF] sm:text-5xl lg:text-[3.75rem] lg:leading-[1.03]">
               {project.title}
             </h1>
 
@@ -94,39 +88,17 @@ export default function ProjectDossier({
               {project.summary}
             </p>
 
-            {/* Compact Spec Strip */}
-            <dl className="mt-6 grid grid-cols-3 gap-3 border-y border-[#C9B9FF]/16 py-3.5 font-mono text-xs">
-              <div>
-                <dt className="text-[10px] uppercase tracking-[0.14em] text-[#A0A8C8]">
-                  Platform
-                </dt>
-                <dd className="mt-1 text-[#EAE9FF]">{getPlatformLabel(project.type)}</dd>
-              </div>
-              <div>
-                <dt className="text-[10px] uppercase tracking-[0.14em] text-[#A0A8C8]">
-                  Language
-                </dt>
-                <dd className="mt-1 text-[#EAE9FF]">{project.stats.topLanguage}</dd>
-              </div>
-              <div>
-                <dt className="text-[10px] uppercase tracking-[0.14em] text-[#A0A8C8]">
-                  Commits
-                </dt>
-                <dd className="mt-1 text-[#EAE9FF]">{project.stats.commits}</dd>
-              </div>
-            </dl>
-
-            {/* Actions */}
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            {/* Primary & Secondary Actions */}
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               {project.liveLink && (
                 <a
                   href={project.liveLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-primary"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FFAA91] px-6 py-3 text-sm font-semibold text-[#090D22] transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFAA91] sm:w-auto"
                 >
-                  <span>Live Product</span>
-                  <ArrowUpRight className="h-4 w-4" />
+                  <span>Live product</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               )}
 
@@ -135,15 +107,9 @@ export default function ProjectDossier({
                   href={project.githubLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-ghost group !pr-2"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#C9B9FF]/20 bg-[#10162B]/80 px-6 py-3 text-sm font-medium text-[#EAE9FF] transition-colors hover:border-[#C9B9FF]/45 hover:bg-[#151D38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFAA91] sm:w-auto"
                 >
-                  <span>Source</span>
-                  <span
-                    aria-hidden="true"
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C9B9FF]/12 text-[#C9B9FF] transition-colors duration-300 group-hover:bg-[#C9B9FF]/22 group-hover:text-[#EAE9FF]"
-                  >
-                    <Code2 className="h-[18px] w-[18px]" />
-                  </span>
+                  <span>View source</span>
                 </a>
               )}
 
@@ -152,9 +118,9 @@ export default function ProjectDossier({
                   href={project.npmLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-tertiary"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#C9B9FF]/20 bg-[#10162B]/80 px-5 py-3 text-sm font-medium text-[#91C9FF] transition-colors hover:border-[#91C9FF]/50 sm:w-auto"
                 >
-                  <Package className="h-4 w-4 text-[#91C9FF]" />
+                  <Package className="h-4 w-4" aria-hidden="true" />
                   <span>NPM</span>
                 </a>
               )}
@@ -164,26 +130,49 @@ export default function ProjectDossier({
                   href={project.apkLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-tertiary"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#C9B9FF]/20 bg-[#10162B]/80 px-5 py-3 text-sm font-medium text-[#C9B9FF] transition-colors hover:border-[#C9B9FF]/50 sm:w-auto"
                 >
-                  <Download className="h-4 w-4 text-[#C9B9FF]" />
+                  <Download className="h-4 w-4" aria-hidden="true" />
                   <span>APK</span>
                 </a>
               )}
             </div>
+
+            {/* Compact Spec Strip */}
+            <dl className="mt-7 grid grid-cols-3 gap-4 border-t border-[#C9B9FF]/14 pt-5">
+              <div>
+                <dt className="text-xs text-[#A0A8C8]">Platform</dt>
+                <dd className="mt-1 text-sm font-semibold text-[#EAE9FF]">
+                  {getPlatformLabel(project.type)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#A0A8C8]">Language</dt>
+                <dd className="mt-1 text-sm font-semibold text-[#EAE9FF]">
+                  {project.stats.topLanguage}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#A0A8C8]">Commits</dt>
+                <dd className="mt-1 text-sm font-semibold text-[#EAE9FF]">
+                  {project.stats.commits}
+                </dd>
+              </div>
+            </dl>
           </div>
 
-          {/* Hero Product Screenshot */}
+          {/* Hero Product Frame */}
           <div className="lg:col-span-7">
             {heroImage && (
-              <div className="relative overflow-hidden rounded-2xl border border-[#C9B9FF]/20 bg-[#090D22]/85 p-2 sm:p-3">
-                <div
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
-                  style={{ backgroundColor: accent }}
-                  aria-hidden="true"
-                />
+              <div className="overflow-hidden rounded-2xl border border-[#C9B9FF]/16 bg-[#0F152B]/85 p-3 shadow-[0_24px_60px_rgba(2,6,23,0.55)] sm:p-4">
+                <div className="mb-3 flex items-center gap-1.5 px-1" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#C9B9FF]/25" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#C9B9FF]/25" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#C9B9FF]/25" />
+                </div>
+
                 {isHeroMobile ? (
-                  <div className="flex justify-center rounded-xl bg-[#020617] py-6">
+                  <div className="flex justify-center rounded-xl bg-[#070B19] py-6">
                     <div className="relative aspect-[16/10] w-full max-w-xl overflow-hidden rounded-lg">
                       <Image
                         src={heroImage}
@@ -197,7 +186,7 @@ export default function ProjectDossier({
                     </div>
                   </div>
                 ) : (
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#020617]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#070B19]">
                     <Image
                       src={heroImage}
                       alt={getScreenshotCaption(heroImage, project.title)}
@@ -214,27 +203,27 @@ export default function ProjectDossier({
           </div>
         </header>
 
-        {/* SECTION 2: Concise Overview, Capabilities & Stack */}
+        {/* SECTION 2: Backstory, Core Capabilities & Technology Stack */}
         <section
           id="purpose"
           aria-labelledby="overview-heading"
-          className="mt-14 grid scroll-mt-36 grid-cols-1 gap-8 border-t border-[#C9B9FF]/16 pt-12 lg:grid-cols-12"
+          className="mt-14 grid scroll-mt-24 grid-cols-1 gap-8 border-t border-[#C9B9FF]/14 pt-12 lg:mt-16 lg:grid-cols-12 lg:gap-10 lg:pt-14"
         >
-          <div className="lg:col-span-7">
-            <span className="font-mono text-sm uppercase tracking-[0.18em] text-[#C9B9FF]">
-              THE BACKSTORY
+          <div className="lg:col-span-6">
+            <span className="font-mono text-xs uppercase tracking-[0.18em] text-[#FFAA91]">
+              BACKSTORY
             </span>
             <h2
               id="overview-heading"
-              className="mt-2 font-display text-2xl font-semibold tracking-tight text-[#EAE9FF] sm:text-3xl"
+              className="mt-2 font-display text-3xl font-bold tracking-tight text-[#EAE9FF] sm:text-4xl"
             >
               Why I built it
             </h2>
 
-            <div className="mt-4 max-w-[65ch] space-y-4 text-base leading-[1.7] text-[#EAE9FF]/90">
+            <div className="mt-5 max-w-[60ch] space-y-4 text-base leading-[1.7] text-[#A0A8C8]">
               <ReactMarkdown
                 components={{
-                  p: ({ children }) => <p className="text-[#EAE9FF]/90">{children}</p>,
+                  p: ({ children }) => <p className="text-[#A0A8C8]">{children}</p>,
                   code: ({ children }) => (
                     <code className="rounded bg-[#151B3B] px-1.5 py-0.5 font-mono text-sm text-[#FFAA91]">
                       {children}
@@ -250,35 +239,34 @@ export default function ProjectDossier({
             </div>
           </div>
 
-          <div className="space-y-6 lg:col-span-5">
+          <div className="space-y-4 lg:col-span-6">
             {project.features.length > 0 && (
-              <div className="rounded-xl border border-[#C9B9FF]/16 bg-[#090D22]/80 p-5">
+              <div className="rounded-2xl border border-[#C9B9FF]/14 bg-[#10162B]/80 p-5 sm:p-6">
                 <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-[#FFAA91]">
                   Core Capabilities
                 </h3>
-                <ul className="mt-3.5 space-y-2.5">
+                <ul className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
                   {project.features.map((feature) => (
                     <li
                       key={feature}
-                      className="flex items-start gap-2.5 text-sm text-[#EAE9FF]/90"
+                      className="text-sm leading-relaxed text-[#EAE9FF]/90"
                     >
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#91C9FF]" aria-hidden="true" />
-                      <span>{feature}</span>
+                      {feature}
                     </li>
                   ))}
                 </ul>
               </div>
             )}
 
-            <div className="rounded-xl border border-[#C9B9FF]/16 bg-[#090D22]/80 p-5">
-              <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-[#C9B9FF]">
+            <div className="rounded-2xl border border-[#C9B9FF]/14 bg-[#10162B]/80 p-5 sm:p-6">
+              <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-[#FFAA91]">
                 Technology Stack
               </h3>
-              <ul className="mt-3.5 flex flex-wrap gap-2">
+              <ul className="mt-4 flex flex-wrap gap-2">
                 {project.techStack.map((tech) => (
                   <li
                     key={tech}
-                    className="rounded-md border border-[#C9B9FF]/20 bg-[#151B3B]/70 px-2.5 py-1 font-mono text-xs text-[#EAE9FF]/90"
+                    className="rounded-full border border-[#C9B9FF]/16 bg-[#18203D] px-3.5 py-1.5 text-xs font-medium text-[#EAE9FF]/90"
                   >
                     {tech}
                   </li>
@@ -288,42 +276,40 @@ export default function ProjectDossier({
           </div>
         </section>
 
-        {/* SECTION 3: Adaptive Engineering Workbench (Tabs for Gallery, Architecture, Challenges, Evolution, Code, Takeaways) */}
-        <div id="workbench" className="mt-14 scroll-mt-36">
+        {/* SECTION 3: Under the Hood (Gallery, Architecture, Challenges, Evolution, Code, Takeaways) */}
+        <div id="workbench" className="mt-14 scroll-mt-24 lg:mt-16">
           <ProjectWorkbench project={project} screenshots={screenshots} />
         </div>
 
-        {/* SECTION 4: Related Systems & Adjacent Navigation */}
+        {/* SECTION 4: More Projects Like This & Prev/Next */}
         <section
           id="explore"
           aria-label="Continue exploring"
-          className="mt-14 scroll-mt-36 space-y-10 border-t border-[#C9B9FF]/18 pt-12"
+          className="mt-14 scroll-mt-24 space-y-10 border-t border-[#C9B9FF]/14 pt-12 lg:mt-16 lg:pt-14"
         >
           {relatedProjects.length > 0 && (
             <div>
               <div className="flex items-center justify-between gap-4">
-                <div>
-                  <span className="font-mono text-sm uppercase tracking-[0.18em] text-[#C9B9FF]">
-                    MORE LIKE THIS
-                  </span>
-                  <h2 className="mt-1.5 font-display text-2xl font-semibold text-[#EAE9FF]">
-                    More projects like this
-                  </h2>
-                </div>
-                <Link href="/projects" className="btn-tertiary">
-                  <span>All Projects</span>
+                <h2 className="font-display text-2xl font-bold tracking-tight text-[#EAE9FF] sm:text-3xl">
+                  More projects like this
+                </h2>
+                <Link
+                  href="/projects"
+                  className="inline-flex shrink-0 items-center rounded-full border border-[#C9B9FF]/20 bg-[#10162B]/80 px-4 py-2 text-xs font-medium text-[#EAE9FF] transition-colors hover:border-[#FFAA91]/50 hover:text-[#FFAA91]"
+                >
+                  All projects
                 </Link>
               </div>
 
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
                 {relatedProjects.map((rel) => (
                   <Link
                     key={rel.id}
                     href={`/projects/${rel.slug}`}
-                    className="group flex flex-col justify-between rounded-xl border border-[#C9B9FF]/18 bg-[#090D22]/80 p-4 transition-colors hover:border-[#FFAA91]/50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#FFAA91]"
+                    className="group flex flex-col justify-between rounded-2xl border border-[#C9B9FF]/14 bg-[#10162B]/75 p-4 transition-colors hover:border-[#FFAA91]/45 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#FFAA91]"
                   >
                     <div>
-                      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-[#C9B9FF]/14 bg-[#020617]">
+                      <div className="relative hidden aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#C9B9FF]/12 bg-[#070B19] md:block">
                         <Image
                           src={rel.coverImage}
                           alt={`${rel.title} preview`}
@@ -333,10 +319,10 @@ export default function ProjectDossier({
                           className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                         />
                       </div>
-                      <div className="mt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#91C9FF]">
+                      <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FFAA91] md:mt-3.5">
                         {rel.indexLabel} · {rel.category}
                       </div>
-                      <div className="mt-1 font-display text-lg font-semibold text-[#EAE9FF] group-hover:text-[#FFAA91]">
+                      <div className="mt-1 font-display text-lg font-semibold text-[#EAE9FF] transition-colors group-hover:text-[#FFAA91]">
                         {rel.title}
                       </div>
                     </div>
@@ -349,71 +335,33 @@ export default function ProjectDossier({
             </div>
           )}
 
-          {/* Prev / Next Orbit Navigation */}
-          <nav
-            aria-label="Adjacent case studies"
-            className="space-y-3"
-          >
-            <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em] text-[#A0A8C8]">
-              <span>Keep reading</span>
-              <span className="hidden sm:inline">← / → to switch · ⌘K to search</span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {/* Prev / Next Navigation Cards */}
+          <nav aria-label="Adjacent case studies">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
               <Link
                 href={`/projects/${prevProject.slug}`}
-                className="group flex items-center gap-4 rounded-xl border border-[#C9B9FF]/18 bg-[#090D22]/80 p-4 transition-colors hover:border-[#FFAA91]/55 hover:bg-[#151B3B]/65 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#FFAA91]"
+                className="group flex flex-col justify-center rounded-2xl border border-[#C9B9FF]/14 bg-[#10162B]/75 p-4 transition-colors hover:border-[#FFAA91]/45 sm:p-5"
               >
-                <div className="relative hidden aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-lg border border-[#C9B9FF]/16 bg-[#020617] sm:block">
-                  <Image
-                    src={prevProject.coverImage}
-                    alt=""
-                    fill
-                    unoptimized={prevProject.coverImage.startsWith('https://opengraph.githubassets.com')}
-                    sizes="96px"
-                    className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#A0A8C8] group-hover:text-[#FFAA91]">
-                    <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
-                    <span>Previous · {prevProject.indexLabel}</span>
-                  </span>
-                  <div className="mt-1.5 truncate font-display text-lg font-semibold text-[#EAE9FF] group-hover:text-[#FFAA91] sm:text-xl">
-                    {prevProject.title}
-                  </div>
-                  <div className="mt-0.5 truncate font-mono text-xs text-[#A0A8C8]">
-                    {prevProject.category} · {prevProject.year}
-                  </div>
-                </div>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#A0A8C8] transition-colors group-hover:text-[#FFAA91]">
+                  <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" />
+                  <span>Previous · {prevProject.indexLabel}</span>
+                </span>
+                <span className="mt-1 truncate font-display text-base font-semibold text-[#EAE9FF] transition-colors group-hover:text-[#FFAA91] sm:text-lg">
+                  {prevProject.title}
+                </span>
               </Link>
 
               <Link
                 href={`/projects/${nextProject.slug}`}
-                className="group flex items-center justify-end gap-4 rounded-xl border border-[#C9B9FF]/18 bg-[#090D22]/80 p-4 text-right transition-colors hover:border-[#91C9FF]/55 hover:bg-[#151B3B]/65 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#FFAA91]"
+                className="group flex flex-col items-end justify-center rounded-2xl border border-[#C9B9FF]/14 bg-[#10162B]/75 p-4 text-right transition-colors hover:border-[#FFAA91]/45 sm:p-5"
               >
-                <div className="min-w-0 flex-1">
-                  <span className="inline-flex items-center justify-end gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#A0A8C8] group-hover:text-[#91C9FF]">
-                    <span>Next · {nextProject.indexLabel}</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                  </span>
-                  <div className="mt-1.5 truncate font-display text-lg font-semibold text-[#EAE9FF] group-hover:text-[#91C9FF] sm:text-xl">
-                    {nextProject.title}
-                  </div>
-                  <div className="mt-0.5 truncate font-mono text-xs text-[#A0A8C8]">
-                    {nextProject.category} · {nextProject.year}
-                  </div>
-                </div>
-                <div className="relative hidden aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-lg border border-[#C9B9FF]/16 bg-[#020617] sm:block">
-                  <Image
-                    src={nextProject.coverImage}
-                    alt=""
-                    fill
-                    unoptimized={nextProject.coverImage.startsWith('https://opengraph.githubassets.com')}
-                    sizes="96px"
-                    className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#A0A8C8] transition-colors group-hover:text-[#FFAA91]">
+                  <span>Next · {nextProject.indexLabel}</span>
+                  <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                </span>
+                <span className="mt-1 truncate font-display text-base font-semibold text-[#EAE9FF] transition-colors group-hover:text-[#FFAA91] sm:text-lg">
+                  {nextProject.title}
+                </span>
               </Link>
             </div>
           </nav>

@@ -322,3 +322,55 @@ model SiteSettings {
   timezone               String   @default("Asia/Kolkata")
   updatedAt              DateTime @updatedAt
 }
+
+model Prospect {
+  id                         String             @id @default(cuid())
+  businessName               String
+  officialWebsite            String
+  normalizedDomain           String             @unique
+  niche                      String
+  location                   String
+  sourceUrl                  String?
+  evidenceDate               String?
+  verifiedProblem            String             @default("")
+  decisionMaker              String             @default("UNKNOWN")
+  publicContactRoute         String             @default("UNKNOWN")
+  contactVerificationStatus  String             @default("Unverified")
+  serviceOffer               String             @default("")
+  leadScore                  Int                @default(0)
+  scoreBreakdownJson         String             @default("{}")
+  estimatedBudget            String             @default("UNKNOWN")
+  confidence                 String             @default("Low")
+  estimatedHours             String             @default("UNKNOWN")
+  status                     String             @default("Discovered")
+  outreachEmailDraft         String?
+  outreachFollowUpDraft      String?
+  lastContactedAt            DateTime?
+  nextFollowUpAt             DateTime?
+  lastResponse               String?
+  nextAction                 String             @default("")
+  notes                      String             @default("")
+  createdAt                  DateTime           @default(now())
+  updatedAt                  DateTime           @updatedAt
+
+  activities                 ProspectActivity[]
+
+  @@index([status])
+  @@index([leadScore])
+  @@index([niche])
+  @@index([nextFollowUpAt])
+}
+
+model ProspectActivity {
+  id         String   @id @default(cuid())
+  prospectId String
+  type       String
+  summary    String
+  channel    String?
+  createdAt  DateTime @default(now())
+
+  prospect   Prospect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  @@index([prospectId])
+  @@index([createdAt])
+}

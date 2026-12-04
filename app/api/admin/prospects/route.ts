@@ -1,0 +1,218 @@
+import { NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
+import { requireAdminApi } from '@/lib/auth/csrf';
+import { recordAdminAuditLog } from '@/lib/auth/audit';
+import { prisma } from '@/lib/db';
+import { createProspectSchema, normalizeDomain } from '@/lib/prospects/schema';
+
+function csvCell(val: unknown): string {
+  const str = String(val ?? '');
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+export async function GET(request: Request) {
+  const auth = await requireAdminApi(request);
+  if (!auth.ok) return auth.response;
+
+  const { searchParams } = new URL(request.url);
+  const search = searchParams.get('search')?.trim() || '';
+  const status = searchParams.get('status')?.trim() || '';
+  const niche = searchParams.get('niche')?.trim() || '';
+  const minScore = Number(searchParams.get('minScore') || 0);
+  const followUpsDue = searchParams.get('followUpsDue') === 'true';
+  const format = searchParams.get('format');
+
+  const where: Prisma.ProspectWhereInput = {
+    ...(status && status !== 'ALL' ? { status } : {}),
+    ...(niche && niche !== 'ALL' ? { niche } : {}),
+    ...(minScore > 0 ? { leadScore: { gte: minScore } } : {}),
+    ...(followUpsDue
+      ? {
+          nextFollowUpAt: { lte: new Date() },
+          status: { notIn: ['Won', 'Lost', 'Rejected', 'Do Not Contact'] },
+        }
+      : {}),
+    ...(search
+      ? {
+          OR: [
+            { businessName: { contains: search, mode: 'insensitive' } },
+            { officialWebsite: { contains: search, mode: 'insensitive' } },
+            { location: { contains: search, mode: 'insensitive' } },
+            { verifiedProblem: { contains: search, mode: 'insensitive' } },
+            { decisionMaker: { contains: search, mode: 'insensitive' } },
+          ],
+        }
+      : {}),
+  };
+
+  if (format === 'csv') {
+    const rows = await prisma.prospect.findMany({
+      where,
+      orderBy: [{ leadScore: 'desc' }, { createdAt: 'desc' }],
+      take: 1000,
+    });
+
+    await recordAdminAuditLog({
+      adminUserId: auth.admin.id,
+      action: 'prospects_exported_csv',
+      targetType: 'Prospect',
+      summary: `Exported ${rows.length} outreach prospects to CSV`,
+    });
+
+    const header = [
+      'Business Name',
+      'Website',
+      'Niche',
+      'Location',
+      'Score',
+      'Status',
+      'Decision Maker',
+      'Contact Route',
+      'Estimated Budget',
+      'Estimated Hours',
+      'Verified Problem',
+      'Next Action',
+      'Next Follow-Up',
+      'Last Contacted',
+    ].join(',');
+
+    const lines = rows.map((r) =>
+      [
+        csvCell(r.businessName),
+        csvCell(r.officialWebsite),
+        csvCell(r.niche),
+        csvCell(r.location),
+        csvCell(r.leadScore),
+        csvCell(r.status),
+        csvCell(r.decisionMaker),
+        csvCell(r.publicContactRoute),
+        csvCell(r.estimatedBudget),
+        csvCell(r.estimatedHours),
+        csvCell(r.verifiedProblem),
+        csvCell(r.nextAction),
+        csvCell(r.nextFollowUpAt ? r.nextFollowUpAt.toISOString() : ''),
+        csvCell(r.lastContactedAt ? r.lastContactedAt.toISOString() : ''),
+      ].join(',')
+    );
+
+    return new NextResponse([header, ...lines].join('\n'), {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="client-acquisition-pipeline.csv"',
+      },
+    });
+  }
+
+  const [items, allCounts, followUpsDueCount] = await Promise.all([
+    prisma.prospect.findMany({
+      where,
+      orderBy: [{ leadScore: 'desc' }, { updatedAt: 'desc' }],
+    }),
+    prisma.prospect.groupBy({
+      by: ['status'],
+      _count: { status: true },
+    }),
+    prisma.prospect.count({
+      where: {
+        nextFollowUpAt: { lte: new Date() },
+        status: { notIn: ['Won', 'Lost', 'Rejected', 'Do Not Contact'] },
+      },
+    }),
+  ]);
+
+  const statusCounts: Record<string, number> = {};
+  for (const row of allCounts) {
+    statusCounts[row.status] = row._count.status;
+  }
+
+  return NextResponse.json({
+    items,
+    stats: {
+      total: Object.values(statusCounts).reduce((a, b) => a + b, 0),
+      readyForApproval: statusCounts['Ready for Approval'] || 0,
+      qualified: statusCounts['Qualified'] || 0,
+      contactedOrReplied: (statusCounts['Contacted'] || 0) + (statusCounts['Replied'] || 0) + (statusCounts['Meeting'] || 0) + (statusCounts['Proposal'] || 0),
+      won: statusCounts['Won'] || 0,
+      followUpsDue: followUpsDueCount,
+      statusCounts,
+    },
+  });
+}
+
+export async function POST(request: Request) {
+  const auth = await requireAdminApi(request);
+  if (!auth.ok) return auth.response;
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 });
+  }
+
+  const parsed = createProspectSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Validation failed', details: parsed.error.flatten() }, { status: 400 });
+  }
+
+  const data = parsed.data;
+  const normalizedDomain = normalizeDomain(data.officialWebsite);
+  if (!normalizedDomain) {
+    return NextResponse.json({ error: 'Invalid website domain' }, { status: 400 });
+  }
+
+  const existing = await prisma.prospect.findUnique({ where: { normalizedDomain } });
+  if (existing) {
+    return NextResponse.json(
+      { error: `Duplicate domain: ${normalizedDomain} already tracked as "${existing.businessName}"`, existingId: existing.id },
+      { status: 409 }
+    );
+  }
+
+  const created = await prisma.prospect.create({
+    data: {
+      businessName: data.businessName,
+      officialWebsite: data.officialWebsite,
+      normalizedDomain,
+      niche: data.niche,
+      location: data.location,
+      sourceUrl: data.sourceUrl ?? data.officialWebsite,
+      evidenceDate: data.evidenceDate ?? new Date().toISOString().slice(0, 10),
+      verifiedProblem: data.verifiedProblem,
+      decisionMaker: data.decisionMaker,
+      publicContactRoute: data.publicContactRoute,
+      contactVerificationStatus: data.contactVerificationStatus,
+      serviceOffer: data.serviceOffer,
+      leadScore: data.leadScore,
+      scoreBreakdownJson: JSON.stringify(data.scoreBreakdown ?? {}),
+      estimatedBudget: data.estimatedBudget,
+      confidence: data.confidence,
+      estimatedHours: data.estimatedHours,
+      status: data.status,
+      outreachEmailDraft: data.outreachEmailDraft ?? null,
+      outreachFollowUpDraft: data.outreachFollowUpDraft ?? null,
+      nextFollowUpAt: data.nextFollowUpAt ? new Date(data.nextFollowUpAt) : null,
+      nextAction: data.nextAction,
+      notes: data.notes,
+      activities: {
+        create: {
+          type: 'created',
+          summary: `Added to pipeline (${data.leadScore}/100, ${data.status})`,
+          channel: 'internal',
+        },
+      },
+    },
+  });
+
+  await recordAdminAuditLog({
+    adminUserId: auth.admin.id,
+    action: 'prospect_created',
+    targetType: 'Prospect',
+    targetId: created.id,
+    summary: `Added prospect ${created.businessName} (${created.normalizedDomain})`,
+  });
+
+  return NextResponse.json({ prospect: created }, { status: 201 });
+}

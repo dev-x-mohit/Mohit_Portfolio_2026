@@ -167,7 +167,7 @@ export default function HeroMotionShell({ children }: { children: React.ReactNod
 
       {/* WebGL Scene */}
       <motion.div
-        className="pointer-events-none absolute inset-0 z-[2]"
+        className="pointer-events-auto absolute inset-0 z-[2]"
         style={{ opacity: shouldReduceMotion ? 1 : canvasFade }}
       >
         {mountScene && <HeroSceneCanvas />}
@@ -176,7 +176,7 @@ export default function HeroMotionShell({ children }: { children: React.ReactNod
       {/* Server-rendered Hero navigation & content */}
       <div
         ref={inertiaRef}
-        className="relative z-20 flex flex-1 flex-col justify-between will-change-transform"
+        className="pointer-events-none relative z-20 flex flex-1 select-none flex-col justify-between will-change-transform"
         style={{ transformOrigin: 'center bottom' }}
       >
         {children}

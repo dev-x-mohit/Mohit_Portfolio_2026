@@ -37,7 +37,7 @@ export default function ProjectWorkbench({
   const tabs = useMemo(() => {
     const list: { id: TabId; label: string; count?: number }[] = [];
     if (hasGallery) {
-      list.push({ id: 'gallery', label: 'Interface Gallery', count: screenshots.length });
+      list.push({ id: 'gallery', label: 'Gallery', count: screenshots.length });
     }
     list.push({
       id: 'architecture',
@@ -90,23 +90,21 @@ export default function ProjectWorkbench({
   return (
     <section
       aria-label="Engineering workbench"
-      className="scroll-mt-24 border-t border-[#C9B9FF]/16 pt-12"
+      className="scroll-mt-24 border-t border-[#C9B9FF]/14 pt-12 lg:pt-14"
     >
-      {/* Workbench Tab Bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <span className="font-mono text-sm uppercase tracking-[0.18em] text-[#C9B9FF]">
-            UNDER THE HOOD
-          </span>
-          <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-[#EAE9FF] sm:text-3xl">
-            Dig into the build
-          </h2>
-        </div>
+      {/* Workbench Header & Tab Bar */}
+      <div>
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-[#FFAA91]">
+          UNDER THE HOOD
+        </span>
+        <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#EAE9FF] sm:text-4xl">
+          Product surfaces in detail
+        </h2>
 
         <div
           role="tablist"
           aria-label="Case study sections"
-          className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#C9B9FF]/18 bg-[#090D22]/80 p-1.5"
+          className="mt-6 flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
           {tabs.map((tab) => {
             const isSelected = resolvedTab === tab.id;
@@ -119,20 +117,20 @@ export default function ProjectWorkbench({
                 aria-selected={isSelected}
                 aria-controls={`panel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFAA91] lg:min-h-0 ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFAA91] ${
                   isSelected
                     ? 'bg-[#FFAA91] font-semibold text-[#090D22]'
-                    : 'text-[#A0A8C8] hover:text-[#EAE9FF]'
+                    : 'text-[#A0A8C8] hover:bg-[#10162B] hover:text-[#EAE9FF]'
                 }`}
               >
                 <span>{tab.label}</span>
                 {tab.count !== undefined && (
                   <span
-                    className={`text-[10px] ${
-                      isSelected ? 'text-[#090D22]/75' : 'text-[#A0A8C8]/65'
+                    className={`font-mono text-[11px] ${
+                      isSelected ? 'text-[#090D22]/80' : 'text-[#A0A8C8]/65'
                     }`}
                   >
-                    {tab.count}
+                    · {tab.count}
                   </span>
                 )}
               </button>

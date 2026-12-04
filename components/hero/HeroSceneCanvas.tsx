@@ -13,11 +13,23 @@ import HeroWaves from '@/components/hero/HeroWaves';
 
 const DPR_CAP = 1.5;
 
-interface SceneContentProps {
-  reducedMotion: boolean;
+interface DragState {
+  isDragging: boolean;
+  lastX: number;
+  lastY: number;
+  totalMove: number;
+  rotY: number;
+  rotX: number;
+  velY: number;
+  velX: number;
 }
 
-function SceneContent({ reducedMotion }: SceneContentProps) {
+interface SceneContentProps {
+  reducedMotion: boolean;
+  dragRef: React.MutableRefObject<DragState>;
+}
+
+function SceneContent({ reducedMotion, dragRef }: SceneContentProps) {
   const { camera, size } = useThree();
   const worldRef = useRef<THREE.Group>(null);
   const globeGroupRef = useRef<THREE.Group>(null);
@@ -44,9 +56,19 @@ function SceneContent({ reducedMotion }: SceneContentProps) {
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     const ptr = pointerRef.current;
+    const drag = dragRef.current;
 
     ptr.sx += (ptr.mx - ptr.sx) * 0.045;
     ptr.sy += (ptr.my - ptr.sy) * 0.045;
+
+    if (!drag.isDragging) {
+      drag.rotY += drag.velY;
+      drag.rotX = Math.max(-0.85, Math.min(0.85, drag.rotX + drag.velX));
+      drag.velY *= 0.94;
+      drag.velX *= 0.92;
+      if (Math.abs(drag.velY) < 0.0001) drag.velY = 0;
+      if (Math.abs(drag.velX) < 0.0001) drag.velX = 0;
+    }
 
     const wide = size.width >= 1024;
     const tablet = size.width >= 640 && size.width < 1024;
@@ -84,14 +106,18 @@ function SceneContent({ reducedMotion }: SceneContentProps) {
         worldRef.current.position.set(-px * 0.2, -2.35 + py * 0.15, 0);
         worldRef.current.scale.setScalar(0.45);
       }
+
+      // Subtle tilt of the entire orbital system (satellites + rings) on touch/drag
+      worldRef.current.rotation.y = reducedMotion ? 0 : drag.rotY * 0.35;
+      worldRef.current.rotation.x = reducedMotion ? 0 : drag.rotX * 0.45;
     }
 
     if (globeGroupRef.current) {
       const idleSpin = reducedMotion ? 0 : t * 0.05;
       globeGroupRef.current.rotation.y =
-        baseSpin - 0.35 + idleSpin + (reducedMotion ? 0 : ptr.sx * 0.28);
+        baseSpin - 0.35 + idleSpin + (reducedMotion ? 0 : ptr.sx * 0.28 + drag.rotY);
       globeGroupRef.current.rotation.x =
-        0.24 + (reducedMotion ? 0 : ptr.sy * 0.16);
+        0.24 + (reducedMotion ? 0 : ptr.sy * 0.16 + drag.rotX);
     }
   });
 
@@ -140,6 +166,17 @@ function SceneContent({ reducedMotion }: SceneContentProps) {
 
 export default function HeroSceneCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<DragState>({
+    isDragging: false,
+    lastX: 0,
+    lastY: 0,
+    totalMove: 0,
+    rotY: 0,
+    rotX: 0,
+    velY: 0,
+    velX: 0,
+  });
+  const [dragging, setDragging] = useState(false);
   const [webGLSupported, setWebGLSupported] = useState(true);
   const [softwareRenderer, setSoftwareRenderer] = useState(false);
   const [canvasReady, setCanvasReady] = useState(false);
@@ -195,11 +232,73 @@ export default function HeroSceneCanvas() {
 
   const isActive = inView && tabVisible;
 
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reducedMotion || e.button > 0) return;
+    const drag = dragRef.current;
+    drag.isDragging = true;
+    drag.lastX = e.clientX;
+    drag.lastY = e.clientY;
+    drag.totalMove = 0;
+    drag.velY = 0;
+    drag.velX = 0;
+    setDragging(true);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unsupported
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.isDragging || reducedMotion) return;
+    const dx = e.clientX - drag.lastX;
+    const dy = e.clientY - drag.lastY;
+    drag.lastX = e.clientX;
+    drag.lastY = e.clientY;
+    drag.totalMove += Math.abs(dx) + Math.abs(dy);
+
+    const sensitivity = 0.0075;
+    const deltaY = dx * sensitivity;
+    const deltaX = dy * sensitivity * 0.7;
+
+    drag.rotY += deltaY;
+    drag.rotX = Math.max(-0.85, Math.min(0.85, drag.rotX + deltaX));
+    drag.velY = deltaY * 0.65;
+    drag.velX = deltaX * 0.5;
+  };
+
+  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.isDragging) return;
+    drag.isDragging = false;
+    setDragging(false);
+
+    // Subtle kinetic spin impulse on tap/click
+    if (drag.totalMove < 6 && !reducedMotion) {
+      drag.velY = 0.045;
+    }
+
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore
+    }
+  };
+
   return (
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      className={`pointer-events-auto absolute inset-0 z-0 touch-pan-y overflow-hidden select-none ${
+        dragging ? 'cursor-grabbing' : 'cursor-grab'
+      }`}
     >
       {webGLSupported ? (
         <div
@@ -218,7 +317,7 @@ export default function HeroSceneCanvas() {
             onCreated={() => setCanvasReady(true)}
             style={{ width: '100%', height: '100%', display: 'block' }}
           >
-            <SceneContent reducedMotion={reducedMotion} />
+            <SceneContent reducedMotion={reducedMotion} dragRef={dragRef} />
           </Canvas>
         </div>
       ) : (

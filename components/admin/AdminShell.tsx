@@ -12,6 +12,7 @@ import {
   Menu,
   Settings,
   Shield,
+  Target,
   Workflow,
   X,
   ArrowUpRight,
@@ -30,6 +31,7 @@ const NAV_ITEMS = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
   { href: '/admin/analytics', label: 'Analytics & Funnels', icon: BarChart3 },
   { href: '/admin/leads', label: 'Leads CRM', icon: Inbox },
+  { href: '/admin/prospects', label: 'Client Pipeline', icon: Target },
   { href: '/admin/automations', label: 'Automations', icon: Workflow },
   { href: '/admin/settings', label: 'Settings & Privacy', icon: Settings },
 ];

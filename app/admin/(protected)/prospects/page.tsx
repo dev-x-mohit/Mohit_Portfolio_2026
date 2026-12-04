@@ -1,0 +1,873 @@
+'use client';
+
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  Plus,
+  RefreshCw,
+  Search,
+  Send,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { PROSPECT_STATUSES } from '@/lib/prospects/schema';
+import { AdminTableSkeleton } from '@/components/admin/AdminSkeletons';
+
+interface ProspectActivity {
+  id: string;
+  type: string;
+  summary: string;
+  channel: string | null;
+  createdAt: string;
+}
+
+interface ProspectItem {
+  id: string;
+  businessName: string;
+  officialWebsite: string;
+  normalizedDomain: string;
+  niche: string;
+  location: string;
+  sourceUrl: string | null;
+  evidenceDate: string | null;
+  verifiedProblem: string;
+  decisionMaker: string;
+  publicContactRoute: string;
+  contactVerificationStatus: string;
+  serviceOffer: string;
+  leadScore: number;
+  scoreBreakdownJson: string;
+  estimatedBudget: string;
+  confidence: string;
+  estimatedHours: string;
+  status: string;
+  outreachEmailDraft: string | null;
+  outreachFollowUpDraft: string | null;
+  lastContactedAt: string | null;
+  nextFollowUpAt: string | null;
+  lastResponse: string | null;
+  nextAction: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+  activities?: ProspectActivity[];
+}
+
+interface PipelineStats {
+  total: number;
+  readyForApproval: number;
+  qualified: number;
+  contactedOrReplied: number;
+  won: number;
+  followUpsDue: number;
+}
+
+const STATUS_BADGE: Record<string, string> = {
+  'Ready for Approval': 'bg-amber-50 text-amber-700 border-amber-200',
+  Qualified: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  Contacted: 'bg-sky-50 text-sky-700 border-sky-200',
+  Replied: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  Meeting: 'bg-violet-50 text-violet-700 border-violet-200',
+  Proposal: 'bg-purple-50 text-purple-700 border-purple-200',
+  Won: 'bg-green-100 text-green-800 border-green-300',
+  Lost: 'bg-rose-50 text-rose-700 border-rose-200',
+  Deferred: 'bg-slate-100 text-slate-600 border-slate-200',
+  Rejected: 'bg-slate-100 text-slate-500 border-slate-200',
+  'Do Not Contact': 'bg-red-100 text-red-800 border-red-300',
+};
+
+function scoreBadge(score: number) {
+  if (score >= 80) return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+  if (score >= 65) return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+  if (score >= 50) return 'bg-amber-50 text-amber-700 border-amber-200';
+  return 'bg-slate-100 text-slate-500 border-slate-200';
+}
+
+export default function AdminProspectsPage() {
+  const [items, setItems] = useState<ProspectItem[]>([]);
+  const [stats, setStats] = useState<PipelineStats>({
+    total: 0,
+    readyForApproval: 0,
+    qualified: 0,
+    contactedOrReplied: 0,
+    won: 0,
+    followUpsDue: 0,
+  });
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [nicheFilter, setNicheFilter] = useState('ALL');
+  const [minScore, setMinScore] = useState('0');
+  const [followUpsDueOnly, setFollowUpsDueOnly] = useState(false);
+
+  const [selected, setSelected] = useState<ProspectItem | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // Detail editable fields
+  const [editStatus, setEditStatus] = useState('');
+  const [editFollowUp, setEditFollowUp] = useState('');
+  const [editNextAction, setEditNextAction] = useState('');
+  const [editLastResponse, setEditLastResponse] = useState('');
+  const [editNotes, setEditNotes] = useState('');
+  const [editDecisionMaker, setEditDecisionMaker] = useState('');
+  const [editContactRoute, setEditContactRoute] = useState('');
+
+  // Log contact form
+  const [contactChannel, setContactChannel] = useState<'email' | 'whatsapp' | 'linkedin' | 'call' | 'in_person'>('email');
+  const [contactSummary, setContactSummary] = useState('');
+  const [markContacted, setMarkContacted] = useState(true);
+
+  // Add modal
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newLead, setNewLead] = useState({
+    businessName: '',
+    officialWebsite: '',
+    niche: 'Hospitality',
+    location: 'Jaipur',
+    verifiedProblem: '',
+    decisionMaker: 'UNKNOWN',
+    publicContactRoute: 'UNKNOWN',
+    serviceOffer: '',
+    leadScore: 65,
+    estimatedBudget: 'INR 15,000 - 25,000',
+    status: 'Qualified',
+    nextAction: '',
+  });
+  const [addError, setAddError] = useState('');
+
+  const loadProspects = useCallback(async () => {
+    setLoading(true);
+    const params = new URLSearchParams({
+      status: statusFilter,
+      niche: nicheFilter,
+      minScore,
+      followUpsDue: String(followUpsDueOnly),
+    });
+    if (search.trim()) params.set('search', search.trim());
+
+    try {
+      const res = await fetch(`/api/admin/prospects?${params.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        setItems(data.items || []);
+        if (data.stats) setStats(data.stats);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [statusFilter, nicheFilter, minScore, followUpsDueOnly, search]);
+
+  useEffect(() => {
+    void loadProspects();
+  }, [loadProspects]);
+
+  const openDetail = async (id: string) => {
+    const res = await fetch(`/api/admin/prospects/${id}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    const p: ProspectItem = data.prospect;
+    setSelected(p);
+    setEditStatus(p.status);
+    setEditFollowUp(p.nextFollowUpAt ? p.nextFollowUpAt.slice(0, 10) : '');
+    setEditNextAction(p.nextAction || '');
+    setEditLastResponse(p.lastResponse || '');
+    setEditNotes(p.notes || '');
+    setEditDecisionMaker(p.decisionMaker || '');
+    setEditContactRoute(p.publicContactRoute || '');
+  };
+
+  const quickStatusChange = async (id: string, status: string) => {
+    const res = await fetch(`/api/admin/prospects/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) {
+      await loadProspects();
+      if (selected?.id === id) {
+        await openDetail(id);
+      }
+    }
+  };
+
+  const saveDetail = async () => {
+    if (!selected) return;
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/admin/prospects/${selected.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          status: editStatus,
+          nextFollowUpAt: editFollowUp ? `${editFollowUp}T09:00:00.000Z` : null,
+          nextAction: editNextAction,
+          lastResponse: editLastResponse || null,
+          notes: editNotes,
+          decisionMaker: editDecisionMaker,
+          publicContactRoute: editContactRoute,
+        }),
+      });
+      if (res.ok) {
+        await openDetail(selected.id);
+        await loadProspects();
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleLogContact = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selected || !contactSummary.trim()) return;
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/admin/prospects/${selected.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          logContact: {
+            channel: contactChannel,
+            summary: contactSummary.trim(),
+            markContacted,
+          },
+        }),
+      });
+      if (res.ok) {
+        setContactSummary('');
+        await openDetail(selected.id);
+        await loadProspects();
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Delete this prospect from the pipeline?')) return;
+    const res = await fetch(`/api/admin/prospects/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      setSelected(null);
+      await loadProspects();
+    }
+  };
+
+  const handleAddProspect = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddError('');
+    const res = await fetch('/api/admin/prospects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newLead),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setAddError(data.error || 'Failed to add prospect');
+      return;
+    }
+    setShowAddModal(false);
+    setNewLead({
+      businessName: '',
+      officialWebsite: '',
+      niche: 'Hospitality',
+      location: 'Jaipur',
+      verifiedProblem: '',
+      decisionMaker: 'UNKNOWN',
+      publicContactRoute: 'UNKNOWN',
+      serviceOffer: '',
+      leadScore: 65,
+      estimatedBudget: 'INR 15,000 - 25,000',
+      status: 'Qualified',
+      nextAction: '',
+    });
+    await loadProspects();
+  };
+
+  const copyText = (key: string, text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 1800);
+  };
+
+  const parsedBreakdown = (() => {
+    if (!selected?.scoreBreakdownJson) return {};
+    try {
+      return JSON.parse(selected.scoreBreakdownJson) as Record<string, number>;
+    } catch {
+      return {};
+    }
+  })();
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1
+            className="text-2xl font-bold tracking-tight text-slate-900"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            Client Acquisition Pipeline
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Evidence-backed outbound prospects, audit findings, outreach drafts &amp; follow-up tracking.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          >
+            <Plus className="h-4 w-4" />
+            Add Prospect
+          </button>
+          <a
+            href="/api/admin/prospects?format=csv"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <Download className="h-4 w-4" />
+            Export CSV
+          </a>
+          <button
+            type="button"
+            onClick={() => void loadProspects()}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <RefreshCw className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* KPI Strip */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <p className="text-xs font-medium text-slate-500">Total Tracked</p>
+          <p className="mt-1 text-2xl font-bold text-slate-900">{stats.total}</p>
+        </div>
+        <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4">
+          <p className="text-xs font-medium text-amber-700">Ready for Approval</p>
+          <p className="mt-1 text-2xl font-bold text-amber-800">{stats.readyForApproval}</p>
+        </div>
+        <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4">
+          <p className="text-xs font-medium text-indigo-700">Qualified</p>
+          <p className="mt-1 text-2xl font-bold text-indigo-800">{stats.qualified}</p>
+        </div>
+        <div className="rounded-xl border border-sky-200 bg-sky-50/50 p-4">
+          <p className="text-xs font-medium text-sky-700">Active Outreach</p>
+          <p className="mt-1 text-2xl font-bold text-sky-800">{stats.contactedOrReplied}</p>
+        </div>
+        <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-4">
+          <p className="text-xs font-medium text-rose-700">Follow-Ups Due</p>
+          <p className="mt-1 text-2xl font-bold text-rose-800">{stats.followUpsDue}</p>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
+        <div className="relative min-w-[220px] flex-1">
+          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search business, domain, problem, decision-maker..."
+            className="w-full rounded-lg border border-slate-200 py-2 pr-3 pl-9 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+        >
+          <option value="ALL">All Statuses</option>
+          {PROSPECT_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+        <select
+          value={nicheFilter}
+          onChange={(e) => setNicheFilter(e.target.value)}
+          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+        >
+          <option value="ALL">All Niches</option>
+          <option value="Hospitality">Hospitality</option>
+          <option value="Coaching">Coaching</option>
+          <option value="Handicraft/Jewellery">Handicraft / Jewellery</option>
+        </select>
+        <select
+          value={minScore}
+          onChange={(e) => setMinScore(e.target.value)}
+          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+        >
+          <option value="0">Any Score</option>
+          <option value="80">Tier A (80+)</option>
+          <option value="65">Tier B+ (65+)</option>
+          <option value="50">Tier C+ (50+)</option>
+        </select>
+        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+          <input
+            type="checkbox"
+            checked={followUpsDueOnly}
+            onChange={(e) => setFollowUpsDueOnly(e.target.checked)}
+            className="rounded border-slate-300 text-indigo-600"
+          />
+          Follow-ups due
+        </label>
+      </div>
+
+      {/* Table */}
+      {loading ? (
+        <AdminTableSkeleton rows={6} />
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th className="px-4 py-3">Score</th>
+                <th className="px-4 py-3">Business &amp; Website</th>
+                <th className="px-4 py-3">Niche &amp; Location</th>
+                <th className="px-4 py-3">Verified Problem</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Next Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {items.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
+                    No prospects match the current filters.
+                  </td>
+                </tr>
+              ) : (
+                items.map((item) => (
+                  <tr
+                    key={item.id}
+                    onClick={() => void openDetail(item.id)}
+                    className="cursor-pointer transition-colors hover:bg-slate-50"
+                  >
+                    <td className="px-4 py-3.5 align-top">
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${scoreBadge(item.leadScore)}`}
+                      >
+                        {item.leadScore}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3.5 align-top">
+                      <p className="font-semibold text-slate-900">{item.businessName}</p>
+                      <a
+                        href={item.officialWebsite}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="mt-0.5 inline-flex items-center gap-1 text-xs text-indigo-600 hover:underline"
+                      >
+                        {item.normalizedDomain}
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </td>
+                    <td className="px-4 py-3.5 align-top text-xs text-slate-600">
+                      <p className="font-medium text-slate-800">{item.niche}</p>
+                      <p>{item.location}</p>
+                    </td>
+                    <td className="max-w-xs px-4 py-3.5 align-top text-xs text-slate-600">
+                      <p className="line-clamp-2">{item.verifiedProblem}</p>
+                    </td>
+                    <td className="px-4 py-3.5 align-top" onClick={(e) => e.stopPropagation()}>
+                      <select
+                        value={item.status}
+                        onChange={(e) => void quickStatusChange(item.id, e.target.value)}
+                        className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
+                          STATUS_BADGE[item.status] || 'bg-slate-100 text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        {PROSPECT_STATUSES.map((s) => (
+                          <option key={s} value={s}>
+                            {s}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="max-w-xs px-4 py-3.5 align-top text-xs text-slate-600">
+                      <p className="line-clamp-2">{item.nextAction || '—'}</p>
+                      {item.nextFollowUpAt && (
+                        <p className="mt-1 font-mono text-[11px] text-amber-700">
+                          Follow-up: {item.nextFollowUpAt.slice(0, 10)}
+                        </p>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Detail Slide-Over Drawer */}
+      {selected && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs">
+          <div className="flex h-full w-full max-w-2xl flex-col overflow-y-auto bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between border-b border-slate-200 pb-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`inline-flex rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${scoreBadge(selected.leadScore)}`}
+                  >
+                    {selected.leadScore}/100
+                  </span>
+                  <span className="text-xs font-medium text-slate-500">
+                    {selected.niche} · {selected.location}
+                  </span>
+                </div>
+                <h2 className="mt-1.5 text-xl font-bold text-slate-900">{selected.businessName}</h2>
+                <a
+                  href={selected.officialWebsite}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-xs text-indigo-600 hover:underline"
+                >
+                  {selected.officialWebsite}
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleDelete(selected.id)}
+                  className="rounded-lg p-2 text-rose-600 hover:bg-rose-50"
+                  title="Delete prospect"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-5 space-y-6">
+              {/* Evidence & Offer */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+                <p className="font-semibold text-slate-900">
+                  Verified Audit Evidence ({selected.evidenceDate || 'N/A'})
+                </p>
+                <p className="mt-1 text-slate-700">{selected.verifiedProblem}</p>
+                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3 text-xs text-slate-600">
+                  <p>
+                    <strong className="text-slate-800">Offer:</strong> {selected.serviceOffer}
+                  </p>
+                  <p>
+                    <strong className="text-slate-800">Est. Budget:</strong> {selected.estimatedBudget} ({selected.confidence})
+                  </p>
+                  <p>
+                    <strong className="text-slate-800">Est. Hours:</strong> {selected.estimatedHours}
+                  </p>
+                  <p>
+                    <strong className="text-slate-800">Contact Status:</strong> {selected.contactVerificationStatus}
+                  </p>
+                </div>
+                {Object.keys(parsedBreakdown).length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-200 pt-3">
+                    {Object.entries(parsedBreakdown).map(([k, v]) => (
+                      <span
+                        key={k}
+                        className="rounded-md bg-white px-2 py-0.5 font-mono text-[11px] text-slate-700 ring-1 ring-slate-200"
+                      >
+                        {k}: {v}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Outreach Drafts */}
+              {(selected.outreachEmailDraft || selected.outreachFollowUpDraft) && (
+                <div className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4">
+                  <h3 className="text-sm font-semibold text-indigo-950">Outreach Drafts</h3>
+                  {selected.outreachEmailDraft && (
+                    <div className="rounded-lg bg-white p-3 ring-1 ring-indigo-100">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-700">Initial Message</span>
+                        <button
+                          type="button"
+                          onClick={() => copyText('email', selected.outreachEmailDraft || '')}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                        >
+                          {copiedKey === 'email' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                          {copiedKey === 'email' ? 'Copied' : 'Copy'}
+                        </button>
+                      </div>
+                      <p className="mt-1.5 whitespace-pre-wrap text-xs text-slate-700">
+                        {selected.outreachEmailDraft}
+                      </p>
+                    </div>
+                  )}
+                  {selected.outreachFollowUpDraft && (
+                    <div className="rounded-lg bg-white p-3 ring-1 ring-indigo-100">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-700">Follow-Up Draft</span>
+                        <button
+                          type="button"
+                          onClick={() => copyText('followup', selected.outreachFollowUpDraft || '')}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                        >
+                          {copiedKey === 'followup' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                          {copiedKey === 'followup' ? 'Copied' : 'Copy'}
+                        </button>
+                      </div>
+                      <p className="mt-1.5 whitespace-pre-wrap text-xs text-slate-700">
+                        {selected.outreachFollowUpDraft}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Log Outreach Action */}
+              <form onSubmit={handleLogContact} className="rounded-xl border border-slate-200 p-4">
+                <h3 className="text-sm font-semibold text-slate-900">Log Outreach / Interaction</h3>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <select
+                    value={contactChannel}
+                    onChange={(e) => setContactChannel(e.target.value as typeof contactChannel)}
+                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-800"
+                  >
+                    <option value="email">Email</option>
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="linkedin">LinkedIn</option>
+                    <option value="call">Phone Call</option>
+                    <option value="in_person">In Person</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={contactSummary}
+                    onChange={(e) => setContactSummary(e.target.value)}
+                    placeholder="e.g., Sent initial email to info@..."
+                    className="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-900"
+                  />
+                  <button
+                    type="submit"
+                    disabled={saving || !contactSummary.trim()}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    Log
+                  </button>
+                </div>
+                <label className="mt-2 inline-flex items-center gap-2 text-xs text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={markContacted}
+                    onChange={(e) => setMarkContacted(e.target.checked)}
+                    className="rounded border-slate-300 text-indigo-600"
+                  />
+                  Automatically set status to &quot;Contacted&quot;
+                </label>
+              </form>
+
+              {/* Editable Pipeline Fields */}
+              <div className="space-y-3 rounded-xl border border-slate-200 p-4">
+                <h3 className="text-sm font-semibold text-slate-900">Manage Pipeline Details</h3>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600">Status</label>
+                    <select
+                      value={editStatus}
+                      onChange={(e) => setEditStatus(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                    >
+                      {PROSPECT_STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600">Next Follow-Up Date</label>
+                    <input
+                      type="date"
+                      value={editFollowUp}
+                      onChange={(e) => setEditFollowUp(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600">Decision-Maker</label>
+                    <input
+                      type="text"
+                      value={editDecisionMaker}
+                      onChange={(e) => setEditDecisionMaker(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600">Public Contact Route</label>
+                    <input
+                      type="text"
+                      value={editContactRoute}
+                      onChange={(e) => setEditContactRoute(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">Next Action</label>
+                  <input
+                    type="text"
+                    value={editNextAction}
+                    onChange={(e) => setEditNextAction(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">Last Prospect Response</label>
+                  <input
+                    type="text"
+                    value={editLastResponse}
+                    onChange={(e) => setEditLastResponse(e.target.value)}
+                    placeholder="Record reply summary..."
+                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">Notes</label>
+                  <textarea
+                    rows={3}
+                    value={editNotes}
+                    onChange={(e) => setEditNotes(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900"
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void saveDetail()}
+                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  {saving ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+
+              {/* Activity Timeline */}
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">Activity &amp; Audit Trail</h3>
+                <div className="mt-2 space-y-2">
+                  {(selected.activities || []).map((act) => (
+                    <div
+                      key={act.id}
+                      className="flex items-start justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs"
+                    >
+                      <span className="text-slate-700">{act.summary}</span>
+                      <span className="ml-3 shrink-0 font-mono text-[11px] text-slate-400">
+                        {new Date(act.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Prospect Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+          <form
+            onSubmit={handleAddProspect}
+            className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-slate-900">Add Prospect Manually</h2>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            {addError && (
+              <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">{addError}</p>
+            )}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <input
+                required
+                placeholder="Business Name"
+                value={newLead.businessName}
+                onChange={(e) => setNewLead({ ...newLead, businessName: e.target.value })}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
+              />
+              <input
+                required
+                placeholder="https://example.com"
+                value={newLead.officialWebsite}
+                onChange={(e) => setNewLead({ ...newLead, officialWebsite: e.target.value })}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
+              />
+              <input
+                required
+                placeholder="Niche (e.g. Hospitality)"
+                value={newLead.niche}
+                onChange={(e) => setNewLead({ ...newLead, niche: e.target.value })}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
+              />
+              <input
+                required
+                placeholder="Location"
+                value={newLead.location}
+                onChange={(e) => setNewLead({ ...newLead, location: e.target.value })}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
+              />
+              <input
+                placeholder="Decision-Maker"
+                value={newLead.decisionMaker}
+                onChange={(e) => setNewLead({ ...newLead, decisionMaker: e.target.value })}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
+              />
+              <input
+                placeholder="Contact Route (Email / Phone)"
+                value={newLead.publicContactRoute}
+                onChange={(e) => setNewLead({ ...newLead, publicContactRoute: e.target.value })}
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
+              />
+            </div>
+            <textarea
+              rows={2}
+              placeholder="Verified website problem or buying signal..."
+              value={newLead.verifiedProblem}
+              onChange={(e) => setNewLead({ ...newLead, verifiedProblem: e.target.value })}
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+              >
+                Save Prospect
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

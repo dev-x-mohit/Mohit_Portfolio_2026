@@ -210,7 +210,7 @@ export default function Hero() {
 
       {/* 3. WebGL Scene — dollies out & fades past 50vh, mounted near viewport */}
       <motion.div
-        className="pointer-events-none absolute inset-0 z-[2]"
+        className="pointer-events-auto absolute inset-0 z-[2]"
         style={{ opacity: shouldReduceMotion ? 1 : canvasFade }}
       >
         {mountScene && <HeroSceneCanvas />}
@@ -222,7 +222,7 @@ export default function Hero() {
       {/* Outgoing inertia wrapper — yields backward (scale 0.94, y -24, opacity 0.45) as WhatIBuild docks */}
       <div
         ref={inertiaRef}
-        className="relative z-20 flex flex-1 flex-col justify-between will-change-transform"
+        className="pointer-events-none relative z-20 flex flex-1 select-none flex-col justify-between will-change-transform"
         style={{ transformOrigin: 'center bottom' }}
       >
         {/* 5. Two-column Hero Grid on lg+ (~46% text / ~54% globe + cards) */}
@@ -396,7 +396,7 @@ export default function Hero() {
                 delay: shouldReduceMotion ? 0 : 0.42,
                 ease: EASE,
               }}
-              className="mt-4 flex flex-wrap items-center gap-2.5 sm:mt-5 sm:gap-3"
+              className="pointer-events-auto mt-4 flex w-fit flex-wrap items-center gap-2.5 sm:mt-5 sm:gap-3"
             >
               <MagneticButton className="w-auto">
                 <Link href="/projects" className="btn-primary group !px-4 !pr-1.5 !text-[0.84rem] sm:min-w-[11.5rem] sm:!px-7 sm:!pr-2 sm:!text-[0.92rem]">
@@ -504,7 +504,7 @@ export default function Hero() {
       {/* 7. Marquee Peek Strip — single-row edge-faded pill band breaking the bottom fold */}
       <div
         aria-hidden="true"
-        className="relative z-30 w-full translate-y-2 pb-[calc(4.5rem+env(safe-area-inset-bottom))] select-none lg:pb-0"
+        className="pointer-events-none relative z-30 w-full translate-y-2 pb-[calc(4.5rem+env(safe-area-inset-bottom))] select-none lg:pb-0"
       >
         <div
           className="relative overflow-hidden border-y border-lunar-lavender/15 bg-gradient-to-r from-cosmic-navy/90 via-midnight-indigo/70 to-cosmic-navy/90 py-3 backdrop-blur-md"
