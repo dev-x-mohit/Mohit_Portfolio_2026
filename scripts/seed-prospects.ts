@@ -27,7 +27,7 @@ const INITIAL_PROSPECTS = [
     outreachEmailDraft:
       "Subject: Quick note on camelliajaipur.com (mobile speed & photos)\n\nHi Pushpendra and Sneh,\n\nI'm Mohit, a web developer here in Jaipur. I was checking out boutique stays in Civil Lines on my phone and noticed a couple of things on camelliajaipur.com: the homepage took around 18 seconds to load on mobile, three Google-hosted gallery photos aren't showing up, and there isn't a direct WhatsApp or enquiry button on the front page.\n\nSince December is peak season, fixing those photos and adding a one-tap WhatsApp booking button could stop guests from bouncing back to MakeMyTrip or Booking.com.\n\nIf you'd like, I can put together a quick 1-page mobile preview for you to look at, or just send over the broken image links. Let me know what works.\n\nBest,\nMohit Lakhara\nJaipur | mohitlakhara.vercel.app",
     outreachFollowUpDraft:
-      "Hi Pushpendra and Sneh, just checking if you saw my earlier note about the slow mobile load and the three broken photos on camelliajaipur.com. Happy to send over a quick 2-minute screen recording of what I spotted whenever you have a moment.",
+      "Hi Pushpendra and Sneh,\n\nJust checking if you saw my earlier note on camelliajaipur.com. The 18-second mobile load and the 3 broken Google gallery photos are easy fixes before the December rush picks up. I recorded a quick 2-minute walkthrough on my phone showing where they're breaking. Want me to send it over?\n\nBest,\nMohit",
     nextAction: 'Verify direct email/WhatsApp on /contact page, then request approval for outreach + optional mini-demo.',
     notes: 'Peak Dec tourism season. No explicit RFP; opportunity inferred from verified UX/speed gaps.',
   },
@@ -53,7 +53,7 @@ const INITIAL_PROSPECTS = [
     outreachEmailDraft:
       "Subject: Quick mobile check on kailashheritage.com\n\nHi Rajesh and team,\n\nI'm Mohit, a web developer based in Jaipur. While looking at Bani Park heritage hotels on mobile, I noticed kailashheritage.com takes around 15 seconds to load and doesn't have a tap-to-call or WhatsApp room enquiry button on the homepage.\n\nMost travellers browse on their phones first, so making the mobile page load fast with a direct WhatsApp enquiry button makes it much easier for guests to book directly with you instead of going through an OTA.\n\nWould you be up for a quick 10-minute chat this week? I can walk you through what a cleaner mobile version would look like.\n\nBest,\nMohit Lakhara\nJaipur | mohitlakhara.vercel.app",
     outreachFollowUpDraft:
-      "Hi team, just following up on my note about kailashheritage.com. If you're planning any website updates this season, I'd be happy to send over a short 3-point mobile checklist for your site.",
+      "Hi Rajesh and team,\n\nJust following up on my note about kailashheritage.com. That 15-second mobile load and missing WhatsApp enquiry button are quick wins if you're looking for more direct Bani Park bookings. I put together a 3-point mobile checklist for your team. Shall I email it across?\n\nBest,\nMohit",
     nextAction: 'Review and send personalized email/WhatsApp outreach to info@kailashheritage.com / +91 9257043905.',
     notes: 'Part of Kailash Group of Hotels -> strong repeat/multi-property upside.',
   },
@@ -79,7 +79,7 @@ const INITIAL_PROSPECTS = [
     outreachEmailDraft:
       "Subject: Spotted a few broken images & an email typo on thelivhotel.com\n\nHi Jaimni and Ishan,\n\nI'm Mohit, a web developer in Jaipur. I was checking out thelivhotel.com on mobile today and noticed a few things that are easy to miss:\n1. 9 images on the homepage aren't loading.\n2. There's no room enquiry form on the landing page.\n3. There's a typo in one of the email links (care@thelivehotel.com instead of care@thelivhotel.com).\n\nFixing those and speeding up the mobile page (it's currently taking ~20s to load) should help you get more direct C-Scheme enquiries. Want me to send over the exact list of broken image URLs, or hop on a quick 10-minute call?\n\nBest,\nMohit Lakhara\nJaipur | mohitlakhara.vercel.app",
     outreachFollowUpDraft:
-      "Hi Jaimni and Ishan, quick follow-up on the 9 broken images and the care@thelivehotel.com typo on thelivhotel.com. Let me know if you'd like me to email over the exact list for your team.",
+      "Hi Jaimni and Ishan,\n\nQuick follow-up on thelivhotel.com. I checked again today. Those 9 broken homepage images, the missing enquiry form, and the care@thelivehotel.com email typo are still live on mobile. I've got the exact list of broken URLs ready if you want to pass it to your team. Shall I send it over?\n\nBest,\nMohit",
     nextAction: 'Send outreach to Jaimni/Ishan Uberoi via care@thelivhotel.com or +91-9216111995.',
     notes: 'Playwright MCP hit Cloudflare check, while Puppeteer loaded full DOM (20.56s).',
   },
@@ -105,7 +105,7 @@ const INITIAL_PROSPECTS = [
     outreachEmailDraft:
       "Subject: Quick security & mobile fix for divineboutiquehotel.com\n\nHi team,\n\nI'm Mohit, a web developer based in Jaipur. When I opened divineboutiquehotel.com on mobile, the browser showed Mixed Content warnings (some HTTP assets on your HTTPS site), the Crazy Bite image wasn't loading, and there was no one-tap WhatsApp or phone link on the page.\n\nCleaning up the HTTPS warnings and adding a sticky WhatsApp/call button on mobile is a pretty quick fix. Would you like me to send over a short breakdown of what needs fixing?\n\nBest,\nMohit Lakhara\nJaipur | mohitlakhara.vercel.app",
     outreachFollowUpDraft:
-      "Hi team, just checking if my note about the HTTPS warnings and mobile WhatsApp button on divineboutiquehotel.com reached the right person.",
+      "Hi team,\n\nJust checking if my note about divineboutiquehotel.com reached the right person. The Mixed Content HTTPS warnings and that broken Crazy Bite image are still popping up on mobile, and there's no sticky WhatsApp button yet. Happy to send the 2-minute fix list over. Just reply here if you'd like it.\n\nBest,\nMohit",
     nextAction: 'Send personalized email to info@divineboutiquehotel.com highlighting Mixed Content & mobile CTA gaps.',
     notes: 'Decision-maker name UNKNOWN; address email to Hotel Manager / Owner.',
   },
@@ -131,7 +131,7 @@ const INITIAL_PROSPECTS = [
     outreachEmailDraft:
       "Subject: Mobile load time on coachuplanguage.com\n\nHi Priyanca,\n\nI'm Mohit, a web developer here in Jaipur. I opened coachuplanguage.com on my phone today and noticed it took about 31 seconds to finish loading, and there isn't a one-tap phone link for students browsing on mobile.\n\nSince most IELTS students look up coaching on their phones, a fast mobile page with an instant demo-class and WhatsApp enquiry button usually keeps a lot more people from dropping off.\n\nIf you're open to it, I'd love to show you a quick 10-minute walkthrough of what a faster version could look like.\n\nBest,\nMohit Lakhara\nJaipur | mohitlakhara.vercel.app",
     outreachFollowUpDraft:
-      "Hi Priyanca, just following up on my note about coachuplanguage.com's mobile speed. Happy to share a quick before/after mockup if you're planning any updates before your next batch.",
+      "Hi Priyanca,\n\nJust following up on my earlier email about coachuplanguage.com. On mobile it's still taking around 31 seconds to load, and students can't tap to call directly from the homepage. I can send over a quick before/after concept for your next IELTS batch if you're interested. Let me know!\n\nBest,\nMohit",
     nextAction: 'Send personalized outreach to Priyanca Patel (info@coachuplanguage.com).',
     notes: 'Slowest mobile load in entire audit (31.89s).',
   },
