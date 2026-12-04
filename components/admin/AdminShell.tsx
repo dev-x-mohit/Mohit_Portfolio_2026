@@ -226,7 +226,7 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
   );
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-base text-slate-900">
+    <div className="min-h-screen overflow-x-clip bg-slate-50 text-base text-slate-900">
       {/* Subtle Light Ambient Backdrop */}
       <div
         aria-hidden="true"
@@ -267,10 +267,10 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
         </div>
       )}
 
-      <div className="relative z-10 mx-auto flex max-w-[1600px]">
+      <div className="relative z-10 mx-auto flex max-w-[1600px] items-start">
         {/* Desktop Sidebar */}
         <aside
-          className={`sticky top-0 hidden h-[100dvh] shrink-0 overflow-y-auto border-r border-slate-200 bg-white transition-[width] duration-200 lg:block ${
+          className={`sticky top-0 z-30 hidden h-[100dvh] shrink-0 overflow-y-auto border-r border-slate-200 bg-white transition-[width] duration-200 lg:block ${
             collapsed ? 'w-20' : 'w-64 xl:w-72'
           }`}
         >
