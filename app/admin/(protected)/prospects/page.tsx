@@ -82,6 +82,13 @@ interface ProspectItem {
     sentAt: string | null;
     createdAt: string;
   }[];
+  links?: {
+    id: string;
+    slug: string;
+    targetPath: string;
+    clickCount: number;
+    lastClickedAt: string | null;
+  }[];
 }
 
 interface RemindersData {
@@ -943,6 +950,11 @@ export default function AdminProspectsPage() {
                             Opened ({(item.emails || []).reduce((acc, e) => acc + e.openCount, 0)}x)
                           </span>
                         )}
+                        {(item.links || []).some((l) => l.clickCount > 0) && (
+                          <span className="rounded bg-violet-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-violet-700 ring-1 ring-violet-200">
+                            Clicked ({(item.links || []).reduce((acc, l) => acc + l.clickCount, 0)}x)
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td className="px-4 py-3.5 align-top text-xs text-slate-600">
@@ -1084,6 +1096,7 @@ export default function AdminProspectsPage() {
                         businessName: selected.businessName,
                         outreachEmailDraft: selected.outreachEmailDraft,
                         verifiedProblem: selected.verifiedProblem,
+                        trackedSlug: selected.links?.[0]?.slug,
                       })
                     )}`}
                     target="_blank"
@@ -1103,6 +1116,35 @@ export default function AdminProspectsPage() {
                   {showProposal ? 'Hide Proposal Scope' : 'Generate Proposal & Scope'}
                 </button>
               </div>
+
+              {(selected.links || []).length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-violet-200 bg-violet-50/50 px-4 py-2.5 text-xs">
+                  <div className="min-w-0">
+                    <span className="font-semibold text-violet-950">Tracked Portfolio Link: </span>
+                    <span className="font-mono text-violet-700">
+                      https://mohitlakhara.vercel.app/go/{selected.links![0].slug}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-violet-700 ring-1 ring-violet-200">
+                      {selected.links![0].clickCount} clicks
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copyText(
+                          'trackedLink',
+                          `https://mohitlakhara.vercel.app/go/${selected.links![0].slug}`
+                        )
+                      }
+                      className="inline-flex items-center gap-1 font-medium text-indigo-600 hover:underline"
+                    >
+                      {copiedKey === 'trackedLink' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copiedKey === 'trackedLink' ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {showProposal && (
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">

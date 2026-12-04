@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { normalizeDomain } from '../lib/prospects/schema';
+import { makeBrandSlug } from '../lib/prospects/helpers';
 
 const prisma = new PrismaClient();
 
@@ -351,19 +352,39 @@ const INITIAL_PROSPECTS = [
 async function main() {
   for (const item of INITIAL_PROSPECTS) {
     const normalizedDomain = normalizeDomain(item.officialWebsite);
+    const slug = makeBrandSlug(normalizedDomain);
+    const trackedPortfolioUrl = `https://mohitlakhara.vercel.app/go/${slug}`;
+    const personalizeLinks = (text?: string | null) =>
+      text
+        ? text
+            .replace(/https:\/\/mohitlakhara\.vercel\.app\/projects/g, trackedPortfolioUrl)
+            .replace(/https:\/\/mohitlakhara\.vercel\.app(?![/\w])/g, trackedPortfolioUrl)
+        : null;
+
     const existing = await prisma.prospect.findUnique({ where: { normalizedDomain } });
     if (existing) {
+      const existingLink = await prisma.prospectLink.findUnique({ where: { slug } });
+      if (!existingLink) {
+        await prisma.prospectLink.create({
+          data: {
+            prospectId: existing.id,
+            slug,
+            targetPath: '/',
+            channel: 'outreach',
+          },
+        });
+      }
       await prisma.prospect.update({
         where: { id: existing.id },
         data: {
           estimatedBudget: item.estimatedBudget,
           publicContactRoute: item.publicContactRoute,
           contactVerificationStatus: item.contactVerificationStatus,
-          outreachEmailDraft: item.outreachEmailDraft ?? existing.outreachEmailDraft,
-          outreachFollowUpDraft: item.outreachFollowUpDraft ?? existing.outreachFollowUpDraft,
+          outreachEmailDraft: personalizeLinks(item.outreachEmailDraft) ?? existing.outreachEmailDraft,
+          outreachFollowUpDraft: personalizeLinks(item.outreachFollowUpDraft) ?? existing.outreachFollowUpDraft,
         },
       });
-      console.log(`Updated drafts for existing: ${item.businessName} (${normalizedDomain})`);
+      console.log(`Updated drafts & link (/go/${slug}) for: ${item.businessName}`);
       continue;
     }
     const created = await prisma.prospect.create({
@@ -386,10 +407,17 @@ async function main() {
         confidence: item.confidence,
         estimatedHours: item.estimatedHours,
         status: item.status,
-        outreachEmailDraft: item.outreachEmailDraft ?? null,
-        outreachFollowUpDraft: item.outreachFollowUpDraft ?? null,
+        outreachEmailDraft: personalizeLinks(item.outreachEmailDraft),
+        outreachFollowUpDraft: personalizeLinks(item.outreachFollowUpDraft),
         nextAction: item.nextAction,
         notes: item.notes,
+        links: {
+          create: {
+            slug,
+            targetPath: '/',
+            channel: 'outreach',
+          },
+        },
         activities: {
           create: {
             type: 'created',

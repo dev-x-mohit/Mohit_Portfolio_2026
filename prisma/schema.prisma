@@ -356,6 +356,7 @@ model Prospect {
 
   activities                 ProspectActivity[]
   emails                     ProspectEmail[]
+  links                      ProspectLink[]
 
   @@index([status])
   @@index([leadScore])
@@ -401,4 +402,20 @@ model ProspectEmail {
 
   @@index([prospectId])
   @@index([status, scheduledFor])
+}
+
+model ProspectLink {
+  id             String    @id @default(cuid())
+  prospectId     String
+  slug           String    @unique
+  targetPath     String    @default("/projects")
+  channel        String    @default("outreach")
+  clickCount     Int       @default(0)
+  firstClickedAt DateTime?
+  lastClickedAt  DateTime?
+  createdAt      DateTime  @default(now())
+
+  prospect       Prospect  @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  @@index([prospectId])
 }

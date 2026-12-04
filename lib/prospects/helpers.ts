@@ -8,17 +8,31 @@ export function extractPhoneForWhatsApp(contactRoute: string): string | null {
   return intl ? intl[1] : null;
 }
 
+export function makeBrandSlug(domain: string): string {
+  const base = domain
+    .toLowerCase()
+    .replace(/^www\./, '')
+    .split('.')[0]
+    .replace(/[^a-z0-9]/g, '')
+    .slice(0, 20);
+  return base || `lead${Date.now().toString().slice(-5)}`;
+}
+
 export function formatWhatsAppPitch(input: {
   businessName: string;
   outreachEmailDraft?: string | null;
   verifiedProblem?: string;
+  trackedSlug?: string | null;
 }): string {
   if (input.outreachEmailDraft) {
     return input.outreachEmailDraft
       .replace(/^Subject:\s*.+\n+/i, '')
       .trim();
   }
-  return `Hi ${input.businessName} team, I'm Mohit, a full-stack web developer based in Jaipur (https://mohitlakhara.vercel.app). I checked your website on mobile and spotted a few quick fixes (${input.verifiedProblem?.slice(0, 120) || 'mobile speed & enquiry flow'}). Happy to share a quick 2-minute breakdown if you'd like.`;
+  const link = input.trackedSlug
+    ? `https://mohitlakhara.vercel.app/go/${input.trackedSlug}`
+    : 'https://mohitlakhara.vercel.app';
+  return `Hi ${input.businessName} team, I'm Mohit, a full-stack web developer based in Jaipur (${link}). I checked your website on mobile and spotted a few quick fixes (${input.verifiedProblem?.slice(0, 120) || 'mobile speed & enquiry flow'}). Happy to share a quick 2-minute breakdown if you'd like.`;
 }
 
 export function parseBudgetMidpointInr(budget: string): number {

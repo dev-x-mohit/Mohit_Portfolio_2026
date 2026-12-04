@@ -29,6 +29,9 @@ export async function GET(
         orderBy: { createdAt: 'desc' },
         take: 20,
       },
+      links: {
+        orderBy: { createdAt: 'asc' },
+      },
     },
   });
 
@@ -147,6 +150,9 @@ export async function PATCH(
       emails: {
         orderBy: { createdAt: 'desc' },
         take: 20,
+      },
+      links: {
+        orderBy: { createdAt: 'asc' },
       },
     },
   });

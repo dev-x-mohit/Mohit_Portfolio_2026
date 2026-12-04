@@ -4,6 +4,7 @@ import { requireAdminApi } from '@/lib/auth/csrf';
 import { recordAdminAuditLog } from '@/lib/auth/audit';
 import { prisma } from '@/lib/db';
 import { createProspectSchema, normalizeDomain } from '@/lib/prospects/schema';
+import { makeBrandSlug } from '@/lib/prospects/helpers';
 
 function csvCell(val: unknown): string {
   const str = String(val ?? '');
@@ -113,6 +114,9 @@ export async function GET(request: Request) {
         emails: {
           select: { openCount: true, lastOpenedAt: true, status: true },
         },
+        links: {
+          select: { id: true, slug: true, targetPath: true, clickCount: true, lastClickedAt: true },
+        },
       },
     }),
     prisma.prospect.groupBy({
@@ -176,6 +180,10 @@ export async function POST(request: Request) {
     );
   }
 
+  const baseSlug = makeBrandSlug(normalizedDomain);
+  const slugConflict = await prisma.prospectLink.findUnique({ where: { slug: baseSlug } });
+  const linkSlug = slugConflict ? `${baseSlug}${Date.now().toString().slice(-3)}` : baseSlug;
+
   const created = await prisma.prospect.create({
     data: {
       businessName: data.businessName,
@@ -201,6 +209,13 @@ export async function POST(request: Request) {
       nextFollowUpAt: data.nextFollowUpAt ? new Date(data.nextFollowUpAt) : null,
       nextAction: data.nextAction,
       notes: data.notes,
+      links: {
+        create: {
+          slug: linkSlug,
+          targetPath: '/',
+          channel: 'outreach',
+        },
+      },
       activities: {
         create: {
           type: 'created',
