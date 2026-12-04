@@ -5,6 +5,7 @@ import { requireAdminApi } from '@/lib/auth/csrf';
 import { recordAdminAuditLog } from '@/lib/auth/audit';
 import { prisma } from '@/lib/db';
 import { getEmailProviderStatus, sendEmail } from '@/lib/email/provider';
+import { renderColdOutreachHtml } from '@/lib/email/coldTemplate';
 import { verifyEmailDomain } from '@/lib/email/verify';
 
 const sendColdEmailSchema = z.object({
@@ -102,7 +103,7 @@ export async function POST(
     to,
     subject,
     text: body,
-    html: toHtml(body, pixelUrl),
+    html: renderColdOutreachHtml({ bodyText: body, trackingPixelUrl: pixelUrl }),
     replyTo: providerStatus.adminNotificationEmail || undefined,
   });
 

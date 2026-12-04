@@ -4,6 +4,7 @@ import { getAdminSession } from '@/lib/auth/session';
 import { recordAdminAuditLog } from '@/lib/auth/audit';
 import { prisma } from '@/lib/db';
 import { getEmailProviderStatus, sendEmail } from '@/lib/email/provider';
+import { renderColdOutreachHtml } from '@/lib/email/coldTemplate';
 
 const TERMINAL_OR_REPLIED = new Set([
   'Replied',
@@ -132,10 +133,13 @@ export async function POST(request: Request) {
         (process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
           ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim().replace(/\/$/, '')}`
           : new URL(request.url).origin);
-      const pixel = item.trackingToken
-        ? `<img src="${baseUrl}/api/track/open/${item.trackingToken}" width="1" height="1" alt="" style="display:none;width:1px;height:1px;border:0;" />`
-        : '';
-      const html = `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.6; color: #1e293b;">${item.bodyText.replace(/\n/g, '<br />')}${pixel}</div>`;
+      const pixelUrl = item.trackingToken
+        ? `${baseUrl}/api/track/open/${item.trackingToken}`
+        : undefined;
+      const html = renderColdOutreachHtml({
+        bodyText: item.bodyText,
+        trackingPixelUrl: pixelUrl,
+      });
       const res = await sendEmail({
         to: item.toEmail,
         subject: item.subject,
