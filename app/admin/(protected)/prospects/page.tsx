@@ -240,6 +240,18 @@ export default function AdminProspectsPage() {
     void loadReminders();
   }, [loadProspects, loadReminders]);
 
+  useEffect(() => {
+    if (!selected && !showAddModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showAddModal) setShowAddModal(false);
+        else if (selected) setSelected(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selected, showAddModal]);
+
   const openDetail = async (id: string) => {
     const res = await fetch(`/api/admin/prospects/${id}`);
     if (!res.ok) return;
@@ -863,8 +875,14 @@ export default function AdminProspectsPage() {
 
       {/* Detail Slide-Over Drawer */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs">
-          <div className="flex h-full w-full max-w-2xl flex-col overflow-y-auto bg-white p-6 shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs"
+          onClick={() => setSelected(null)}
+        >
+          <div
+            className="flex h-[100dvh] w-full max-w-2xl flex-col overflow-y-auto bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-start justify-between border-b border-slate-200 pb-4">
               <div>
                 <div className="flex items-center gap-2">
@@ -1293,9 +1311,13 @@ export default function AdminProspectsPage() {
 
       {/* Add Prospect Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+          onClick={() => setShowAddModal(false)}
+        >
           <form
             onSubmit={handleAddProspect}
+            onClick={(e) => e.stopPropagation()}
             className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-2xl"
           >
             <div className="flex items-center justify-between">
