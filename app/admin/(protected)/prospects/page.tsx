@@ -701,6 +701,30 @@ export default function AdminProspectsPage() {
                 )}
               </div>
             </div>
+
+            {/* Sticky Drawer Footer */}
+            <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-6 py-3.5">
+              <span className="truncate text-xs text-slate-500">
+                Status: <strong className="text-slate-800">{editStatus}</strong>
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void saveDetail()}
+                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  {saving ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -968,10 +992,11 @@ export default function AdminProspectsPage() {
           onClick={() => setSelected(null)}
         >
           <div
-            className="flex h-[100dvh] w-full max-w-2xl flex-col overflow-y-auto bg-white p-6 shadow-2xl"
+            className="flex h-[100dvh] w-full max-w-2xl flex-col bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between border-b border-slate-200 pb-4">
+            {/* Sticky Drawer Header */}
+            <div className="flex shrink-0 items-start justify-between border-b border-slate-200 bg-white px-6 py-4">
               <div>
                 <div className="flex items-center gap-2">
                   <span
@@ -1007,13 +1032,15 @@ export default function AdminProspectsPage() {
                   type="button"
                   onClick={() => setSelected(null)}
                   className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                  aria-label="Close drawer"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
             </div>
 
-            <div className="mt-5 space-y-6">
+            {/* Scrollable Drawer Body */}
+            <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
               {/* Evidence & Offer */}
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
                 <p className="font-semibold text-slate-900">
@@ -1441,6 +1468,30 @@ export default function AdminProspectsPage() {
                     </div>
                   ))}
                 </div>
+              </div>
+            </div>
+
+            {/* Sticky Drawer Footer */}
+            <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-6 py-3.5">
+              <span className="truncate text-xs text-slate-500">
+                Status: <strong className="text-slate-800">{editStatus}</strong>
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void saveDetail()}
+                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  {saving ? 'Saving...' : 'Save Changes'}
+                </button>
               </div>
             </div>
           </div>
