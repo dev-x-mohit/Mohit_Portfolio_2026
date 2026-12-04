@@ -2,10 +2,13 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  Bell,
+  BookOpen,
   Check,
   Copy,
   Download,
   ExternalLink,
+  Mail,
   Plus,
   RefreshCw,
   Search,
@@ -15,6 +18,7 @@ import {
 } from 'lucide-react';
 import { PROSPECT_STATUSES } from '@/lib/prospects/schema';
 import { AdminTableSkeleton } from '@/components/admin/AdminSkeletons';
+import ProspectPlaybookGuide from '@/components/admin/ProspectPlaybookGuide';
 
 interface ProspectActivity {
   id: string;
@@ -46,6 +50,7 @@ interface ProspectItem {
   status: string;
   outreachEmailDraft: string | null;
   outreachFollowUpDraft: string | null;
+  recipientEmail: string | null;
   lastContactedAt: string | null;
   nextFollowUpAt: string | null;
   lastResponse: string | null;
@@ -54,6 +59,48 @@ interface ProspectItem {
   createdAt: string;
   updatedAt: string;
   activities?: ProspectActivity[];
+  emails?: {
+    id: string;
+    type: string;
+    toEmail: string;
+    subject: string;
+    status: string;
+    provider: string | null;
+    errorMessage: string | null;
+    scheduledFor: string | null;
+    sentAt: string | null;
+    createdAt: string;
+  }[];
+}
+
+interface RemindersData {
+  dueFollowUps: {
+    id: string;
+    businessName: string;
+    status: string;
+    leadScore: number;
+    nextFollowUpAt: string | null;
+    nextAction: string;
+  }[];
+  scheduledEmails: {
+    id: string;
+    toEmail: string;
+    subject: string;
+    scheduledFor: string | null;
+    prospect: { id: string; businessName: string; status: string };
+  }[];
+  readyForApproval: {
+    id: string;
+    businessName: string;
+    leadScore: number;
+    publicContactRoute: string;
+  }[];
+  emailProviderStatus: {
+    provider: string;
+    configured: boolean;
+    fromAddress: string | null;
+    adminNotificationEmail: string | null;
+  };
 }
 
 interface PipelineStats {
@@ -103,9 +150,24 @@ export default function AdminProspectsPage() {
   const [minScore, setMinScore] = useState('0');
   const [followUpsDueOnly, setFollowUpsDueOnly] = useState(false);
 
+  const [activeTab, setActiveTab] = useState<'pipeline' | 'reminders' | 'guide'>('pipeline');
+  const [reminders, setReminders] = useState<RemindersData | null>(null);
+  const [reminderFeedback, setReminderFeedback] = useState('');
+  const [runningReminders, setRunningReminders] = useState(false);
+
   const [selected, setSelected] = useState<ProspectItem | null>(null);
   const [saving, setSaving] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // Cold email composer state
+  const [emailTo, setEmailTo] = useState('');
+  const [emailSubject, setEmailSubject] = useState('');
+  const [emailBody, setEmailBody] = useState('');
+  const [scheduleFollowUp, setScheduleFollowUp] = useState(true);
+  const [followUpDays, setFollowUpDays] = useState(4);
+  const [followUpBody, setFollowUpBody] = useState('');
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [emailFeedback, setEmailFeedback] = useState('');
 
   // Detail editable fields
   const [editStatus, setEditStatus] = useState('');
@@ -161,9 +223,17 @@ export default function AdminProspectsPage() {
     }
   }, [statusFilter, nicheFilter, minScore, followUpsDueOnly, search]);
 
+  const loadReminders = useCallback(async () => {
+    const res = await fetch('/api/admin/prospects/reminders');
+    if (res.ok) {
+      setReminders(await res.json());
+    }
+  }, []);
+
   useEffect(() => {
     void loadProspects();
-  }, [loadProspects]);
+    void loadReminders();
+  }, [loadProspects, loadReminders]);
 
   const openDetail = async (id: string) => {
     const res = await fetch(`/api/admin/prospects/${id}`);
@@ -178,6 +248,79 @@ export default function AdminProspectsPage() {
     setEditNotes(p.notes || '');
     setEditDecisionMaker(p.decisionMaker || '');
     setEditContactRoute(p.publicContactRoute || '');
+
+    // Pre-fill cold email composer
+    const emailMatch = (p.recipientEmail || p.publicContactRoute || '').match(
+      /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/
+    );
+    setEmailTo(emailMatch ? emailMatch[0] : '');
+    const draft = p.outreachEmailDraft || '';
+    const subjMatch = draft.match(/^Subject:\s*(.+)\n+/i);
+    setEmailSubject(
+      subjMatch ? subjMatch[1].trim() : `Quick mobile observation on ${p.normalizedDomain}`
+    );
+    setEmailBody(subjMatch ? draft.replace(/^Subject:\s*.+\n+/i, '').trim() : draft);
+    setFollowUpBody(p.outreachFollowUpDraft || '');
+    setEmailFeedback('');
+  };
+
+  const handleSendColdEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selected || !emailTo.trim() || !emailSubject.trim() || !emailBody.trim()) return;
+    setSendingEmail(true);
+    setEmailFeedback('');
+    try {
+      const res = await fetch(`/api/admin/prospects/${selected.id}/send-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: emailTo.trim(),
+          subject: emailSubject.trim(),
+          body: emailBody.trim(),
+          scheduleFollowUpDays: scheduleFollowUp ? followUpDays : 0,
+          followUpBody: scheduleFollowUp ? followUpBody.trim() : undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setEmailFeedback(`Error: ${data.error || 'Failed to send email'}`);
+      } else {
+        setEmailFeedback(
+          data.scheduledFollowUp
+            ? `Email sent! Day-${followUpDays} follow-up scheduled.`
+            : 'Email sent successfully!'
+        );
+        await openDetail(selected.id);
+        await loadProspects();
+        await loadReminders();
+      }
+    } finally {
+      setSendingEmail(false);
+    }
+  };
+
+  const runReminderAction = async (action: 'process_followups' | 'send_digest' | 'all') => {
+    setRunningReminders(true);
+    setReminderFeedback('');
+    try {
+      const res = await fetch('/api/admin/prospects/reminders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setReminderFeedback(`Error: ${data.error || 'Action failed'}`);
+      } else {
+        setReminderFeedback(
+          `Done — Follow-ups sent: ${data.sentFollowUps}, skipped/cancelled: ${data.cancelledFollowUps}, failed: ${data.failedFollowUps}. Digest sent: ${data.digestSent ? 'Yes' : `No (${data.digestError || 'not requested'})`}`
+        );
+        await loadReminders();
+        await loadProspects();
+      }
+    } finally {
+      setRunningReminders(false);
+    }
   };
 
   const quickStatusChange = async (id: string, status: string) => {
@@ -342,7 +485,163 @@ export default function AdminProspectsPage() {
         </div>
       </div>
 
-      {/* KPI Strip */}
+      {/* View Tabs */}
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        <button
+          type="button"
+          onClick={() => setActiveTab('pipeline')}
+          className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+            activeTab === 'pipeline'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'
+          }`}
+        >
+          Pipeline ({stats.total})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('reminders')}
+          className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+            activeTab === 'reminders'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'
+          }`}
+        >
+          <Bell className="h-4 w-4" />
+          Reminders &amp; Email Queue
+          {(stats.followUpsDue > 0 || (reminders?.scheduledEmails.length || 0) > 0) && (
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+              {stats.followUpsDue + (reminders?.scheduledEmails.length || 0)}
+            </span>
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('guide')}
+          className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+            activeTab === 'guide'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'
+          }`}
+        >
+          <BookOpen className="h-4 w-4" />
+          How-To Guide &amp; SOP
+        </button>
+      </div>
+
+      {activeTab === 'guide' && <ProspectPlaybookGuide />}
+
+      {activeTab === 'reminders' && (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Cold Email Automation &amp; Reminder Controls
+              </h2>
+              <p className="mt-1 text-xs text-slate-600">
+                Email Provider:{' '}
+                <span className="font-semibold text-slate-900">
+                  {reminders?.emailProviderStatus.configured
+                    ? `${reminders.emailProviderStatus.provider.toUpperCase()} (${reminders.emailProviderStatus.fromAddress})`
+                    : 'Not Configured (set RESEND_API_KEY + EMAIL_FROM or SMTP_* in env)'}
+                </span>
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={runningReminders}
+                onClick={() => void runReminderAction('process_followups')}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                Process Due Follow-Ups
+              </button>
+              <button
+                type="button"
+                disabled={runningReminders}
+                onClick={() => void runReminderAction('send_digest')}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                <Bell className="h-3.5 w-3.5" />
+                Send Daily Digest to My Email
+              </button>
+            </div>
+          </div>
+
+          {reminderFeedback && (
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs font-medium text-indigo-900">
+              {reminderFeedback}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <h3 className="text-sm font-bold text-slate-900">
+                Manual Follow-Ups Due ({reminders?.dueFollowUps.length || 0})
+              </h3>
+              <div className="mt-3 space-y-2">
+                {(reminders?.dueFollowUps || []).length === 0 ? (
+                  <p className="text-xs text-slate-500">No follow-ups due right now.</p>
+                ) : (
+                  reminders?.dueFollowUps.map((f) => (
+                    <div
+                      key={f.id}
+                      onClick={() => {
+                        setActiveTab('pipeline');
+                        void openDetail(f.id);
+                      }}
+                      className="cursor-pointer rounded-lg border border-slate-100 bg-slate-50 p-3 hover:bg-slate-100"
+                    >
+                      <div className="flex items-center justify-between text-xs font-semibold text-slate-900">
+                        <span>{f.businessName}</span>
+                        <span className="font-mono text-amber-700">
+                          Due {f.nextFollowUpAt?.slice(0, 10)}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-600">{f.nextAction}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <h3 className="text-sm font-bold text-slate-900">
+                Scheduled Cold Follow-Up Emails ({reminders?.scheduledEmails.length || 0})
+              </h3>
+              <div className="mt-3 space-y-2">
+                {(reminders?.scheduledEmails || []).length === 0 ? (
+                  <p className="text-xs text-slate-500">
+                    No follow-up emails scheduled. Send an approved cold email with auto-follow-up checked to queue one.
+                  </p>
+                ) : (
+                  reminders?.scheduledEmails.map((em) => (
+                    <div
+                      key={em.id}
+                      className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs"
+                    >
+                      <div className="flex items-center justify-between font-semibold text-slate-900">
+                        <span>{em.prospect.businessName}</span>
+                        <span className="font-mono text-indigo-700">
+                          {em.scheduledFor?.slice(0, 10)}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-slate-600">
+                        To: {em.toEmail} · {em.subject}
+                      </p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'pipeline' && (
+        <>
+          {/* KPI Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <p className="text-xs font-medium text-slate-500">Total Tracked</p>
@@ -508,6 +807,8 @@ export default function AdminProspectsPage() {
           </table>
         </div>
       )}
+        </>
+      )}
 
       {/* Detail Slide-Over Drawer */}
       {selected && (
@@ -632,6 +933,127 @@ export default function AdminProspectsPage() {
                   )}
                 </div>
               )}
+
+              {/* Send Cold Email Automation */}
+              <form
+                onSubmit={handleSendColdEmail}
+                className="space-y-3 rounded-xl border border-sky-200 bg-sky-50/40 p-4"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="flex items-center gap-1.5 text-sm font-semibold text-sky-950">
+                    <Mail className="h-4 w-4 text-sky-600" />
+                    Send Cold Email &amp; Schedule Follow-Up
+                  </h3>
+                  {selected.status === 'Do Not Contact' && (
+                    <span className="rounded bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700">
+                      Blocked (Do Not Contact)
+                    </span>
+                  )}
+                </div>
+                {emailFeedback && (
+                  <p
+                    className={`rounded-lg px-3 py-2 text-xs font-medium ${
+                      emailFeedback.startsWith('Error:')
+                        ? 'bg-rose-50 text-rose-700'
+                        : 'bg-emerald-50 text-emerald-700'
+                    }`}
+                  >
+                    {emailFeedback}
+                  </p>
+                )}
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <input
+                    type="email"
+                    required
+                    value={emailTo}
+                    onChange={(e) => setEmailTo(e.target.value)}
+                    placeholder="Recipient email (e.g. info@hotel.com)"
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900"
+                  />
+                  <input
+                    type="text"
+                    required
+                    value={emailSubject}
+                    onChange={(e) => setEmailSubject(e.target.value)}
+                    placeholder="Email subject"
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900"
+                  />
+                </div>
+                <textarea
+                  rows={4}
+                  required
+                  value={emailBody}
+                  onChange={(e) => setEmailBody(e.target.value)}
+                  placeholder="Personalized email body..."
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900"
+                />
+                <div className="space-y-2 rounded-lg bg-white p-3 ring-1 ring-sky-100">
+                  <label className="flex items-center gap-2 text-xs font-medium text-slate-800">
+                    <input
+                      type="checkbox"
+                      checked={scheduleFollowUp}
+                      onChange={(e) => setScheduleFollowUp(e.target.checked)}
+                      className="rounded border-slate-300 text-indigo-600"
+                    />
+                    Auto-schedule follow-up email after
+                    <input
+                      type="number"
+                      min={1}
+                      max={30}
+                      value={followUpDays}
+                      onChange={(e) => setFollowUpDays(Number(e.target.value) || 4)}
+                      className="w-12 rounded border border-slate-200 px-1.5 py-0.5 text-center text-xs"
+                    />
+                    days (cancelled automatically if they reply)
+                  </label>
+                  {scheduleFollowUp && (
+                    <textarea
+                      rows={2}
+                      value={followUpBody}
+                      onChange={(e) => setFollowUpBody(e.target.value)}
+                      placeholder="Follow-up email body..."
+                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700"
+                    />
+                  )}
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] text-slate-500">
+                    Sends only when you click Send. Logs delivery &amp; sets status to Contacted.
+                  </span>
+                  <button
+                    type="submit"
+                    disabled={sendingEmail || selected.status === 'Do Not Contact'}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-sky-700 disabled:opacity-50"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    {sendingEmail ? 'Sending...' : 'Send Approved Email'}
+                  </button>
+                </div>
+
+                {(selected.emails || []).length > 0 && (
+                  <div className="space-y-1.5 border-t border-sky-200 pt-2.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-sky-900">
+                      Email Queue &amp; Delivery Log
+                    </p>
+                    {selected.emails?.map((em) => (
+                      <div
+                        key={em.id}
+                        className="flex items-center justify-between rounded bg-white px-2.5 py-1.5 text-[11px] ring-1 ring-sky-100"
+                      >
+                        <span className="truncate text-slate-700">
+                          <strong>{em.type}</strong> · {em.toEmail} · {em.subject}
+                        </span>
+                        <span className="ml-2 shrink-0 font-mono text-slate-500">
+                          {em.status}
+                          {em.scheduledFor && em.status === 'scheduled'
+                            ? ` (${em.scheduledFor.slice(0, 10)})`
+                            : ''}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </form>
 
               {/* Log Outreach Action */}
               <form onSubmit={handleLogContact} className="rounded-xl border border-slate-200 p-4">

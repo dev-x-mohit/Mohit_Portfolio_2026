@@ -345,6 +345,7 @@ model Prospect {
   status                     String             @default("Discovered")
   outreachEmailDraft         String?
   outreachFollowUpDraft      String?
+  recipientEmail             String?
   lastContactedAt            DateTime?
   nextFollowUpAt             DateTime?
   lastResponse               String?
@@ -354,6 +355,7 @@ model Prospect {
   updatedAt                  DateTime           @updatedAt
 
   activities                 ProspectActivity[]
+  emails                     ProspectEmail[]
 
   @@index([status])
   @@index([leadScore])
@@ -373,4 +375,26 @@ model ProspectActivity {
 
   @@index([prospectId])
   @@index([createdAt])
+}
+
+model ProspectEmail {
+  id           String    @id @default(cuid())
+  prospectId   String
+  type         String    @default("initial")
+  toEmail      String
+  subject      String
+  bodyText     String
+  status       String    @default("scheduled")
+  provider     String?
+  messageId    String?
+  errorMessage String?
+  scheduledFor DateTime?
+  sentAt       DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  prospect     Prospect  @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  @@index([prospectId])
+  @@index([status, scheduledFor])
 }

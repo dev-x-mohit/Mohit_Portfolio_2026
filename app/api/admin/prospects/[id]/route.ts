@@ -19,6 +19,10 @@ export async function GET(
         orderBy: { createdAt: 'desc' },
         take: 50,
       },
+      emails: {
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+      },
     },
   });
 
@@ -134,8 +138,22 @@ export async function PATCH(
         orderBy: { createdAt: 'desc' },
         take: 50,
       },
+      emails: {
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+      },
     },
   });
+
+  if (
+    nextStatus &&
+    ['Replied', 'Meeting', 'Proposal', 'Won', 'Lost', 'Rejected', 'Do Not Contact'].includes(nextStatus)
+  ) {
+    await prisma.prospectEmail.updateMany({
+      where: { prospectId: id, status: 'scheduled' },
+      data: { status: 'cancelled', errorMessage: `Cancelled: status moved to ${nextStatus}` },
+    });
+  }
 
   await recordAdminAuditLog({
     adminUserId: auth.admin.id,
