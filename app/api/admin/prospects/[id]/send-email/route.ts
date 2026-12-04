@@ -5,6 +5,7 @@ import { requireAdminApi } from '@/lib/auth/csrf';
 import { recordAdminAuditLog } from '@/lib/auth/audit';
 import { prisma } from '@/lib/db';
 import { getEmailProviderStatus, sendEmail } from '@/lib/email/provider';
+import { verifyEmailDomain } from '@/lib/email/verify';
 
 const sendColdEmailSchema = z.object({
   to: z.string().trim().email(),
@@ -83,6 +84,16 @@ export async function POST(
   }
 
   const { to, subject, body, scheduleFollowUpDays, followUpSubject, followUpBody, trackOpens } = parsed.data;
+  const mxCheck = await verifyEmailDomain(to);
+  if (!mxCheck.hasMx) {
+    return NextResponse.json(
+      {
+        error: `${mxCheck.reason || 'Domain cannot receive email'}. Update the email address or use WhatsApp/Phone instead.`,
+      },
+      { status: 400 }
+    );
+  }
+
   const trackingToken = trackOpens ? crypto.randomBytes(16).toString('hex') : null;
   const baseUrl = resolveBaseUrl(request);
   const pixelUrl = trackingToken ? `${baseUrl}/api/track/open/${trackingToken}` : undefined;

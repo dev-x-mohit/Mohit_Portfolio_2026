@@ -171,6 +171,7 @@ export default function AdminProspectsPage() {
   const [followUpBody, setFollowUpBody] = useState('');
   const [trackOpens, setTrackOpens] = useState(true);
   const [sendingEmail, setSendingEmail] = useState(false);
+  const [verifyingMx, setVerifyingMx] = useState(false);
   const [emailFeedback, setEmailFeedback] = useState('');
 
   // Detail editable fields
@@ -266,6 +267,44 @@ export default function AdminProspectsPage() {
     setEmailBody(subjMatch ? draft.replace(/^Subject:\s*.+\n+/i, '').trim() : draft);
     setFollowUpBody(p.outreachFollowUpDraft || '');
     setEmailFeedback('');
+  };
+
+  const handleVerifyMx = async () => {
+    if (!emailTo.trim()) return;
+    setVerifyingMx(true);
+    setEmailFeedback('');
+    try {
+      const res = await fetch('/api/admin/prospects/verify-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailTo.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setEmailFeedback(`Error: ${data.error || 'Verification failed'}`);
+      } else if (data.hasMx) {
+        setEmailFeedback(`MX Verified: ${data.mxRecords.slice(0, 2).join(', ')}`);
+      } else {
+        setEmailFeedback(`Error: ${data.reason || 'No MX mail server found'}`);
+      }
+    } finally {
+      setVerifyingMx(false);
+    }
+  };
+
+  const handleMarkBounced = async (emailId: string) => {
+    if (!selected) return;
+    const res = await fetch(`/api/admin/prospects/${selected.id}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ emailId }),
+    });
+    if (res.ok) {
+      setEmailFeedback('Marked as bounced/wrong email. Scheduled follow-ups cancelled.');
+      await openDetail(selected.id);
+      await loadProspects();
+      await loadReminders();
+    }
   };
 
   const handleSendColdEmail = async (e: React.FormEvent) => {
@@ -974,14 +1013,25 @@ export default function AdminProspectsPage() {
                   </p>
                 )}
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <input
-                    type="email"
-                    required
-                    value={emailTo}
-                    onChange={(e) => setEmailTo(e.target.value)}
-                    placeholder="Recipient email (e.g. info@hotel.com)"
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900"
-                  />
+                  <div className="flex gap-1.5">
+                    <input
+                      type="email"
+                      required
+                      value={emailTo}
+                      onChange={(e) => setEmailTo(e.target.value)}
+                      placeholder="Recipient email (e.g. info@hotel.com)"
+                      className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900"
+                    />
+                    <button
+                      type="button"
+                      disabled={verifyingMx || !emailTo.trim()}
+                      onClick={() => void handleVerifyMx()}
+                      className="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                      title="Check if email domain has valid MX mail servers"
+                    >
+                      {verifyingMx ? '...' : 'Verify MX'}
+                    </button>
+                  </div>
                   <input
                     type="text"
                     required
@@ -1076,6 +1126,16 @@ export default function AdminProspectsPage() {
                               ? ` (${em.scheduledFor.slice(0, 10)})`
                               : ''}
                           </span>
+                          {em.status === 'sent' && (
+                            <button
+                              type="button"
+                              onClick={() => void handleMarkBounced(em.id)}
+                              className="rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-medium text-rose-700 hover:bg-rose-100"
+                              title="Mark as bounced or wrong email & cancel follow-ups"
+                            >
+                              Bounced?
+                            </button>
+                          )}
                         </span>
                       </div>
                     ))}

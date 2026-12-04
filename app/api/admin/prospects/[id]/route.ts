@@ -1,8 +1,14 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { requireAdminApi } from '@/lib/auth/csrf';
 import { recordAdminAuditLog } from '@/lib/auth/audit';
 import { prisma } from '@/lib/db';
 import { updateProspectSchema } from '@/lib/prospects/schema';
+
+const bounceSchema = z.object({
+  emailId: z.string().min(1),
+  reason: z.string().trim().max(300).optional(),
+});
 
 export async function GET(
   request: Request,
@@ -188,6 +194,72 @@ export async function DELETE(
     targetType: 'Prospect',
     targetId: id,
     summary: `Deleted prospect ${existing.businessName} (${existing.normalizedDomain})`,
+  });
+
+  return NextResponse.json({ ok: true });
+}
+
+export async function POST(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const auth = await requireAdminApi(request);
+  if (!auth.ok) return auth.response;
+
+  const { id } = await context.params;
+  let raw: unknown;
+  try {
+    raw = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 });
+  }
+
+  const parsed = bounceSchema.safeParse(raw);
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Invalid bounce payload' }, { status: 400 });
+  }
+
+  const email = await prisma.prospectEmail.findFirst({
+    where: { id: parsed.data.emailId, prospectId: id },
+  });
+  if (!email) {
+    return NextResponse.json({ error: 'Email record not found' }, { status: 404 });
+  }
+
+  const reason = parsed.data.reason || 'Marked as bounced / wrong email address';
+  await prisma.$transaction([
+    prisma.prospectEmail.update({
+      where: { id: email.id },
+      data: { status: 'bounced', errorMessage: reason },
+    }),
+    prisma.prospectEmail.updateMany({
+      where: { prospectId: id, status: 'scheduled' },
+      data: { status: 'cancelled', errorMessage: 'Cancelled: initial email bounced' },
+    }),
+    prisma.prospect.update({
+      where: { id },
+      data: {
+        recipientEmail: null,
+        contactVerificationStatus: 'Email Bounced - Needs Re-check',
+        nextFollowUpAt: null,
+        nextAction: `Email ${email.toEmail} bounced/wrong — verify /contact page or use WhatsApp/Phone`,
+        activities: {
+          create: {
+            type: 'email_bounced',
+            channel: 'email',
+            summary: `Marked ${email.toEmail} as bounced/wrong. Scheduled follow-ups cancelled.`,
+          },
+        },
+      },
+    }),
+  ]);
+
+  await recordAdminAuditLog({
+    adminUserId: auth.admin.id,
+    action: 'prospect_email_bounced',
+    targetType: 'Prospect',
+    targetId: id,
+    summary: `Marked ${email.toEmail} as bounced/wrong`,
   });
 
   return NextResponse.json({ ok: true });

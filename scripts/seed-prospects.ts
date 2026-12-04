@@ -15,8 +15,8 @@ const INITIAL_PROSPECTS = [
     verifiedProblem:
       'WordPress 7.1.5 site took 17.86s mobile load; 3 broken Google-hosted images (lh3.googleusercontent.com); 0 WhatsApp links, 0 clickable tel: links, 0 forms on homepage.',
     decisionMaker: 'Pushpendra Jhala & Sneh Jhala (Founders/Hosts)',
-    publicContactRoute: 'Website contact page (email/phone not on homepage HTML - verify /contact)',
-    contactVerificationStatus: 'Website Verified; Direct Email/Phone Pending',
+    publicContactRoute: '+91 8769251933 (verified on /contact; no public email)',
+    contactVerificationStatus: 'Phone Verified on /contact',
     serviceOffer: 'Direct-booking & WhatsApp enquiry Next.js overhaul + gallery fix',
     leadScore: 78,
     scoreBreakdown: { fit: 18, problem: 18, timing: 10, pay: 12, dm: 7, feasibility: 9, repeat: 4 },
@@ -119,8 +119,8 @@ const INITIAL_PROSPECTS = [
     verifiedProblem:
       'WordPress 7.1.5 site took 5.64s initial HTML and 31.89s full mobile load; 0 H1 tags; 0 clickable tel: links on mobile.',
     decisionMaker: 'Priyanca Patel (Founder / Master Trainer)',
-    publicContactRoute: 'info@coachuplanguage.com',
-    contactVerificationStatus: 'Verified on Official Site',
+    publicContactRoute: 'info@coachuplanguage.com | WhatsApp: +91 9958910909',
+    contactVerificationStatus: 'Email & WhatsApp on Site (verify MX before sending)',
     serviceOffer: 'High-speed Next.js IELTS/language lead-gen site + demo-class & WhatsApp booking flow',
     leadScore: 74,
     scoreBreakdown: { fit: 17, problem: 15, timing: 10, pay: 11, dm: 8, feasibility: 9, repeat: 4 },
@@ -167,8 +167,8 @@ const INITIAL_PROSPECTS = [
     verifiedProblem:
       '5.17s initial HTML / 15.80s mobile load; 0 WhatsApp links, 0 tel: links, 0 forms on homepage; 406px viewport scaling on 375px device; only 9 images on homepage.',
     decisionMaker: 'Heera Khatri (Chairman/Director), Mukul Khatri (Owner / BD Head)',
-    publicContactRoute: 'Website contact page (no email/phone on homepage HTML - verify /contact)',
-    contactVerificationStatus: 'Website Verified; Direct Email/Phone Pending',
+    publicContactRoute: 'Info@Khatritex.in | Khatritexstyles@gmail.com (verified on /contact)',
+    contactVerificationStatus: 'Verified on /contact',
     serviceOffer: 'B2B/Export block-print textile catalogue + sample request & WhatsApp RFQ',
     leadScore: 72,
     scoreBreakdown: { fit: 17, problem: 15, timing: 10, pay: 11, dm: 7, feasibility: 8, repeat: 4 },
@@ -188,8 +188,8 @@ const INITIAL_PROSPECTS = [
     evidenceDate: '2026-12-04',
     verifiedProblem: 'WordPress 6.9.12 site took 15.48s on mobile; 1 broken S3 partner logo image returning 404.',
     decisionMaker: 'Anand Singh (Founder)',
-    publicContactRoute: 'Website contact/WhatsApp (email UNKNOWN on homepage HTML)',
-    contactVerificationStatus: 'Website Verified; Email Pending',
+    publicContactRoute: 'WhatsApp: +91 7014278977 / +91 8529442366 (verified on site)',
+    contactVerificationStatus: 'WhatsApp & Phone Verified on Site',
     serviceOffer: 'Speed optimization + IELTS/SAT lead-gen funnel & broken asset fix',
     leadScore: 71,
     scoreBreakdown: { fit: 16, problem: 13, timing: 10, pay: 12, dm: 7, feasibility: 9, repeat: 4 },
@@ -336,6 +336,8 @@ async function main() {
       await prisma.prospect.update({
         where: { id: existing.id },
         data: {
+          publicContactRoute: item.publicContactRoute,
+          contactVerificationStatus: item.contactVerificationStatus,
           outreachEmailDraft: item.outreachEmailDraft ?? existing.outreachEmailDraft,
           outreachFollowUpDraft: item.outreachFollowUpDraft ?? existing.outreachFollowUpDraft,
         },
