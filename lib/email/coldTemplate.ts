@@ -51,7 +51,7 @@ export function renderColdOutreachHtml(input: {
 }): string {
   const bodyHtml = formatBodyBlocks(input.bodyText);
   const pixel = input.trackingPixelUrl
-    ? `<img src="${input.trackingPixelUrl}" width="1" height="1" alt="" style="display:none;width:1px;height:1px;border:0;" />`
+    ? `<img src="${input.trackingPixelUrl}" width="1" height="1" alt="" />`
     : '';
 
   return `<!DOCTYPE html>
@@ -63,12 +63,8 @@ export function renderColdOutreachHtml(input: {
     <div style="margin-top:16px;padding-top:10px;border-top:1px solid #e5e7eb;font-size:12px;line-height:1.5;color:#4b5563;">
       <strong style="color:#111827;">Mohit Lakhara</strong> &mdash; Full Stack Developer &middot; Jaipur, India<br />
       <a href="https://mohitlakhara.vercel.app" style="color:#1155cc;text-decoration:underline;">Portfolio</a> &middot;
-      <a href="https://mohitlakhara.vercel.app/projects" style="color:#1155cc;text-decoration:underline;">Projects</a> &middot;
       <a href="https://linkedin.com/in/dev-x-mohit" style="color:#1155cc;text-decoration:underline;">LinkedIn</a> &middot;
-      <a href="https://github.com/dev-x-mohit" style="color:#1155cc;text-decoration:underline;">GitHub</a> &middot;
-      <a href="https://x.com/dev_x_mohit" style="color:#1155cc;text-decoration:underline;">X</a> &middot;
-      <a href="https://instagram.com/dev_x_mohit" style="color:#1155cc;text-decoration:underline;">Instagram</a> &middot;
-      <a href="https://mohitlakhara.vercel.app/contact" style="color:#1155cc;text-decoration:underline;">Contact</a>
+      <a href="https://github.com/dev-x-mohit" style="color:#1155cc;text-decoration:underline;">GitHub</a>
     </div>
   </div>
   ${pixel}

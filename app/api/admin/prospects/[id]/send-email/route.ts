@@ -15,7 +15,7 @@ const sendColdEmailSchema = z.object({
   scheduleFollowUpDays: z.number().int().min(0).max(30).optional().default(0),
   followUpSubject: z.string().trim().max(250).optional(),
   followUpBody: z.string().trim().max(6000).optional(),
-  trackOpens: z.boolean().optional().default(true),
+  trackOpens: z.boolean().optional().default(false),
 });
 
 function resolveBaseUrl(request: Request): string {
@@ -99,12 +99,19 @@ export async function POST(
   const baseUrl = resolveBaseUrl(request);
   const pixelUrl = trackingToken ? `${baseUrl}/api/track/open/${trackingToken}` : undefined;
 
+  const fromDomain = providerStatus.fromAddress?.match(/@([^\s>]+)/)?.[1]?.toLowerCase();
+  const replyDomain = providerStatus.adminNotificationEmail?.match(/@([^\s>]+)/)?.[1]?.toLowerCase();
+  const safeReplyTo =
+    providerStatus.adminNotificationEmail && fromDomain && replyDomain === fromDomain
+      ? providerStatus.adminNotificationEmail
+      : undefined;
+
   const result = await sendEmail({
     to,
     subject,
     text: body,
     html: renderColdOutreachHtml({ bodyText: body, trackingPixelUrl: pixelUrl }),
-    replyTo: providerStatus.adminNotificationEmail || undefined,
+    replyTo: safeReplyTo,
   });
 
   const now = new Date();

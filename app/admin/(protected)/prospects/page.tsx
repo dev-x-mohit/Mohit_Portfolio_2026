@@ -179,7 +179,7 @@ export default function AdminProspectsPage() {
   const [scheduleFollowUp, setScheduleFollowUp] = useState(true);
   const [followUpDays, setFollowUpDays] = useState(4);
   const [followUpBody, setFollowUpBody] = useState('');
-  const [trackOpens, setTrackOpens] = useState(true);
+  const [trackOpens, setTrackOpens] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
   const [verifyingMx, setVerifyingMx] = useState(false);
   const [emailFeedback, setEmailFeedback] = useState('');
@@ -1213,7 +1213,7 @@ export default function AdminProspectsPage() {
                       onChange={(e) => setTrackOpens(e.target.checked)}
                       className="rounded border-slate-300 text-indigo-600"
                     />
-                    Track email opens (1×1 pixel)
+                    Track email opens (pixel — keep off for strictest spam filters)
                   </label>
                   <label className="flex items-center gap-2 text-xs font-medium text-slate-800">
                     <input

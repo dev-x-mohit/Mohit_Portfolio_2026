@@ -140,12 +140,19 @@ export async function POST(request: Request) {
         bodyText: item.bodyText,
         trackingPixelUrl: pixelUrl,
       });
+      const fromDomain = providerStatus.fromAddress?.match(/@([^\s>]+)/)?.[1]?.toLowerCase();
+      const replyDomain = providerStatus.adminNotificationEmail?.match(/@([^\s>]+)/)?.[1]?.toLowerCase();
+      const safeReplyTo =
+        providerStatus.adminNotificationEmail && fromDomain && replyDomain === fromDomain
+          ? providerStatus.adminNotificationEmail
+          : undefined;
+
       const res = await sendEmail({
         to: item.toEmail,
         subject: item.subject,
         text: item.bodyText,
         html,
-        replyTo: providerStatus.adminNotificationEmail || undefined,
+        replyTo: safeReplyTo,
       });
 
       if (res.ok) {

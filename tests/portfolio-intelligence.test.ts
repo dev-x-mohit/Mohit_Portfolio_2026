@@ -169,7 +169,7 @@ describe('Analytics Ingestion, Deduplication, Funnel & Privacy Deletion', () => 
   }, 20000);
 
   it('persists lead, prevents duplicate submission, and runs automation even without Resend key', async () => {
-    const email = 'redwolfevil18@gmail.com';
+    const email = `redwolfevil18+${Date.now()}@gmail.com`;
     const idem = `${TEST_PREFIX}_idem_1`;
 
     const res1 = await createLeadFromSubmission({
