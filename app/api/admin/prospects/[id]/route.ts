@@ -122,6 +122,7 @@ export async function PATCH(
       ...(data.confidence !== undefined ? { confidence: data.confidence } : {}),
       ...(data.estimatedHours !== undefined ? { estimatedHours: data.estimatedHours } : {}),
       ...(data.outreachEmailDraft !== undefined ? { outreachEmailDraft: data.outreachEmailDraft } : {}),
+      ...(data.outreachDmDraft !== undefined ? { outreachDmDraft: data.outreachDmDraft } : {}),
       ...(data.outreachFollowUpDraft !== undefined ? { outreachFollowUpDraft: data.outreachFollowUpDraft } : {}),
       ...(data.lastContactedAt !== undefined
         ? { lastContactedAt: data.lastContactedAt ? new Date(data.lastContactedAt) : null }

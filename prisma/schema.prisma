@@ -344,6 +344,7 @@ model Prospect {
   estimatedHours             String             @default("UNKNOWN")
   status                     String             @default("Discovered")
   outreachEmailDraft         String?
+  outreachDmDraft            String?
   outreachFollowUpDraft      String?
   recipientEmail             String?
   lastContactedAt            DateTime?

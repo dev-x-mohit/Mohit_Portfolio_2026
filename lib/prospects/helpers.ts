@@ -18,12 +18,52 @@ export function makeBrandSlug(domain: string): string {
   return base || `lead${Date.now().toString().slice(-5)}`;
 }
 
+export function generateDefaultColdEmail(input: {
+  businessName: string;
+  officialWebsite: string;
+  verifiedProblem: string;
+  estimatedBudget?: string;
+  trackedSlug: string;
+}): string {
+  const link = `https://mohitlakhara.vercel.app/go/${input.trackedSlug}`;
+  const budget = input.estimatedBudget && !/unknown|n\/a/i.test(input.estimatedBudget)
+    ? input.estimatedBudget
+    : 'INR 7,500 - 15,000';
+  return `Subject: Quick mobile check on ${input.businessName}\n\nHi ${input.businessName} team,\n\nI'm Mohit, a full-stack web developer based in Jaipur. I checked your online presence today and spotted a few quick fixes.\n\nWhat I spotted:\n${input.verifiedProblem || 'Mobile speed and direct WhatsApp enquiry flow can be improved.'}\n\nWhy work with me?\n- I build fast, mobile-first Next.js sites with one-tap WhatsApp enquiry flows.\n- Local Jaipur support with clear ${budget} fixed-scope pricing.\n- Portfolio: ${link}\n\nNext step:\nWant me to share a quick 3-point breakdown or sample preview? Reply here or WhatsApp +91 7850056228.`;
+}
+
+export function generateDefaultColdDm(input: {
+  businessName: string;
+  verifiedProblem: string;
+  trackedSlug: string;
+}): string {
+  const link = `https://mohitlakhara.vercel.app/go/${input.trackedSlug}`;
+  const problemSnippet = (input.verifiedProblem || 'mobile speed & enquiry flow')
+    .replace(/\s+/g, ' ')
+    .slice(0, 140);
+  return `Hi ${input.businessName} team, I'm Mohit, a web developer in Jaipur (${link}). I checked your site on mobile and noticed: ${problemSnippet}. Happy to share a quick 2-min fix list or sample preview if you're open to it!`;
+}
+
+export function generateDefaultFollowUp(input: {
+  businessName: string;
+  verifiedProblem: string;
+}): string {
+  const snippet = (input.verifiedProblem || 'the mobile & WhatsApp enquiry gaps')
+    .replace(/\s+/g, ' ')
+    .slice(0, 110);
+  return `Hi ${input.businessName} team,\n\nJust following up on my earlier note (${snippet}). Happy to share a quick 3-point checklist if useful. Let me know!\n\nBest,\nMohit (+91 7850056228)`;
+}
+
 export function formatWhatsAppPitch(input: {
   businessName: string;
+  outreachDmDraft?: string | null;
   outreachEmailDraft?: string | null;
   verifiedProblem?: string;
   trackedSlug?: string | null;
 }): string {
+  if (input.outreachDmDraft?.trim()) {
+    return input.outreachDmDraft.trim();
+  }
   if (input.outreachEmailDraft) {
     return input.outreachEmailDraft
       .replace(/^Subject:\s*.+\n+/i, '')

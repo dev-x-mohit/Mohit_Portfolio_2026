@@ -4,7 +4,12 @@ import { requireAdminApi } from '@/lib/auth/csrf';
 import { recordAdminAuditLog } from '@/lib/auth/audit';
 import { prisma } from '@/lib/db';
 import { createProspectSchema, normalizeDomain } from '@/lib/prospects/schema';
-import { makeBrandSlug } from '@/lib/prospects/helpers';
+import {
+  generateDefaultColdDm,
+  generateDefaultColdEmail,
+  generateDefaultFollowUp,
+  makeBrandSlug,
+} from '@/lib/prospects/helpers';
 
 function csvCell(val: unknown): string {
   const str = String(val ?? '');
@@ -229,8 +234,28 @@ export async function POST(request: Request) {
       confidence: data.confidence,
       estimatedHours: data.estimatedHours,
       status: data.status,
-      outreachEmailDraft: data.outreachEmailDraft ?? null,
-      outreachFollowUpDraft: data.outreachFollowUpDraft ?? null,
+      outreachEmailDraft:
+        data.outreachEmailDraft?.trim() ||
+        generateDefaultColdEmail({
+          businessName: data.businessName,
+          officialWebsite: data.officialWebsite,
+          verifiedProblem: data.verifiedProblem,
+          estimatedBudget: data.estimatedBudget,
+          trackedSlug: linkSlug,
+        }),
+      outreachDmDraft:
+        data.outreachDmDraft?.trim() ||
+        generateDefaultColdDm({
+          businessName: data.businessName,
+          verifiedProblem: data.verifiedProblem,
+          trackedSlug: linkSlug,
+        }),
+      outreachFollowUpDraft:
+        data.outreachFollowUpDraft?.trim() ||
+        generateDefaultFollowUp({
+          businessName: data.businessName,
+          verifiedProblem: data.verifiedProblem,
+        }),
       nextFollowUpAt: data.nextFollowUpAt ? new Date(data.nextFollowUpAt) : null,
       nextAction: data.nextAction,
       notes: data.notes,

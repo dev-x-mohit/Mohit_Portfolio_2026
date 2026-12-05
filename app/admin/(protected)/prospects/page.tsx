@@ -57,6 +57,7 @@ interface ProspectItem {
   estimatedHours: string;
   status: string;
   outreachEmailDraft: string | null;
+  outreachDmDraft: string | null;
   outreachFollowUpDraft: string | null;
   recipientEmail: string | null;
   lastContactedAt: string | null;
@@ -1192,6 +1193,7 @@ export default function AdminProspectsPage() {
                     href={`https://wa.me/${extractPhoneForWhatsApp(selected.publicContactRoute)}?text=${encodeURIComponent(
                       formatWhatsAppPitch({
                         businessName: selected.businessName,
+                        outreachDmDraft: selected.outreachDmDraft,
                         outreachEmailDraft: selected.outreachEmailDraft,
                         verifiedProblem: selected.verifiedProblem,
                         trackedSlug: selected.links?.[0]?.slug,
@@ -1266,9 +1268,29 @@ export default function AdminProspectsPage() {
               )}
 
               {/* Outreach Drafts */}
-              {(selected.outreachEmailDraft || selected.outreachFollowUpDraft) && (
+              {(selected.outreachEmailDraft || selected.outreachDmDraft || selected.outreachFollowUpDraft) && (
                 <div className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4">
                   <h3 className="text-sm font-semibold text-indigo-950">Outreach Drafts</h3>
+                  {selected.outreachDmDraft && (
+                    <div className="rounded-lg bg-white p-3 ring-1 ring-emerald-200">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-emerald-800">
+                          Cold DM (WhatsApp / IG / LinkedIn)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => copyText('dm', selected.outreachDmDraft || '')}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                        >
+                          {copiedKey === 'dm' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                          {copiedKey === 'dm' ? 'Copied' : 'Copy'}
+                        </button>
+                      </div>
+                      <p className="mt-1.5 whitespace-pre-wrap text-xs text-slate-700">
+                        {selected.outreachDmDraft}
+                      </p>
+                    </div>
+                  )}
                   {selected.outreachEmailDraft && (
                     <div className="rounded-lg bg-white p-3 ring-1 ring-indigo-100">
                       <div className="flex items-center justify-between">
