@@ -22,12 +22,37 @@ export async function GET(request: Request) {
   const niche = searchParams.get('niche')?.trim() || '';
   const minScore = Number(searchParams.get('minScore') || 0);
   const followUpsDue = searchParams.get('followUpsDue') === 'true';
+  const sortBy = searchParams.get('sortBy')?.trim() || 'newest';
+  const fromDate = searchParams.get('fromDate')?.trim() || '';
+  const toDate = searchParams.get('toDate')?.trim() || '';
   const format = searchParams.get('format');
+
+  const createdAtFilter: Prisma.DateTimeFilter = {};
+  if (fromDate) {
+    const start = new Date(`${fromDate}T00:00:00.000Z`);
+    if (!Number.isNaN(start.getTime())) createdAtFilter.gte = start;
+  }
+  if (toDate) {
+    const end = new Date(`${toDate}T23:59:59.999Z`);
+    if (!Number.isNaN(end.getTime())) createdAtFilter.lte = end;
+  }
+
+  const orderBy: Prisma.ProspectOrderByWithRelationInput[] =
+    sortBy === 'oldest'
+      ? [{ createdAt: 'asc' }, { leadScore: 'desc' }]
+      : sortBy === 'updated'
+        ? [{ updatedAt: 'desc' }, { leadScore: 'desc' }]
+        : sortBy === 'score'
+          ? [{ leadScore: 'desc' }, { createdAt: 'desc' }]
+          : sortBy === 'followup'
+            ? [{ nextFollowUpAt: 'asc' }, { leadScore: 'desc' }]
+            : [{ createdAt: 'desc' }, { leadScore: 'desc' }];
 
   const where: Prisma.ProspectWhereInput = {
     ...(status && status !== 'ALL' ? { status } : {}),
     ...(niche && niche !== 'ALL' ? { niche } : {}),
     ...(minScore > 0 ? { leadScore: { gte: minScore } } : {}),
+    ...(Object.keys(createdAtFilter).length > 0 ? { createdAt: createdAtFilter } : {}),
     ...(followUpsDue
       ? {
           nextFollowUpAt: { lte: new Date() },
@@ -50,7 +75,7 @@ export async function GET(request: Request) {
   if (format === 'csv') {
     const rows = await prisma.prospect.findMany({
       where,
-      orderBy: [{ leadScore: 'desc' }, { createdAt: 'desc' }],
+      orderBy,
       take: 1000,
     });
 
@@ -109,7 +134,7 @@ export async function GET(request: Request) {
   const [items, allCounts, followUpsDueCount] = await Promise.all([
     prisma.prospect.findMany({
       where,
-      orderBy: [{ leadScore: 'desc' }, { updatedAt: 'desc' }],
+      orderBy,
       include: {
         emails: {
           select: { openCount: true, lastOpenedAt: true, status: true },

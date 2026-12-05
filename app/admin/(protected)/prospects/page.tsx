@@ -166,6 +166,10 @@ export default function AdminProspectsPage() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [nicheFilter, setNicheFilter] = useState('ALL');
   const [minScore, setMinScore] = useState('0');
+  const [sortBy, setSortBy] = useState<'newest' | 'updated' | 'score' | 'followup' | 'oldest'>('newest');
+  const [datePreset, setDatePreset] = useState<'all' | 'today' | 'yesterday' | '7d' | '30d' | 'custom'>('all');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   const [followUpsDueOnly, setFollowUpsDueOnly] = useState(false);
   const [openedOnly, setOpenedOnly] = useState(false);
   const [showProposal, setShowProposal] = useState(false);
@@ -223,14 +227,38 @@ export default function AdminProspectsPage() {
   });
   const [addError, setAddError] = useState('');
 
+  const resolvePresetDates = (preset: typeof datePreset) => {
+    const now = new Date();
+    const fmt = (d: Date) => d.toISOString().slice(0, 10);
+    if (preset === 'today') return { from: fmt(now), to: fmt(now) };
+    if (preset === 'yesterday') {
+      const y = new Date(now.getTime() - 86400000);
+      return { from: fmt(y), to: fmt(y) };
+    }
+    if (preset === '7d') {
+      const d = new Date(now.getTime() - 6 * 86400000);
+      return { from: fmt(d), to: fmt(now) };
+    }
+    if (preset === '30d') {
+      const d = new Date(now.getTime() - 29 * 86400000);
+      return { from: fmt(d), to: fmt(now) };
+    }
+    if (preset === 'custom') return { from: fromDate, to: toDate };
+    return { from: '', to: '' };
+  };
+
   const loadProspects = useCallback(async () => {
     setLoading(true);
+    const { from, to } = resolvePresetDates(datePreset);
     const params = new URLSearchParams({
       status: statusFilter,
       niche: nicheFilter,
       minScore,
+      sortBy,
       followUpsDue: String(followUpsDueOnly),
     });
+    if (from) params.set('fromDate', from);
+    if (to) params.set('toDate', to);
     if (search.trim()) params.set('search', search.trim());
 
     try {
@@ -243,7 +271,7 @@ export default function AdminProspectsPage() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, nicheFilter, minScore, followUpsDueOnly, search]);
+  }, [statusFilter, nicheFilter, minScore, sortBy, datePreset, fromDate, toDate, followUpsDueOnly, search]);
 
   const loadReminders = useCallback(async () => {
     const res = await fetch('/api/admin/prospects/reminders');
@@ -871,6 +899,10 @@ export default function AdminProspectsPage() {
           <option value="Hospitality">Hospitality</option>
           <option value="Coaching">Coaching</option>
           <option value="Handicraft/Jewellery">Handicraft / Jewellery</option>
+          <option value="Clinic">Clinic</option>
+          <option value="Architecture/Interior">Architecture / Interior</option>
+          <option value="Auto Garage">Auto Garage</option>
+          <option value="Cafe">Cafe</option>
         </select>
         <select
           value={minScore}
@@ -882,6 +914,50 @@ export default function AdminProspectsPage() {
           <option value="65">Tier B+ (65+)</option>
           <option value="50">Tier C+ (50+)</option>
         </select>
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+          title="Sort leads"
+        >
+          <option value="newest">Sort: Newest Added</option>
+          <option value="updated">Sort: Recently Updated</option>
+          <option value="score">Sort: Highest Score</option>
+          <option value="followup">Sort: Next Follow-Up</option>
+          <option value="oldest">Sort: Oldest First</option>
+        </select>
+        <select
+          value={datePreset}
+          onChange={(e) => setDatePreset(e.target.value as typeof datePreset)}
+          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+          title="Filter by date added"
+        >
+          <option value="all">Date: All Time</option>
+          <option value="today">Date: Today</option>
+          <option value="yesterday">Date: Yesterday</option>
+          <option value="7d">Date: Last 7 Days</option>
+          <option value="30d">Date: Last 30 Days</option>
+          <option value="custom">Date: Custom Range</option>
+        </select>
+        {datePreset === 'custom' && (
+          <div className="flex items-center gap-1.5">
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+              className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700"
+              aria-label="From date"
+            />
+            <span className="text-xs text-slate-400">to</span>
+            <input
+              type="date"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+              className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700"
+              aria-label="To date"
+            />
+          </div>
+        )}
         <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700">
           <input
             type="checkbox"
@@ -891,6 +967,25 @@ export default function AdminProspectsPage() {
           />
           Follow-ups due
         </label>
+        {(search || statusFilter !== 'ALL' || nicheFilter !== 'ALL' || minScore !== '0' || datePreset !== 'all' || followUpsDueOnly || openedOnly) && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearch('');
+              setStatusFilter('ALL');
+              setNicheFilter('ALL');
+              setMinScore('0');
+              setDatePreset('all');
+              setFromDate('');
+              setToDate('');
+              setFollowUpsDueOnly(false);
+              setOpenedOnly(false);
+            }}
+            className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+          >
+            Reset
+          </button>
+        )}
       </div>
 
       {/* Table */}
@@ -960,6 +1055,9 @@ export default function AdminProspectsPage() {
                     <td className="px-4 py-3.5 align-top text-xs text-slate-600">
                       <p className="font-medium text-slate-800">{item.niche}</p>
                       <p>{item.location}</p>
+                      <p className="mt-1 font-mono text-[10px] text-slate-400">
+                        Added {new Date(item.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                      </p>
                     </td>
                     <td className="max-w-xs px-4 py-3.5 align-top text-xs text-slate-600">
                       <p className="line-clamp-2">{item.verifiedProblem}</p>
