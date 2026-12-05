@@ -238,7 +238,7 @@ const DAY2_PROSPECTS = [
     notes: 'Rejected: modernized Next.js site.',
   },
   {
-    businessName: 'Shree Om Motors (No Website)',
+    businessName: 'Shree Om Motors',
     officialWebsite: 'https://shreeommotors-jaipur.no-website.local',
     slug: 'shreeommotors',
     niche: 'Auto Garage',
@@ -264,7 +264,7 @@ const DAY2_PROSPECTS = [
     notes: 'Tier A (80/100): High review volume + verified email & phone + no website.',
   },
   {
-    businessName: 'Aunties Cafe (No Website)',
+    businessName: 'Aunties Cafe',
     officialWebsite: 'https://auntiescafe-jaipur.no-website.local',
     slug: 'auntiescafe',
     niche: 'Cafe',
@@ -290,7 +290,7 @@ const DAY2_PROSPECTS = [
     notes: 'No public email; use Open WhatsApp Pitch.',
   },
   {
-    businessName: 'Holy Guacamole! (No Website)',
+    businessName: 'Holy Guacamole!',
     officialWebsite: 'https://holyguacamole-jaipur.no-website.local',
     slug: 'holyguacamole',
     niche: 'Cafe',
@@ -316,7 +316,7 @@ const DAY2_PROSPECTS = [
     notes: 'Two branches -> strong ability to pay.',
   },
   {
-    businessName: 'Chayug Tea Bistro (No Website)',
+    businessName: 'Chayug Tea Bistro',
     officialWebsite: 'https://chayug-jaipur.no-website.local',
     slug: 'chayug',
     niche: 'Cafe',
@@ -353,7 +353,9 @@ async function main() {
       await prisma.prospect.update({
         where: { id: existing.id },
         data: {
+          businessName: item.businessName,
           outreachEmailDraft: item.outreachEmailDraft ?? existing.outreachEmailDraft,
+          outreachFollowUpDraft: item.outreachFollowUpDraft ?? existing.outreachFollowUpDraft,
         },
       });
       console.log(`Updated existing: ${item.businessName} (${normalizedDomain})`);
