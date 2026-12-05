@@ -34,10 +34,11 @@ export function generateDefaultColdEmail(input: {
 }): string {
   const cleanName = cleanBusinessNameForOutreach(input.businessName);
   const link = `https://mohitlakhara.vercel.app/go/${input.trackedSlug}`;
+  const previewUrl = `https://mohitlakhara.vercel.app/preview/${input.trackedSlug}`;
   const budget = input.estimatedBudget && !/unknown|n\/a/i.test(input.estimatedBudget)
     ? input.estimatedBudget
     : 'INR 7,500 - 15,000';
-  return `Subject: Quick mobile check for ${cleanName}\n\nHi ${cleanName} team,\n\nI'm Mohit, a web developer based here in Jaipur. I was checking out ${cleanName} on my phone today and noticed a few quick things worth sharing.\n\nWhat I spotted:\n${input.verifiedProblem || 'Mobile speed and direct WhatsApp enquiry flow can be improved.'}\n\nWhy work with me?\n- I build fast, mobile-first Next.js sites with one-tap WhatsApp enquiry flows.\n- Local Jaipur support with clear ${budget} fixed pricing.\n- Portfolio: ${link}\n\nNext step:\nWant me to send over a quick 3-point breakdown or sample preview? Reply here or WhatsApp me on +91 7850056228.`;
+  return `Subject: Quick mobile preview for ${cleanName}\n\nHi ${cleanName} team,\n\nI'm Mohit, a web developer based here in Jaipur. I was checking out ${cleanName} on my phone today and put together a quick mobile concept for you.\n\nWhat I spotted:\n${input.verifiedProblem || 'Mobile speed and direct WhatsApp enquiry flow can be improved.'}\n\nWhy work with me?\n- I build fast, mobile-first Next.js sites with one-tap WhatsApp enquiry flows.\n- Local Jaipur support with clear ${budget} fixed pricing.\n- Sample preview for ${cleanName}: ${previewUrl}\n- Portfolio: ${link}\n\nNext step:\nTake a look at the mobile preview above and let me know if you'd like to discuss taking something like this live. Reply here or WhatsApp me on +91 7850056228.`;
 }
 
 export function generateDefaultColdDm(input: {
@@ -46,11 +47,11 @@ export function generateDefaultColdDm(input: {
   trackedSlug: string;
 }): string {
   const cleanName = cleanBusinessNameForOutreach(input.businessName);
-  const link = `https://mohitlakhara.vercel.app/go/${input.trackedSlug}`;
+  const previewUrl = `https://mohitlakhara.vercel.app/preview/${input.trackedSlug}`;
   const problemSnippet = (input.verifiedProblem || 'mobile speed and enquiry flow')
     .replace(/\s+/g, ' ')
-    .slice(0, 130);
-  return `Hi ${cleanName} team, I'm Mohit, a web developer here in Jaipur (${link}). I was checking out your page on mobile and noticed: ${problemSnippet}. Happy to share a quick 2-min fix list or sample preview if you'd like!`;
+    .slice(0, 110);
+  return `Hi ${cleanName} team, I'm Mohit, a web developer here in Jaipur. I checked your site on mobile (${problemSnippet}) and mocked up a quick responsive preview for you: ${previewUrl}. Happy to walk you through it if you're open to it!`;
 }
 
 export function generateDefaultFollowUp(input: {

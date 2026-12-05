@@ -1218,30 +1218,59 @@ export default function AdminProspectsPage() {
               </div>
 
               {(selected.links || []).length > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-violet-200 bg-violet-50/50 px-4 py-2.5 text-xs">
-                  <div className="min-w-0">
-                    <span className="font-semibold text-violet-950">Tracked Portfolio Link: </span>
-                    <span className="font-mono text-violet-700">
-                      https://mohitlakhara.vercel.app/go/{selected.links![0].slug}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-violet-700 ring-1 ring-violet-200">
-                      {selected.links![0].clickCount} clicks
-                    </span>
+                <div className="space-y-2 rounded-xl border border-violet-200 bg-violet-50/50 px-4 py-2.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="font-semibold text-violet-950">Sample Preview: </span>
+                      <a
+                        href={`/preview/${selected.links![0].slug}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-mono text-indigo-700 underline"
+                      >
+                        /preview/{selected.links![0].slug}
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
                     <button
                       type="button"
                       onClick={() =>
                         copyText(
-                          'trackedLink',
-                          `https://mohitlakhara.vercel.app/go/${selected.links![0].slug}`
+                          'previewLink',
+                          `https://mohitlakhara.vercel.app/preview/${selected.links![0].slug}`
                         )
                       }
                       className="inline-flex items-center gap-1 font-medium text-indigo-600 hover:underline"
                     >
-                      {copiedKey === 'trackedLink' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                      {copiedKey === 'trackedLink' ? 'Copied' : 'Copy'}
+                      {copiedKey === 'previewLink' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copiedKey === 'previewLink' ? 'Copied' : 'Copy Preview'}
                     </button>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-violet-200/70 pt-2">
+                    <div className="min-w-0">
+                      <span className="font-semibold text-violet-950">Tracked Portfolio Link: </span>
+                      <span className="font-mono text-violet-700">
+                        https://mohitlakhara.vercel.app/go/{selected.links![0].slug}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-violet-700 ring-1 ring-violet-200">
+                        {selected.links![0].clickCount} clicks
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyText(
+                            'trackedLink',
+                            `https://mohitlakhara.vercel.app/go/${selected.links![0].slug}`
+                          )
+                        }
+                        className="inline-flex items-center gap-1 font-medium text-indigo-600 hover:underline"
+                      >
+                        {copiedKey === 'trackedLink' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                        {copiedKey === 'trackedLink' ? 'Copied' : 'Copy'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
