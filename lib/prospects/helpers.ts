@@ -93,5 +93,5 @@ Offer: ${prospect.serviceOffer || 'Mobile-first website redesign & enquiry flow'
 6. OPTIONAL ONGOING MAINTENANCE
 Monthly care plan available after launch for updates, new pages, and performance checks.
 
-Contact: mohitlakhara78500@gmail.com | Portfolio: https://mohitlakhara.vercel.app`;
+Contact: +91 7850056228 | mohitlakhara78500@gmail.com | Portfolio: https://mohitlakhara.vercel.app`;
 }

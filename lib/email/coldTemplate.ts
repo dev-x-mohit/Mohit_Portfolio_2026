@@ -61,7 +61,7 @@ export function renderColdOutreachHtml(input: {
   <div style="max-width:600px;margin:0;padding:0;">
     ${bodyHtml}
     <div style="margin-top:16px;padding-top:10px;border-top:1px solid #e5e7eb;font-size:12px;line-height:1.5;color:#4b5563;">
-      <strong style="color:#111827;">Mohit Lakhara</strong> &mdash; Full Stack Developer &middot; Jaipur, India<br />
+      <strong style="color:#111827;">Mohit Lakhara</strong> &mdash; Full Stack Developer &middot; Jaipur, India &middot; <a href="tel:+917850056228" style="color:#1155cc;text-decoration:none;">+91 7850056228</a><br />
       <a href="https://mohitlakhara.vercel.app" style="color:#1155cc;text-decoration:underline;">Portfolio</a> &middot;
       <a href="https://linkedin.com/in/dev-x-mohit" style="color:#1155cc;text-decoration:underline;">LinkedIn</a> &middot;
       <a href="https://github.com/dev-x-mohit" style="color:#1155cc;text-decoration:underline;">GitHub</a>

@@ -25,7 +25,7 @@ const DAY2_PROSPECTS = [
     estimatedHours: '12-18 hrs',
     status: 'Ready for Approval',
     outreachEmailDraft:
-      "Subject: Security warning (SSL error) on theskinn.in\n\nHi team,\n\nI'm Mohit, a full-stack developer based here in Jaipur. I tried opening theskinn.in on my phone today and browsers are blocking the site with an SSL certificate warning (ERR_CERT_AUTHORITY_INVALID).\n\nWhat I spotted:\n1. Visitors see a \"Your connection is not private\" warning instead of your clinic page.\n2. Most patients looking for skin treatments in Vaishali Nagar bounce right away when they see that screen.\n\nWhy work with me?\n- I can fix the SSL/hosting setup and build a clean, fast mobile clinic page with one-tap WhatsApp appointment booking.\n- Local Jaipur support with clear INR 7,500-12,000 fixed pricing and quick 1-week turnaround.\n- Portfolio: https://mohitlakhara.vercel.app/go/theskinn\n\nNext step:\nWant me to share a quick screenshot of the exact SSL error and how we can fix it today? Reply here or reach me at +91 or https://mohitlakhara.vercel.app/contact",
+      "Subject: Security warning (SSL error) on theskinn.in\n\nHi team,\n\nI'm Mohit, a full-stack developer based here in Jaipur. I tried opening theskinn.in on my phone today and browsers are blocking the site with an SSL certificate warning (ERR_CERT_AUTHORITY_INVALID).\n\nWhat I spotted:\n1. Visitors see a \"Your connection is not private\" warning instead of your clinic page.\n2. Most patients looking for skin treatments in Vaishali Nagar bounce right away when they see that screen.\n\nWhy work with me?\n- I can fix the SSL/hosting setup and build a clean, fast mobile clinic page with one-tap WhatsApp appointment booking.\n- Local Jaipur support with clear INR 7,500-12,000 fixed pricing and quick 1-week turnaround.\n- Portfolio: https://mohitlakhara.vercel.app/go/theskinn\n\nNext step:\nWant me to share a quick screenshot of the exact SSL error and how we can fix it today? Reply here or call/WhatsApp +91 7850056228",
     outreachFollowUpDraft:
       "Hi team,\n\nJust following up on theskinn.in. I checked again today and the SSL security warning is still blocking visitors on mobile. Happy to help get that cleared up quickly if you haven't fixed it yet. Let me know!\n\nBest,\nMohit",
     nextAction: 'Approve & send email to theskinnclinic12@gmail.com or WhatsApp +91-7302401219.',
@@ -350,7 +350,13 @@ async function main() {
 
     const existing = await prisma.prospect.findUnique({ where: { normalizedDomain } });
     if (existing) {
-      console.log(`Skipped existing: ${item.businessName} (${normalizedDomain})`);
+      await prisma.prospect.update({
+        where: { id: existing.id },
+        data: {
+          outreachEmailDraft: item.outreachEmailDraft ?? existing.outreachEmailDraft,
+        },
+      });
+      console.log(`Updated existing: ${item.businessName} (${normalizedDomain})`);
       continue;
     }
 

@@ -14,6 +14,7 @@
 | **Location** | Jaipur, Rajasthan, India (`IST` / `Asia/Kolkata`, `26.91° N, 75.79° E`) |
 | **Availability** | Open for freelance projects, full-time roles, and collaborations |
 | **Email** | [dev@mohitlakhara.pro](mailto:dev@mohitlakhara.pro) |
+| **Phone / WhatsApp** | [+91 7850056228](tel:+917850056228) |
 | **Portfolio** | [https://mohitlakhara.vercel.app/](https://mohitlakhara.vercel.app/) |
 | **GitHub** | [https://github.com/dev-x-mohit](https://github.com/dev-x-mohit) |
 | **LinkedIn** | [https://linkedin.com/in/dev-x-mohit](https://linkedin.com/in/dev-x-mohit) |
