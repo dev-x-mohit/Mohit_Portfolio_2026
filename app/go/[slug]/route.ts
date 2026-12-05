@@ -1,5 +1,8 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { getAdminSession } from '@/lib/auth/session';
+import { ingestAnalyticsBatch } from '@/lib/analytics/ingest';
 
 export async function GET(
   request: Request,
@@ -9,6 +12,7 @@ export async function GET(
   const cleanSlug = slug.trim().toLowerCase();
 
   let targetPath = '/';
+  let channel = 'outreach';
 
   if (cleanSlug) {
     try {
@@ -18,6 +22,7 @@ export async function GET(
           id: true,
           prospectId: true,
           targetPath: true,
+          channel: true,
           clickCount: true,
           firstClickedAt: true,
         },
@@ -25,6 +30,7 @@ export async function GET(
 
       if (link) {
         targetPath = link.targetPath.startsWith('/') ? link.targetPath : '/';
+        channel = link.channel || 'outreach';
         const now = new Date();
         await prisma.prospectLink.update({
           where: { id: link.id },
@@ -43,6 +49,46 @@ export async function GET(
             summary: `Clicked tracked link /go/${cleanSlug} (→ ${targetPath})`,
           },
         });
+
+        const admin = await getAdminSession();
+        const uid = crypto.randomUUID().slice(0, 12);
+        await ingestAnalyticsBatch(
+          {
+            sessionId: `go_${cleanSlug}_${uid}`,
+            visitorToken: `prospect_${link.prospectId}`,
+            isReturning: link.clickCount > 0,
+            landingPage: targetPath,
+            utmSource: 'outreach',
+            utmMedium: channel,
+            utmCampaign: 'client_acquisition',
+            utmContent: cleanSlug,
+            dntEnabled: false,
+            consentGranted: true,
+            events: [
+              {
+                eventId: `go_start_${uid}`,
+                name: 'session_start',
+                path: targetPath,
+                ctaId: `outreach_${cleanSlug}`,
+                metadata: {
+                  slug: cleanSlug,
+                  prospectId: link.prospectId,
+                },
+              },
+              {
+                eventId: `go_view_${uid}`,
+                name: 'page_view',
+                path: targetPath,
+                ctaId: `outreach_${cleanSlug}`,
+              },
+            ],
+          },
+          {
+            userAgent: request.headers.get('user-agent') || '',
+            siteHost: request.headers.get('host') || undefined,
+            isAdminSession: Boolean(admin),
+          }
+        );
       }
     } catch {
       // Never block redirect on tracking error
@@ -50,5 +96,11 @@ export async function GET(
   }
 
   const dest = new URL(targetPath, request.url);
+  if (cleanSlug) {
+    dest.searchParams.set('utm_source', 'outreach');
+    dest.searchParams.set('utm_medium', channel);
+    dest.searchParams.set('utm_campaign', 'client_acquisition');
+    dest.searchParams.set('utm_content', cleanSlug);
+  }
   return NextResponse.redirect(dest, 307);
 }
