@@ -65,6 +65,35 @@ export function generateDefaultFollowUp(input: {
   return `Hi ${cleanName} team,\n\nJust checking if you saw my earlier note (${snippet}). Happy to send a quick 3-point checklist if useful. Let me know!\n\nBest,\nMohit (+91 7850056228)`;
 }
 
+export function generateAgencyPartnerEmail(input: {
+  agencyName: string;
+  agencyFocus: string;
+  trackedSlug: string;
+  recipientFirstName?: string;
+}): string {
+  const cleanName = cleanBusinessNameForOutreach(input.agencyName);
+  const greeting = input.recipientFirstName ? `Hi ${input.recipientFirstName},` : `Hi ${cleanName} team,`;
+  const portfolioLink = `https://mohitlakhara.vercel.app/go/${input.trackedSlug}`;
+  return `Subject: White-label Next.js & frontend dev overflow for ${cleanName}\n\n${greeting}\n\nI'm Mohit, a Full-Stack & Next.js engineer based here in Jaipur. I've been following ${cleanName}'s work in ${input.agencyFocus} and wanted to introduce myself as a reliable local engineering partner for overflow client builds.\n\nHow I help agencies ship faster:\n- Pixel-accurate Figma-to-Next.js / React websites and fast ad landing pages (4–7 day turnaround).\n- Clean white-label delivery (I work silently under your brand, or join client calls as your tech lead).\n- Fixed per-project pricing (INR 15,000 - 40,000) or monthly overflow support.\n- Portfolio & recent live builds: ${portfolioLink}\n\nNext step:\nIf you ever have design/campaign overflow or a client needing a fast Next.js build, happy to share 3–4 live client demos and keep a slot open. Reply here or WhatsApp me on +91 7850056228.\n\nBest,\nMohit Lakhara`;
+}
+
+export function generateAgencyPartnerDm(input: {
+  agencyName: string;
+  agencyFocus: string;
+  trackedSlug: string;
+}): string {
+  const cleanName = cleanBusinessNameForOutreach(input.agencyName);
+  const portfolioLink = `https://mohitlakhara.vercel.app/go/${input.trackedSlug}`;
+  return `Hi ${cleanName} team! I'm Mohit, a Next.js & UI engineer in Jaipur. I partner with ${input.agencyFocus} agencies on white-label landing pages, Figma-to-Next.js builds, and custom web apps (4–7 day turnaround). Portfolio: ${portfolioLink} — let me know if you ever need reliable dev overflow!`;
+}
+
+export function generateAgencyPartnerFollowUp(input: {
+  agencyName: string;
+}): string {
+  const cleanName = cleanBusinessNameForOutreach(input.agencyName);
+  return `Hi ${cleanName} team,\n\nQuick follow-up on my note about white-label Next.js / frontend dev overflow. Even if you're set right now, feel free to keep my contact (+91 7850056228) handy for upcoming client sprints.\n\nBest,\nMohit`;
+}
+
 export function formatWhatsAppPitch(input: {
   businessName: string;
   outreachDmDraft?: string | null;

@@ -107,6 +107,12 @@ export interface AboutData {
     filename: string;
     meta: string;
   };
+  cv: {
+    label: string;
+    href: string;
+    filename: string;
+    meta: string;
+  };
   contacts: {
     eyebrow: string;
     headlinePrefix: string;
@@ -386,7 +392,13 @@ export const ABOUT_DATA: AboutData = {
     label: 'Resume ↓',
     href: '/resume.pdf',
     filename: 'Mohit_Lakhara_Resume.pdf',
-    meta: 'PDF · 148 KB',
+    meta: 'PDF · 109 KB',
+  },
+  cv: {
+    label: 'CV ↓',
+    href: '/cv.pdf',
+    filename: 'Mohit_Lakhara_CV.pdf',
+    meta: 'PDF · 119 KB',
   },
   contacts: {
     eyebrow: '06 — CONTACT',

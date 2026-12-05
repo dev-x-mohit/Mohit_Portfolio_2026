@@ -107,7 +107,10 @@ export default function PortfolioTracker() {
       if (!anchor) return;
 
       const href = anchor.getAttribute('href') || '';
-      const isDownload = anchor.hasAttribute('download') || href.includes('resume.pdf');
+      const isDownload =
+        anchor.hasAttribute('download') ||
+        href.includes('resume.pdf') ||
+        href.includes('cv.pdf');
 
       if (isDownload) {
         analytics.track('resume_download', {

@@ -350,6 +350,17 @@ export default function AboutStarMap() {
                 <span>{ABOUT_DATA.resume.label}</span>
               </a>
             </MagneticButton>
+
+            <MagneticButton>
+              <a
+                href={ABOUT_DATA.cv.href}
+                download={ABOUT_DATA.cv.filename}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#FFAA91]/30 bg-[#090D22]/80 px-5 py-2 font-mono text-xs tracking-wider text-[#EAE9FF] backdrop-blur-md transition-all hover:border-[#FFAA91] hover:text-[#FFAA91]"
+              >
+                <Download className="h-3.5 w-3.5 text-[#FFAA91]" aria-hidden="true" />
+                <span>{ABOUT_DATA.cv.label}</span>
+              </a>
+            </MagneticButton>
           </StaggerReveal>
         </div>
 

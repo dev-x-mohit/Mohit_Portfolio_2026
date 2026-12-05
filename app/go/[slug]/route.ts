@@ -29,7 +29,13 @@ export async function GET(
       });
 
       if (link) {
-        targetPath = link.targetPath.startsWith('/') ? link.targetPath : '/';
+        const isExternal =
+          link.targetPath.startsWith('https://') || link.targetPath.startsWith('http://');
+        targetPath = isExternal
+          ? link.targetPath
+          : link.targetPath.startsWith('/')
+            ? link.targetPath
+            : '/';
         channel = link.channel || 'outreach';
         const now = new Date();
         await prisma.prospectLink.update({
@@ -95,7 +101,10 @@ export async function GET(
     }
   }
 
-  const dest = new URL(targetPath, request.url);
+  const dest =
+    targetPath.startsWith('https://') || targetPath.startsWith('http://')
+      ? new URL(targetPath)
+      : new URL(targetPath, request.url);
   if (cleanSlug) {
     dest.searchParams.set('utm_source', 'outreach');
     dest.searchParams.set('utm_medium', channel);

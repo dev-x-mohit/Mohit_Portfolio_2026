@@ -152,6 +152,12 @@ function scoreBadge(score: number) {
   return 'bg-slate-100 text-slate-500 border-slate-200';
 }
 
+function buildWhatsAppDirectHref(contactRoute: string, message: string): string {
+  const waPhone = extractPhoneForWhatsApp(contactRoute);
+  const encoded = encodeURIComponent(message);
+  return waPhone ? `https://wa.me/${waPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+}
+
 export default function AdminProspectsPage() {
   const [items, setItems] = useState<ProspectItem[]>([]);
   const [stats, setStats] = useState<PipelineStats>({
@@ -1188,25 +1194,26 @@ export default function AdminProspectsPage() {
 
               {/* Quick Actions: WhatsApp & Proposal Generator */}
               <div className="flex flex-wrap gap-2">
-                {extractPhoneForWhatsApp(selected.publicContactRoute) && (
-                  <a
-                    href={`https://wa.me/${extractPhoneForWhatsApp(selected.publicContactRoute)}?text=${encodeURIComponent(
-                      formatWhatsAppPitch({
-                        businessName: selected.businessName,
-                        outreachDmDraft: selected.outreachDmDraft,
-                        outreachEmailDraft: selected.outreachEmailDraft,
-                        verifiedProblem: selected.verifiedProblem,
-                        trackedSlug: selected.links?.[0]?.slug,
-                      })
-                    )}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5" />
-                    Open WhatsApp Pitch
-                  </a>
-                )}
+                <a
+                  href={buildWhatsAppDirectHref(
+                    selected.publicContactRoute,
+                    formatWhatsAppPitch({
+                      businessName: selected.businessName,
+                      outreachDmDraft: selected.outreachDmDraft,
+                      outreachEmailDraft: selected.outreachEmailDraft,
+                      verifiedProblem: selected.verifiedProblem,
+                      trackedSlug: selected.links?.[0]?.slug,
+                    })
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  {extractPhoneForWhatsApp(selected.publicContactRoute)
+                    ? 'Open WhatsApp Pitch'
+                    : 'Direct WhatsApp'}
+                </a>
                 <button
                   type="button"
                   onClick={() => setShowProposal((prev) => !prev)}
@@ -1302,18 +1309,32 @@ export default function AdminProspectsPage() {
                   <h3 className="text-sm font-semibold text-indigo-950">Outreach Drafts</h3>
                   {selected.outreachDmDraft && (
                     <div className="rounded-lg bg-white p-3 ring-1 ring-emerald-200">
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-emerald-800">
                           Cold DM (WhatsApp / IG / LinkedIn)
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => copyText('dm', selected.outreachDmDraft || '')}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
-                        >
-                          {copiedKey === 'dm' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                          {copiedKey === 'dm' ? 'Copied' : 'Copy'}
-                        </button>
+                        <div className="flex items-center gap-3">
+                          <a
+                            href={buildWhatsAppDirectHref(
+                              selected.publicContactRoute,
+                              selected.outreachDmDraft || ''
+                            )}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700"
+                          >
+                            <MessageCircle className="h-3 w-3" />
+                            WhatsApp
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => copyText('dm', selected.outreachDmDraft || '')}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                          >
+                            {copiedKey === 'dm' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                            {copiedKey === 'dm' ? 'Copied' : 'Copy'}
+                          </button>
+                        </div>
                       </div>
                       <p className="mt-1.5 whitespace-pre-wrap text-xs text-slate-700">
                         {selected.outreachDmDraft}
@@ -1567,6 +1588,27 @@ export default function AdminProspectsPage() {
                     <Send className="h-3.5 w-3.5" />
                     Log
                   </button>
+                  {contactChannel === 'whatsapp' && (
+                    <a
+                      href={buildWhatsAppDirectHref(
+                        selected.publicContactRoute,
+                        contactSummary.trim() ||
+                          formatWhatsAppPitch({
+                            businessName: selected.businessName,
+                            outreachDmDraft: selected.outreachDmDraft,
+                            outreachEmailDraft: selected.outreachEmailDraft,
+                            verifiedProblem: selected.verifiedProblem,
+                            trackedSlug: selected.links?.[0]?.slug,
+                          })
+                      )}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      Send on WhatsApp
+                    </a>
+                  )}
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {[

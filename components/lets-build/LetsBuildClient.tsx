@@ -606,6 +606,19 @@ export default function LetsBuild() {
           </span>
 
           <a
+            href={LETS_BUILD_DATA.links.cvUrl}
+            download={LETS_BUILD_DATA.links.cvFilename}
+            className="lb__link"
+            onClick={handleResumeClick}
+          >
+            CV ↓
+          </a>
+
+          <span className="lb__link-dot" aria-hidden="true">
+            ·
+          </span>
+
+          <a
             href={LETS_BUILD_DATA.links.githubUrl}
             target="_blank"
             rel="noopener noreferrer"

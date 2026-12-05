@@ -333,6 +333,8 @@ const DAY2_PROSPECTS = [
     confidence: 'Low-Medium',
     estimatedHours: '10-14 hrs',
     status: 'Qualified',
+    outreachDmDraft:
+      "Hi Chayug team,\n\nI'm Mohit, a web developer based here in Jaipur. I've seen your Amrapali Circle spot around Vaishali Nagar and love the vibe, though I couldn't find an official website for your menu or table bookings on Google.\n\nI build fast mobile menu and WhatsApp reservation pages for local cafes (usually around INR 6,000-10,000, ready in a few days). Here's my work: https://mohitlakhara.vercel.app/go/chayug\n\nWant me to put together a quick 1-page sample for Chayug so you can see how it looks? No pressure at all.\n\nBest,\nMohit (+91 7850056228)",
     nextAction: 'DM @chayug on Instagram or grab phone number from Google Maps.',
     notes: 'Aesthetic brand fit.',
   },
@@ -355,6 +357,7 @@ async function main() {
         data: {
           businessName: item.businessName,
           outreachEmailDraft: item.outreachEmailDraft ?? existing.outreachEmailDraft,
+          outreachDmDraft: ('outreachDmDraft' in item && item.outreachDmDraft) ? item.outreachDmDraft : existing.outreachDmDraft,
           outreachFollowUpDraft: item.outreachFollowUpDraft ?? existing.outreachFollowUpDraft,
         },
       });

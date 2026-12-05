@@ -16,6 +16,8 @@ export interface LetsBuildData {
     email: string;
     resumeUrl: string;
     resumeFilename: string;
+    cvUrl: string;
+    cvFilename: string;
     githubUrl: string;
     linkedinUrl: string;
   };
@@ -45,6 +47,8 @@ export const LETS_BUILD_DATA: LetsBuildData = {
     email: 'dev@mohitlakhara.pro',
     resumeUrl: '/resume.pdf',
     resumeFilename: 'Mohit_Lakhara_Resume.pdf',
+    cvUrl: '/cv.pdf',
+    cvFilename: 'Mohit_Lakhara_CV.pdf',
     githubUrl: 'https://github.com/dev-x-mohit',
     linkedinUrl: 'https://linkedin.com/in/dev-x-mohit',
   },

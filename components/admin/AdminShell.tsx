@@ -6,6 +6,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   Activity,
   BarChart3,
+  Briefcase,
+  CalendarDays,
+  Flame,
   Inbox,
   LayoutDashboard,
   LogOut,
@@ -34,6 +37,9 @@ const NAV_ITEMS = [
   { href: '/admin/analytics', label: 'Analytics & Funnels', icon: BarChart3 },
   { href: '/admin/leads', label: 'Leads CRM', icon: Inbox },
   { href: '/admin/prospects', label: 'Client Pipeline', icon: Target },
+  { href: '/admin/calendar', label: 'Day Tracker & Calendar', icon: CalendarDays },
+  { href: '/admin/radar', label: 'Hot Leads & Health', icon: Flame },
+  { href: '/admin/deals', label: 'Deals & Retainers', icon: Briefcase },
   { href: '/admin/automations', label: 'Automations', icon: Workflow },
   { href: '/admin/settings', label: 'Settings & Privacy', icon: Settings },
 ];
