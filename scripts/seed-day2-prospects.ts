@@ -237,12 +237,116 @@ const DAY2_PROSPECTS = [
     nextAction: 'None - already on Next.js.',
     notes: 'Rejected: modernized Next.js site.',
   },
+  {
+    businessName: 'Shree Om Motors (No Website)',
+    officialWebsite: 'https://shreeommotors-jaipur.no-website.local',
+    slug: 'shreeommotors',
+    niche: 'Auto Garage',
+    location: 'Vaishali Nagar, Jaipur',
+    evidenceDate: '2026-12-05',
+    verifiedProblem:
+      'No official website despite 4.7/5 rating across 100+ customer reviews (relies only on Justdial/Service Bazzar directories).',
+    decisionMaker: 'UNKNOWN',
+    publicContactRoute: 'shreeommotorsjpr@gmail.com | +91 9314011008',
+    contactVerificationStatus: 'Verified on Local Directories',
+    serviceOffer: 'Fast 1-page garage website + Google Maps + WhatsApp service & estimate booking',
+    leadScore: 80,
+    scoreBreakdown: { fit: 18, problem: 18, timing: 11, pay: 13, dm: 6, feasibility: 10, repeat: 4 },
+    estimatedBudget: 'INR 7,500 - 12,000',
+    confidence: 'Medium-High',
+    estimatedHours: '12-16 hrs',
+    status: 'Ready for Approval',
+    outreachEmailDraft:
+      "Subject: Quick website idea for Shree Om Motors (4.7★ reviews in Vaishali Nagar)\n\nHi Shree Om Motors team,\n\nI'm Mohit, a full-stack web developer based in Jaipur. I noticed you have 4.7/5 ratings across 100+ reviews in Vaishali Nagar, but no official website of your own yet.\n\nWhat I spotted:\n1. Car owners searching \"car service Vaishali Nagar\" on Google see aggregator directories instead of your own direct page.\n2. Having your own fast site with your services, location map, reviews, and a 1-tap WhatsApp quote button brings direct customers without middleman leads.\n\nWhy work with me?\n- I build fast Next.js sites with direct WhatsApp booking for INR 7,500-12,000 fixed scope (1-week delivery).\n- Portfolio: https://mohitlakhara.vercel.app/go/shreeommotors\n\nNext step:\nIf you'd like, I can build a quick 1-page sample preview for Shree Om Motors so you can see how it looks before deciding. Reply here or WhatsApp me!",
+    outreachFollowUpDraft:
+      "Hi team,\n\nJust following up on my note about setting up a clean website for Shree Om Motors. With 100+ great reviews, having your own Google-searchable page with a WhatsApp quote button is an easy win. Let me know if you'd like to see a quick sample!\n\nBest,\nMohit",
+    nextAction: 'Approve & send email to shreeommotorsjpr@gmail.com or WhatsApp +91 9314011008.',
+    notes: 'Tier A (80/100): High review volume + verified email & phone + no website.',
+  },
+  {
+    businessName: 'Aunties Cafe (No Website)',
+    officialWebsite: 'https://auntiescafe-jaipur.no-website.local',
+    slug: 'auntiescafe',
+    niche: 'Cafe',
+    location: 'C-Scheme, Jaipur',
+    evidenceDate: '2026-12-05',
+    verifiedProblem:
+      'Long-standing C-Scheme cafe favorite with no official website (relies only on food aggregators & Justdial).',
+    decisionMaker: 'UNKNOWN',
+    publicContactRoute: '+91 98280 11184 (verified phone; no public email)',
+    contactVerificationStatus: 'Phone Verified on Directory',
+    serviceOffer: 'Mobile-first digital menu, location & WhatsApp table/takeaway order page',
+    leadScore: 73,
+    scoreBreakdown: { fit: 17, problem: 16, timing: 10, pay: 11, dm: 5, feasibility: 10, repeat: 4 },
+    estimatedBudget: 'INR 6,000 - 10,000',
+    confidence: 'Medium',
+    estimatedHours: '10-14 hrs',
+    status: 'Ready for Approval',
+    outreachEmailDraft:
+      "Hi Aunties Cafe team, I'm Mohit, a web developer in Jaipur (https://mohitlakhara.vercel.app/go/auntiescafe). Aunties Cafe is a C-Scheme favorite, though you don't have your own official website yet—only aggregator listings. I build fast mobile menu + WhatsApp takeaway/table-booking sites for INR 6,000-10,000 so local customers can find your menu and message you directly without Zomato/Swiggy commissions. Would you like to see a quick sample layout?",
+    outreachFollowUpDraft:
+      "Hi team, just following up on a quick digital menu & WhatsApp order page for Aunties Cafe. Happy to share a 1-page sample if useful!",
+    nextAction: 'Send WhatsApp pitch to +91 98280 11184.',
+    notes: 'No public email; use Open WhatsApp Pitch.',
+  },
+  {
+    businessName: 'Holy Guacamole! (No Website)',
+    officialWebsite: 'https://holyguacamole-jaipur.no-website.local',
+    slug: 'holyguacamole',
+    niche: 'Cafe',
+    location: 'Vaishali Nagar & C-Scheme, Jaipur',
+    evidenceDate: '2026-12-05',
+    verifiedProblem:
+      'Popular multi-branch cafe (Vaishali Nagar & C-Scheme) with no official website (managed only via Zomato/Swiggy/Magicpin).',
+    decisionMaker: 'UNKNOWN',
+    publicContactRoute: '+91 97993 92269 (verified phone; no public email)',
+    contactVerificationStatus: 'Phone Verified on Directory',
+    serviceOffer: 'Multi-branch cafe showcase + QR/mobile menu + WhatsApp table reservation',
+    leadScore: 72,
+    scoreBreakdown: { fit: 17, problem: 16, timing: 10, pay: 11, dm: 5, feasibility: 9, repeat: 4 },
+    estimatedBudget: 'INR 7,500 - 12,000',
+    confidence: 'Medium',
+    estimatedHours: '12-16 hrs',
+    status: 'Ready for Approval',
+    outreachEmailDraft:
+      "Hi Holy Guacamole team, I'm Mohit, a web developer here in Jaipur (https://mohitlakhara.vercel.app/go/holyguacamole). I noticed you have branches in both Vaishali Nagar and C-Scheme, but no official website of your own yet. A fast mobile site with your menu, both branch locations, and a 1-tap WhatsApp table booking button helps capture direct diners without aggregator fees (INR 7,500-12,000 fixed scope). Want to see a quick sample?",
+    outreachFollowUpDraft:
+      "Hi team, just checking if you'd like to see a quick 1-page website sample for Holy Guacamole's Vaishali Nagar & C-Scheme branches.",
+    nextAction: 'Send WhatsApp pitch to +91 97993 92269.',
+    notes: 'Two branches -> strong ability to pay.',
+  },
+  {
+    businessName: 'Chayug Tea Bistro (No Website)',
+    officialWebsite: 'https://chayug-jaipur.no-website.local',
+    slug: 'chayug',
+    niche: 'Cafe',
+    location: 'Vaishali Nagar, Jaipur',
+    evidenceDate: '2026-12-05',
+    verifiedProblem: 'Popular Amrapali Circle tea bistro with no official website (Instagram/listings only).',
+    decisionMaker: 'UNKNOWN',
+    publicContactRoute: 'Instagram @chayug (phone/email pending verification)',
+    contactVerificationStatus: 'Instagram Verified; Phone Pending',
+    serviceOffer: 'Aesthetic tea bistro menu + WhatsApp reservation & catering enquiry page',
+    leadScore: 66,
+    scoreBreakdown: { fit: 16, problem: 15, timing: 9, pay: 10, dm: 4, feasibility: 9, repeat: 3 },
+    estimatedBudget: 'INR 6,000 - 10,000',
+    confidence: 'Low-Medium',
+    estimatedHours: '10-14 hrs',
+    status: 'Qualified',
+    nextAction: 'DM @chayug on Instagram or grab phone number from Google Maps.',
+    notes: 'Aesthetic brand fit.',
+  },
 ];
 
 async function main() {
+  // Clean up earlier nowebsite* pseudo-domains if present
+  await prisma.prospect.deleteMany({
+    where: { normalizedDomain: { startsWith: 'no-website.' } },
+  });
+
   for (const item of DAY2_PROSPECTS) {
     const normalizedDomain = normalizeDomain(item.officialWebsite);
-    const slug = makeBrandSlug(normalizedDomain);
+    const slug = ('slug' in item && item.slug) ? item.slug : makeBrandSlug(normalizedDomain);
 
     const existing = await prisma.prospect.findUnique({ where: { normalizedDomain } });
     if (existing) {
