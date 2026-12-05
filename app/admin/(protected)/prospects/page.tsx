@@ -206,7 +206,7 @@ export default function AdminProspectsPage() {
   const [editContactRoute, setEditContactRoute] = useState('');
 
   // Log contact form
-  const [contactChannel, setContactChannel] = useState<'email' | 'whatsapp' | 'linkedin' | 'call' | 'in_person'>('email');
+  const [contactChannel, setContactChannel] = useState<'email' | 'whatsapp' | 'instagram' | 'linkedin' | 'x' | 'facebook' | 'call' | 'in_person' | 'other'>('email');
   const [contactSummary, setContactSummary] = useState('');
   const [markContacted, setMarkContacted] = useState(true);
 
@@ -1499,9 +1499,13 @@ export default function AdminProspectsPage() {
                   >
                     <option value="email">Email</option>
                     <option value="whatsapp">WhatsApp</option>
+                    <option value="instagram">Instagram</option>
                     <option value="linkedin">LinkedIn</option>
+                    <option value="x">X (Twitter)</option>
+                    <option value="facebook">Facebook</option>
                     <option value="call">Phone Call</option>
                     <option value="in_person">In Person</option>
+                    <option value="other">Other</option>
                   </select>
                   <input
                     type="text"
@@ -1510,13 +1514,19 @@ export default function AdminProspectsPage() {
                     placeholder={
                       contactChannel === 'whatsapp'
                         ? 'e.g., Sent WhatsApp pitch to +91...'
-                        : contactChannel === 'linkedin'
-                          ? 'e.g., Sent LinkedIn / Instagram DM...'
-                          : contactChannel === 'call'
-                            ? 'e.g., Called and spoke with owner...'
-                            : contactChannel === 'in_person'
-                              ? 'e.g., Visited office / met founder...'
-                              : 'e.g., Sent initial email to info@...'
+                        : contactChannel === 'instagram'
+                          ? 'e.g., Sent Instagram DM to @handle...'
+                          : contactChannel === 'linkedin'
+                            ? 'e.g., Sent LinkedIn message...'
+                            : contactChannel === 'x'
+                              ? 'e.g., Sent X (Twitter) DM...'
+                              : contactChannel === 'facebook'
+                                ? 'e.g., Messaged Facebook page...'
+                                : contactChannel === 'call'
+                                  ? 'e.g., Called and spoke with owner...'
+                                  : contactChannel === 'in_person'
+                                    ? 'e.g., Visited office / met founder...'
+                                    : 'e.g., Sent initial outreach...'
                     }
                     className="min-w-[180px] flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-900"
                   />
@@ -1533,11 +1543,17 @@ export default function AdminProspectsPage() {
                   {[
                     contactChannel === 'whatsapp'
                       ? 'Sent WhatsApp Cold DM'
-                      : contactChannel === 'linkedin'
-                        ? 'Sent LinkedIn/IG Cold DM'
-                        : contactChannel === 'call'
-                          ? 'Called — pitched website upgrade'
-                          : 'Sent initial outreach',
+                      : contactChannel === 'instagram'
+                        ? 'Sent Instagram Cold DM'
+                        : contactChannel === 'linkedin'
+                          ? 'Sent LinkedIn Cold DM'
+                          : contactChannel === 'x'
+                            ? 'Sent X Cold DM'
+                            : contactChannel === 'facebook'
+                              ? 'Sent Facebook Page DM'
+                              : contactChannel === 'call'
+                                ? 'Called — pitched website upgrade'
+                                : 'Sent initial outreach',
                     'Sent follow-up',
                     'No response yet',
                     'Replied — interested in sample',

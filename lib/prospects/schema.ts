@@ -74,7 +74,7 @@ export const updateProspectSchema = z.object({
   notes: z.string().trim().max(5000).optional(),
   logContact: z
     .object({
-      channel: z.enum(['email', 'whatsapp', 'linkedin', 'call', 'in_person']),
+      channel: z.enum(['email', 'whatsapp', 'instagram', 'linkedin', 'x', 'facebook', 'call', 'in_person', 'other']),
       summary: z.string().trim().min(1).max(1000),
       markContacted: z.boolean().optional(),
     })
