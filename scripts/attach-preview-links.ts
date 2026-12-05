@@ -5,14 +5,17 @@ import { cleanBusinessNameForOutreach, makeBrandSlug } from '../lib/prospects/he
 const prisma = new PrismaClient();
 
 async function main() {
-  const nonContacted = await prisma.prospect.findMany({
+  const targets = await prisma.prospect.findMany({
     where: {
-      status: { in: ['Discovered', 'Researching', 'Qualified', 'Ready for Approval'] },
+      OR: [
+        { status: { in: ['Discovered', 'Researching', 'Qualified', 'Ready for Approval'] } },
+        { evidenceDate: '2026-12-05', status: { not: 'Rejected' } },
+      ],
     },
     include: { links: { take: 1 } },
   });
 
-  for (const p of nonContacted) {
+  for (const p of targets) {
     let slug = p.links[0]?.slug;
     if (!slug) {
       slug = makeBrandSlug(p.normalizedDomain);
