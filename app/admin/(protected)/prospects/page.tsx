@@ -1507,8 +1507,18 @@ export default function AdminProspectsPage() {
                     type="text"
                     value={contactSummary}
                     onChange={(e) => setContactSummary(e.target.value)}
-                    placeholder="e.g., Sent initial email to info@..."
-                    className="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-900"
+                    placeholder={
+                      contactChannel === 'whatsapp'
+                        ? 'e.g., Sent WhatsApp pitch to +91...'
+                        : contactChannel === 'linkedin'
+                          ? 'e.g., Sent LinkedIn / Instagram DM...'
+                          : contactChannel === 'call'
+                            ? 'e.g., Called and spoke with owner...'
+                            : contactChannel === 'in_person'
+                              ? 'e.g., Visited office / met founder...'
+                              : 'e.g., Sent initial email to info@...'
+                    }
+                    className="min-w-[180px] flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-900"
                   />
                   <button
                     type="submit"
@@ -1518,6 +1528,29 @@ export default function AdminProspectsPage() {
                     <Send className="h-3.5 w-3.5" />
                     Log
                   </button>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {[
+                    contactChannel === 'whatsapp'
+                      ? 'Sent WhatsApp Cold DM'
+                      : contactChannel === 'linkedin'
+                        ? 'Sent LinkedIn/IG Cold DM'
+                        : contactChannel === 'call'
+                          ? 'Called — pitched website upgrade'
+                          : 'Sent initial outreach',
+                    'Sent follow-up',
+                    'No response yet',
+                    'Replied — interested in sample',
+                  ].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setContactSummary(preset)}
+                      className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600 hover:bg-slate-200"
+                    >
+                      + {preset}
+                    </button>
+                  ))}
                 </div>
                 <label className="mt-2 inline-flex items-center gap-2 text-xs text-slate-600">
                   <input
