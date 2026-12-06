@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/db';
 import { cleanBusinessNameForOutreach, extractPhoneForWhatsApp } from '@/lib/prospects/helpers';
-import SamplePreviewClient from '@/components/preview/SamplePreviewClient';
+import CustomPreviewRouter from '@/components/preview/custom/CustomPreviewRouter';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,7 +48,7 @@ export default async function ProspectPreviewCardPage({
   const phone = extractPhoneForWhatsApp(link.prospect.publicContactRoute);
 
   return (
-    <SamplePreviewClient
+    <CustomPreviewRouter
       businessName={cleanName}
       niche={link.prospect.niche}
       location={link.prospect.location}

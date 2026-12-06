@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "chayug-tea-bistro",
+    "date": "2026-12-06",
+    "palette": ["#18121E", "#231B2C", "#F6EFE6", "#E6A145", "#7EB09B"],
+    "fonts": ["Unbounded", "Hanken Grotesk"],
+    "layout": "split-poster",
+    "signature": "rising steam-line animation over ceramic cup + tea flight builder",
+    "mood": "deep aubergine with saffron glow"
+  },
+  {
+    "slug": "holy-guacamole",
+    "date": "2026-12-06",
+    "palette": ["#FFF8EC", "#0E4D92", "#D9381E", "#F4B400", "#16213E"],
+    "fonts": ["Archivo Black", "Work Sans"],
+    "layout": "stacked-color-blocks",
+    "signature": "branch-first cantina box & 3-tier salsa heat selector",
+    "mood": "talavera cobalt and chili pop"
+  },
+  {
+    "slug": "aunties-cafe",
+    "date": "2026-12-06",
+    "palette": ["#F1F5F2", "#FFFFFF", "#1F2D27", "#2A7B5C", "#C86D51"],
+    "fonts": ["Playfair Display", "Manrope"],
+    "layout": "ticket-receipt",
+    "signature": "perforated counter ticket receipt with live WhatsApp slip",
+    "mood": "pastel mint chalk and espresso"
+  },
+  {
+    "slug": "shree-om-motors",
+    "date": "2026-12-06",
+    "palette": ["#ECEFF2", "#FFFFFF", "#1A222C", "#D97706", "#0F766E"],
+    "fonts": ["Syne", "DM Sans"],
+    "layout": "map-first",
+    "signature": "spinning precision gear emblem + 3-segment car estimate builder",
+    "mood": "galvanized steel and safety amber"
+  },
+  {
+    "slug": "themessydoorcafe",
+    "date": "2026-12-06",
+    "palette": ["#F4F2ED", "#FFFFFF", "#1C2A22", "#2C4A3E", "#D97C54"],
+    "fonts": ["Bricolage Grotesque", "Instrument Sans"],
+    "layout": "bento-mosaic",
+    "signature": "interactive category filter reshaping the tasting bento mosaic",
+    "mood": "muted sage and matcha cream"
+  },
+  {
+    "slug": "cafelazymojo",
+    "date": "2026-12-06",
+    "palette": ["#0F172A", "#1E293B", "#F8FAFC", "#FBBF24", "#F472B6"],
+    "fonts": ["Cormorant Garamond", "Outfit"],
+    "layout": "giant-type-hero",
+    "signature": "fairy-light string SVG + rooftop vs indoor seating toggle",
+    "mood": "midnight rooftop indigo with fairy gold"
+  },
+  {
+    "slug": "themagnoliacoffeeinb",
+    "date": "2026-12-06",
+    "palette": ["#FAF8F3", "#FFFFFF", "#1F2E1E", "#4A6B46", "#A45A3F"],
+    "fonts": ["Newsreader", "Space Grotesk"],
+    "layout": "editorial-scroll",
+    "signature": "forest-side pull-quote review strip + asymmetric editorial columns",
+    "mood": "botanical moss and unbleached linen"
+  },
+  {
+    "slug": "gransaborbistro",
+    "date": "2026-12-06",
+    "palette": ["#F7F5EE", "#FFFFFF", "#2D3319", "#C85A17", "#6B7B3A"],
+    "fonts": ["DM Serif Display", "Plus Jakarta Sans"],
+    "layout": "menu-board",
+    "signature": "physical bistro kitchen board with party-size WhatsApp reserve",
+    "mood": "warm olive and burnt saffron"
+  },
+  {
+    "slug": "kacobacafekacobacoff",
+    "date": "2026-12-06",
+    "palette": ["#F5EFE6", "#FFFFFF", "#134E4A", "#8C3B2B", "#292524"],
+    "fonts": ["Fraunces", "Inter"],
+    "layout": "sticky-story",
+    "signature": "pinned Narain Niwas courtyard visual with photo-plate switcher",
+    "mood": "heritage sandstone and peacock teal"
+  },
+  {
+    "slug": "holyguacamolejaipur",
+    "date": "2026-12-06",
+    "palette": ["#FFFDF7", "#F3F7EC", "#1E3A2F", "#BE185D", "#65A30D"],
+    "fonts": ["Familjen Grotesk", "Lora"],
+    "layout": "horizontal-journey",
+    "signature": "horizontal snap-scroll kitchen journey from guac to tacos",
+    "mood": "sunlit agave and hibiscus magenta"
+  }
+]
