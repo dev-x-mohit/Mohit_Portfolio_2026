@@ -36,8 +36,11 @@ export const metadata: Metadata = {
   creator: "Mohit Lakhara",
   metadataBase: new URL("https://mohitlakhara.vercel.app"),
   icons: {
-    icon: "/Logo.png",
-    shortcut: "/Logo.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/Logo.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
     apple: "/Logo.png",
   },
   openGraph: {
@@ -97,7 +100,8 @@ export default function RootLayout({
         "@type": "WebSite",
         "@id": "https://mohitlakhara.vercel.app/#website",
         url: "https://mohitlakhara.vercel.app",
-        name: "Mohit Lakhara Portfolio",
+        name: "Mohit Lakhara",
+        alternateName: "Mohit Lakhara Portfolio",
         publisher: { "@id": "https://mohitlakhara.vercel.app/#person" },
         inLanguage: "en-IN",
       },
