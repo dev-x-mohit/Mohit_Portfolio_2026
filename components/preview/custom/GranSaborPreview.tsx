@@ -27,7 +27,7 @@ export default function GranSaborPreview({ businessName, location, phone, slug }
 
   return (
     <div
-      className={`${dmSerif.variable} ${plusJakarta.variable} min-h-screen bg-[#F7F5EE] text-[#2D3319]`}
+      className={`${dmSerif.variable} ${plusJakarta.variable} min-h-screen bg-[#F7F5EE] pb-20 text-[#2D3319] sm:pb-0`}
       style={{ fontFamily: 'var(--font-jakarta), system-ui, sans-serif' }}
     >
       {/* Header */}
@@ -181,6 +181,21 @@ export default function GranSaborPreview({ businessName, location, phone, slug }
           </div>
         </section>
 
+        {/* Ambience Gallery */}
+        {profile.photos.length > 1 && (
+          <section className="mt-10 grid gap-4 sm:grid-cols-3">
+            {profile.photos.slice(1, 4).map((src, idx) => (
+              <div key={src} className="overflow-hidden rounded-xl border-2 border-[#2D3319] bg-white p-1.5">
+                <img
+                  src={src}
+                  alt={`${businessName} dining and plates ${idx + 2}`}
+                  className="h-[190px] w-full rounded-lg object-cover"
+                />
+              </div>
+            ))}
+          </section>
+        )}
+
         {/* Diner Notes */}
         <section className="mt-10 grid gap-4 md:grid-cols-3">
           {profile.reviews.map((rev) => (
@@ -194,6 +209,34 @@ export default function GranSaborPreview({ businessName, location, phone, slug }
               </footer>
             </blockquote>
           ))}
+        </section>
+
+        {/* Location & Hours */}
+        <section className="mt-10 flex flex-col justify-between gap-4 rounded-xl border-2 border-[#2D3319] bg-white p-6 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-xs font-bold text-[#C85A17]">{location}</p>
+            <p className="mt-1 text-sm text-[#2D3319]">
+              {profile.timings} · {profile.costForTwo}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={`https://maps.google.com/?q=${encodeURIComponent(`${businessName} ${location}`)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-[#2D3319]/25 px-4 text-sm font-bold text-[#2D3319]"
+            >
+              Directions
+            </a>
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-[#C85A17] px-5 text-sm font-bold text-white"
+            >
+              Book a table
+            </a>
+          </div>
         </section>
       </main>
 
@@ -218,6 +261,26 @@ export default function GranSaborPreview({ businessName, location, phone, slug }
           </Link>
         </div>
       </footer>
+
+      {/* Sticky Mobile CTA */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t-2 border-[#2D3319] bg-[#F7F5EE]/95 p-3 backdrop-blur-md sm:hidden">
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-[#C85A17] text-sm font-bold text-white"
+        >
+          Book on WhatsApp
+        </a>
+        <a
+          href={`https://maps.google.com/?q=${encodeURIComponent(`${businessName} ${location}`)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[44px] items-center justify-center rounded-lg border border-[#2D3319]/25 bg-white px-4 text-sm font-bold text-[#2D3319]"
+        >
+          Directions
+        </a>
+      </div>
     </div>
   );
 }

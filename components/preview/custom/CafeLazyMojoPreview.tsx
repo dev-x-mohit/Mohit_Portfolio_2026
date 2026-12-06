@@ -35,7 +35,7 @@ export default function CafeLazyMojoPreview({ businessName, location, phone, slu
 
   return (
     <div
-      className={`${cormorant.variable} ${outfit.variable} min-h-screen bg-[#0F172A] text-[#F8FAFC]`}
+      className={`${cormorant.variable} ${outfit.variable} min-h-screen bg-[#0F172A] pb-20 text-[#F8FAFC] sm:pb-0`}
       style={{ fontFamily: 'var(--font-outfit), system-ui, sans-serif' }}
     >
       {/* Twinkling Fairy-Light String */}
@@ -201,6 +201,21 @@ export default function CafeLazyMojoPreview({ businessName, location, phone, slu
           ))}
         </section>
 
+        {/* Ambience Gallery */}
+        {profile.photos.length > 1 && (
+          <section className="mt-14 grid gap-4 sm:grid-cols-3">
+            {profile.photos.slice(1, 4).map((src, idx) => (
+              <div key={src} className="overflow-hidden rounded-2xl border border-white/10 bg-[#1E293B] p-1.5">
+                <img
+                  src={src}
+                  alt={`${businessName} ambience view ${idx + 2}`}
+                  className="h-[200px] w-full rounded-xl object-cover"
+                />
+              </div>
+            ))}
+          </section>
+        )}
+
         {/* Reviews */}
         <section className="mt-14 grid gap-4 md:grid-cols-3">
           {profile.reviews.map((rev) => (
@@ -214,6 +229,34 @@ export default function CafeLazyMojoPreview({ businessName, location, phone, slu
               </footer>
             </blockquote>
           ))}
+        </section>
+
+        {/* Location & Hours */}
+        <section className="mt-10 flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-[#1E293B] p-6 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-xs font-semibold text-[#FBBF24]">{location}</p>
+            <p className="mt-1 text-sm text-[#CBD5E1]">
+              {profile.timings} · {profile.costForTwo}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={`https://maps.google.com/?q=${encodeURIComponent(`${businessName} ${location}`)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[44px] items-center rounded-xl border border-white/20 px-4 text-sm font-medium text-[#F8FAFC] hover:border-[#FBBF24]"
+            >
+              Directions
+            </a>
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#FBBF24] px-5 text-sm font-bold text-[#0F172A]"
+            >
+              Reserve rooftop
+            </a>
+          </div>
         </section>
       </main>
 
@@ -238,6 +281,26 @@ export default function CafeLazyMojoPreview({ businessName, location, phone, slu
           </Link>
         </div>
       </footer>
+
+      {/* Sticky Mobile CTA */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-white/15 bg-[#0F172A]/95 p-3 backdrop-blur-md sm:hidden">
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-[#FBBF24] text-sm font-bold text-[#0F172A]"
+        >
+          Reserve Rooftop
+        </a>
+        <a
+          href={`https://maps.google.com/?q=${encodeURIComponent(`${businessName} ${location}`)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[44px] items-center justify-center rounded-xl border border-white/20 px-4 text-sm font-semibold text-[#F8FAFC]"
+        >
+          Directions
+        </a>
+      </div>
     </div>
   );
 }

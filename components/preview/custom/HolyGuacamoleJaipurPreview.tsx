@@ -26,7 +26,7 @@ export default function HolyGuacamoleJaipurPreview({ businessName, location, pho
 
   return (
     <div
-      className={`${familjen.variable} ${lora.variable} min-h-screen bg-[#FFFDF7] text-[#1E3A2F]`}
+      className={`${familjen.variable} ${lora.variable} min-h-screen bg-[#FFFDF7] pb-20 text-[#1E3A2F] sm:pb-0`}
       style={{ fontFamily: 'var(--font-lora), Georgia, serif' }}
     >
       {/* Header */}
@@ -176,6 +176,23 @@ export default function HolyGuacamoleJaipurPreview({ businessName, location, pho
           </div>
         </section>
 
+        {/* Ambience Gallery */}
+        {profile.photos.length > 1 && (
+          <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+            <div className="grid gap-4 sm:grid-cols-3">
+              {profile.photos.slice(1, 4).map((src, idx) => (
+                <div key={src} className="overflow-hidden rounded-2xl border border-[#1E3A2F]/15 bg-[#F3F7EC] p-1.5">
+                  <img
+                    src={src}
+                    alt={`${businessName} kitchen spread ${idx + 2}`}
+                    className="h-[190px] w-full rounded-xl object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Reviews */}
         <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
           <div className="grid gap-4 md:grid-cols-3">
@@ -190,6 +207,34 @@ export default function HolyGuacamoleJaipurPreview({ businessName, location, pho
                 </footer>
               </blockquote>
             ))}
+          </div>
+
+          {/* Location & Hours */}
+          <div className="mt-8 flex flex-col justify-between gap-4 rounded-2xl border border-[#1E3A2F]/15 bg-[#F3F7EC] p-6 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-xs font-bold text-[#BE185D]">{location}</p>
+              <p className="mt-1 text-sm text-[#1E3A2F]">
+                {profile.timings} · {profile.costForTwo}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={`https://maps.google.com/?q=${encodeURIComponent(`${businessName} ${location}`)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-[#1E3A2F]/25 bg-white px-4 text-sm font-semibold text-[#1E3A2F]"
+              >
+                Directions
+              </a>
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-[#BE185D] px-5 text-sm font-semibold text-white"
+              >
+                Order on WhatsApp
+              </a>
+            </div>
           </div>
         </section>
       </main>
@@ -215,6 +260,26 @@ export default function HolyGuacamoleJaipurPreview({ businessName, location, pho
           </Link>
         </div>
       </footer>
+
+      {/* Sticky Mobile CTA */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-[#1E3A2F]/15 bg-[#FFFDF7]/95 p-3 backdrop-blur-md sm:hidden">
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-[#BE185D] text-sm font-bold text-white"
+        >
+          Order Direct
+        </a>
+        <a
+          href={`https://maps.google.com/?q=${encodeURIComponent(`${businessName} ${location}`)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[44px] items-center justify-center rounded-full border border-[#1E3A2F]/25 bg-white px-4 text-sm font-semibold text-[#1E3A2F]"
+        >
+          Directions
+        </a>
+      </div>
     </div>
   );
 }

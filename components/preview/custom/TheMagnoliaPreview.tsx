@@ -22,7 +22,7 @@ export default function TheMagnoliaPreview({ businessName, location, phone, slug
 
   return (
     <div
-      className={`${newsreader.variable} ${spaceGrotesk.variable} min-h-screen bg-[#FAF8F3] text-[#1F2E1E]`}
+      className={`${newsreader.variable} ${spaceGrotesk.variable} min-h-screen bg-[#FAF8F3] pb-20 text-[#1F2E1E] sm:pb-0`}
       style={{ fontFamily: 'var(--font-space), system-ui, sans-serif' }}
     >
       {/* Editorial Masthead */}
@@ -185,6 +185,35 @@ export default function TheMagnoliaPreview({ businessName, location, phone, slug
             </div>
           </div>
         </section>
+
+        {/* Location & Hours */}
+        <section className="flex flex-col justify-between gap-4 border-t border-[#1F2E1E]/15 py-10 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-xs font-semibold text-[#4A6B46]">Garden Theatre, Smriti Van</p>
+            <p className="mt-1 text-base font-semibold text-[#1F2E1E]">{location}</p>
+            <p className="mt-1 text-sm text-[#425241]">
+              {profile.timings} · {profile.costForTwo}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <a
+              href={`https://maps.google.com/?q=${encodeURIComponent(`${businessName} ${location}`)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-[#1F2E1E]/25 px-4 text-sm font-medium text-[#1F2E1E] hover:bg-[#EAE5D9]"
+            >
+              Directions
+            </a>
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-[#A45A3F] px-5 text-sm font-semibold text-white"
+            >
+              Book a table
+            </a>
+          </div>
+        </section>
       </main>
 
       <footer className="border-t border-[#1F2E1E]/15 bg-[#EAE5D9]/60 py-8 text-[#425241]">
@@ -208,6 +237,26 @@ export default function TheMagnoliaPreview({ businessName, location, phone, slug
           </Link>
         </div>
       </footer>
+
+      {/* Sticky Mobile CTA */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-[#1F2E1E]/15 bg-[#FAF8F3]/95 p-3 backdrop-blur-md sm:hidden">
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-[#1F2E1E] text-sm font-semibold text-[#FAF8F3]"
+        >
+          Book on WhatsApp
+        </a>
+        <a
+          href={`https://maps.google.com/?q=${encodeURIComponent(`${businessName} ${location}`)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[44px] items-center justify-center rounded-lg border border-[#1F2E1E]/25 bg-white px-4 text-sm font-medium text-[#1F2E1E]"
+        >
+          Directions
+        </a>
+      </div>
     </div>
   );
 }

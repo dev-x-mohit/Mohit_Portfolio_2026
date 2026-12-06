@@ -26,7 +26,7 @@ export default function KacobaPreview({ businessName, location, phone, slug }: P
 
   return (
     <div
-      className={`${fraunces.variable} ${inter.variable} min-h-screen bg-[#F5EFE6] text-[#292524]`}
+      className={`${fraunces.variable} ${inter.variable} min-h-screen bg-[#F5EFE6] pb-20 text-[#292524] sm:pb-0`}
       style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
     >
       {/* Header */}
@@ -184,6 +184,24 @@ export default function KacobaPreview({ businessName, location, phone, slug }: P
                 ))}
               </div>
             </div>
+
+            {/* Location & Hours */}
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#8C3B2B]/15 bg-white p-6 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-xs font-semibold text-[#8C3B2B]">{location}</p>
+                <p className="mt-1 text-sm text-[#57534E]">
+                  {profile.timings} · {profile.costForTwo}
+                </p>
+              </div>
+              <a
+                href={`https://maps.google.com/?q=${encodeURIComponent(`${businessName} ${location}`)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#134E4A]/25 px-4 text-sm font-semibold text-[#134E4A] hover:bg-[#F5EFE6]"
+              >
+                Open in Google Maps
+              </a>
+            </div>
           </div>
         </section>
       </main>
@@ -209,6 +227,26 @@ export default function KacobaPreview({ businessName, location, phone, slug }: P
           </Link>
         </div>
       </footer>
+
+      {/* Sticky Mobile CTA */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-[#8C3B2B]/15 bg-[#F5EFE6]/95 p-3 backdrop-blur-md sm:hidden">
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-[#134E4A] text-sm font-semibold text-white"
+        >
+          Book Courtyard
+        </a>
+        <a
+          href={`https://maps.google.com/?q=${encodeURIComponent(`${businessName} ${location}`)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[44px] items-center justify-center rounded-full border border-[#134E4A]/25 bg-white px-4 text-sm font-semibold text-[#134E4A]"
+        >
+          Directions
+        </a>
+      </div>
     </div>
   );
 }

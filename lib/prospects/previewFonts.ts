@@ -27,7 +27,6 @@ export const instrumentSans = Instrument_Sans({
 
 export const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
-  weight: ['600', '700'],
   variable: '--font-cormorant',
   display: 'swap',
 });

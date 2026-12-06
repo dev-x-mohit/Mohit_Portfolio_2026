@@ -27,7 +27,7 @@ export default function TheMessyDoorPreview({ businessName, location, phone, slu
 
   return (
     <div
-      className={`${bricolage.variable} ${instrumentSans.variable} min-h-screen bg-[#F4F2ED] text-[#1C2A22]`}
+      className={`${bricolage.variable} ${instrumentSans.variable} min-h-screen bg-[#F4F2ED] pb-20 text-[#1C2A22] sm:pb-0`}
       style={{ fontFamily: 'var(--font-instrument), system-ui, sans-serif' }}
     >
       {/* Top Bar */}
@@ -230,6 +230,40 @@ export default function TheMessyDoorPreview({ businessName, location, phone, slu
             </blockquote>
           ))}
         </section>
+
+        {/* Location, Hours & Map */}
+        <section className="mt-10 flex flex-col justify-between gap-6 rounded-3xl border border-[#1C2A22]/10 bg-white p-6 sm:flex-row sm:items-center sm:p-8">
+          <div>
+            <p className="text-xs font-semibold text-[#2C4A3E]">Visit {businessName}</p>
+            <h2
+              className="mt-1 text-2xl font-bold text-[#1C2A22]"
+              style={{ fontFamily: 'var(--font-bricolage), system-ui, sans-serif' }}
+            >
+              {location}
+            </h2>
+            <p className="mt-1 text-sm text-[#4A5D52]">
+              {profile.timings} · {profile.costForTwo}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <a
+              href={`https://maps.google.com/?q=${encodeURIComponent(`${businessName} ${location}`)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[44px] items-center rounded-xl border border-[#1C2A22]/20 px-4 text-sm font-semibold text-[#1C2A22] hover:bg-[#E7ECE8]"
+            >
+              Directions
+            </a>
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#2C4A3E] px-5 text-sm font-semibold text-white hover:bg-[#1C2A22]"
+            >
+              Book a table
+            </a>
+          </div>
+        </section>
       </main>
 
       <footer className="border-t border-[#1C2A22]/10 bg-white py-8 text-[#4A5D52]">
@@ -253,6 +287,26 @@ export default function TheMessyDoorPreview({ businessName, location, phone, slu
           </Link>
         </div>
       </footer>
+
+      {/* Sticky Mobile CTA */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-[#1C2A22]/15 bg-[#F4F2ED]/95 p-3 backdrop-blur-md sm:hidden">
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-[#2C4A3E] text-sm font-bold text-white"
+        >
+          Book on WhatsApp
+        </a>
+        <a
+          href={`https://maps.google.com/?q=${encodeURIComponent(`${businessName} ${location}`)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[44px] items-center justify-center rounded-xl border border-[#1C2A22]/20 bg-white px-4 text-sm font-semibold text-[#1C2A22]"
+        >
+          Directions
+        </a>
+      </div>
     </div>
   );
 }
