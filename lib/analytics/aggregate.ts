@@ -1009,3 +1009,167 @@ export async function getPerformanceMetrics(
 
   return { totalSamples, vitals, series, byRoute };
 }
+
+function classifySearchEngine(referrer: string | null, utmSource: string | null): string {
+  const hay = `${referrer || ''} ${utmSource || ''}`.toLowerCase();
+  if (hay.includes('google.')) return 'Google';
+  if (hay.includes('bing.')) return 'Bing';
+  if (hay.includes('duckduckgo')) return 'DuckDuckGo';
+  if (hay.includes('yahoo.')) return 'Yahoo';
+  if (hay.includes('ecosia')) return 'Ecosia';
+  if (hay.includes('brave')) return 'Brave Search';
+  return 'Other Search';
+}
+
+export async function getSeoPerformanceMetrics(
+  window: DateRangeWindow,
+  campaignFilter?: string | null
+) {
+  const baseWhere = {
+    startedAt: { gte: window.start, lte: window.end },
+    isBot: false,
+    isInternal: false,
+    ...(campaignFilter ? { utmCampaign: campaignFilter } : {}),
+  };
+
+  const [totalSessions, organicSessionsList] = await Promise.all([
+    prisma.analyticsSession.count({ where: baseWhere }),
+    prisma.analyticsSession.findMany({
+      where: {
+        ...baseWhere,
+        OR: [{ referrerCategory: 'organic' }, { utmMedium: 'organic' }],
+      },
+      select: {
+        id: true,
+        landingPage: true,
+        referrer: true,
+        utmSource: true,
+        engaged: true,
+        engagementDurationMs: true,
+        pageViewCount: true,
+        events: {
+          select: { name: true, path: true, sectionId: true },
+        },
+        leads: {
+          select: { id: true },
+        },
+      },
+    }),
+  ]);
+
+  const organicSessions = organicSessionsList.length;
+  const organicSharePct =
+    totalSessions > 0 ? Math.round((organicSessions / totalSessions) * 1000) / 10 : 0;
+
+  let engagedOrganic = 0;
+  let bouncedOrganic = 0;
+  let durationSum = 0;
+  let exploredCount = 0;
+  let organicLeads = 0;
+
+  const engineMap = new Map<string, { sessions: number; engaged: number; leads: number }>();
+  const landingMap = new Map<string, { sessions: number; engaged: number; leads: number }>();
+
+  for (const s of organicSessionsList) {
+    if (s.engaged) engagedOrganic += 1;
+    if (s.pageViewCount <= 1 && s.engagementDurationMs < 10_000) bouncedOrganic += 1;
+    durationSum += s.engagementDurationMs || 0;
+
+    const hasExplored = s.events.some(
+      (e) =>
+        e.name === 'project_view' ||
+        e.name === 'contact_cta_click' ||
+        e.path.startsWith('/projects') ||
+        e.path === '/contact' ||
+        (e.name === 'section_view' && e.sectionId === 'featured-projects')
+    );
+    if (hasExplored) exploredCount += 1;
+
+    const leadCount = s.leads.length;
+    organicLeads += leadCount;
+
+    const engine = classifySearchEngine(s.referrer, s.utmSource);
+    const engBucket = engineMap.get(engine) || { sessions: 0, engaged: 0, leads: 0 };
+    engBucket.sessions += 1;
+    if (s.engaged) engBucket.engaged += 1;
+    engBucket.leads += leadCount;
+    engineMap.set(engine, engBucket);
+
+    const path = s.landingPage || '/';
+    const landBucket = landingMap.get(path) || { sessions: 0, engaged: 0, leads: 0 };
+    landBucket.sessions += 1;
+    if (s.engaged) landBucket.engaged += 1;
+    landBucket.leads += leadCount;
+    landingMap.set(path, landBucket);
+  }
+
+  const organicEngagementRatePct =
+    organicSessions > 0 ? Math.round((engagedOrganic / organicSessions) * 1000) / 10 : 0;
+  const organicBounceRatePct =
+    organicSessions > 0 ? Math.round((bouncedOrganic / organicSessions) * 1000) / 10 : 0;
+  const avgOrganicDurationMs =
+    organicSessions > 0 ? Math.round(durationSum / organicSessions) : 0;
+  const organicConversionRatePct =
+    organicSessions > 0 ? Math.round((organicLeads / organicSessions) * 1000) / 10 : 0;
+
+  const rawStages = [
+    { key: 'organic_landed', label: 'Organic Search Landings', count: organicSessions },
+    { key: 'organic_engaged', label: 'Engaged Organic Sessions', count: engagedOrganic },
+    { key: 'organic_explored', label: 'Project / CTA Explored', count: exploredCount },
+    { key: 'organic_lead', label: 'Organic Lead Submitted', count: organicLeads },
+  ];
+
+  const funnelStages = rawStages.map((st, idx) => {
+    const prev = idx === 0 ? st.count : rawStages[idx - 1].count;
+    const stepConversionPct =
+      idx === 0 ? 100 : prev > 0 ? Math.round((st.count / prev) * 1000) / 10 : 0;
+    const overallPct =
+      organicSessions > 0 ? Math.round((st.count / organicSessions) * 1000) / 10 : 0;
+    return { ...st, stepConversionPct, overallPct };
+  });
+
+  let biggestDropOff: { from: string; to: string; dropOffPct: number } | null = null;
+  for (let i = 1; i < funnelStages.length; i++) {
+    const prev = funnelStages[i - 1];
+    const curr = funnelStages[i];
+    if (prev.count > 0) {
+      const drop = Math.round(((prev.count - curr.count) / prev.count) * 1000) / 10;
+      if (!biggestDropOff || drop > biggestDropOff.dropOffPct) {
+        biggestDropOff = { from: prev.label, to: curr.label, dropOffPct: drop };
+      }
+    }
+  }
+
+  const engines = Array.from(engineMap.entries())
+    .map(([engine, v]) => ({ engine, ...v }))
+    .sort((a, b) => b.sessions - a.sessions);
+
+  const topLandingPages = Array.from(landingMap.entries())
+    .map(([path, v]) => ({
+      path,
+      ...v,
+      engagementPct: v.sessions > 0 ? Math.round((v.engaged / v.sessions) * 100) : 0,
+    }))
+    .sort((a, b) => b.sessions - a.sessions)
+    .slice(0, 8);
+
+  return {
+    summary: {
+      totalSessions,
+      organicSessions,
+      organicSharePct,
+      engagedOrganic,
+      organicEngagementRatePct,
+      organicBounceRatePct,
+      avgOrganicDurationMs,
+      organicLeads,
+      organicConversionRatePct,
+    },
+    funnel: {
+      stages: funnelStages,
+      biggestDropOff,
+    },
+    engines,
+    topLandingPages,
+  };
+}

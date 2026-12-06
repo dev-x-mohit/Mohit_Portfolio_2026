@@ -95,7 +95,7 @@ if ($leads.Count -eq 0) {
     Write-Host "`nFound $($leads.Count) leads:`n" -ForegroundColor Green
     $i = 1
     foreach ($lead in $leads) {
-        Write-Host ("[{0}] ({1}) {2} — {3}" -f $i, $lead.Source, $lead.Title, $lead.Company) -ForegroundColor White
+        Write-Host ("[{0}] ({1}) {2} - {3}" -f $i, $lead.Source, $lead.Title, $lead.Company) -ForegroundColor White
         Write-Host ("    Type: {0} | Location: {1} | Date: {2}" -f $lead.Type, $lead.Location, $lead.Date) -ForegroundColor Gray
         Write-Host ("    URL:  {0}" -f $lead.Url) -ForegroundColor DarkCyan
         $i++

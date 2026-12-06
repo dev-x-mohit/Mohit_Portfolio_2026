@@ -4,10 +4,13 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   CalendarDays,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Copy,
+  Download,
   ExternalLink,
   ListChecks,
   MessageCircle,
@@ -74,6 +77,28 @@ function formatDisplayDate(dateKey: string): string {
   }).format(dt);
 }
 
+function formatGoogleCalendarUrl(call: ScheduledProspect): string {
+  if (!call.nextFollowUpAt) return 'https://calendar.google.com/calendar/render?action=TEMPLATE';
+  const start = new Date(call.nextFollowUpAt);
+  const end = new Date(start.getTime() + 30 * 60 * 1000);
+  const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  const details = [
+    `Niche: ${call.niche} (${call.location})`,
+    `Contact: ${call.publicContactRoute}`,
+    call.nextAction ? `Action: ${call.nextAction}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `[${call.status}] ${call.businessName}`,
+    dates: `${fmt(start)}/${fmt(end)}`,
+    details,
+    location: call.location || 'Remote',
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
 export default function AdminCalendarPage() {
   const todayKey = useMemo(() => toIstDateKey(new Date()), []);
   const [selectedDay, setSelectedDay] = useState<string>(todayKey);
@@ -82,6 +107,8 @@ export default function AdminCalendarPage() {
 
   const [items, setItems] = useState<ScheduledProspect[]>([]);
   const [candidates, setCandidates] = useState<CandidateProspect[]>([]);
+  const [feedToken, setFeedToken] = useState<string>('');
+  const [copiedSync, setCopiedSync] = useState(false);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [outcomeNotes, setOutcomeNotes] = useState<Record<string, string>>({});
@@ -102,6 +129,7 @@ export default function AdminCalendarPage() {
       const data = await res.json();
       setItems(data.items || []);
       setCandidates(data.candidates || []);
+      if (data.feedToken) setFeedToken(data.feedToken);
       if (!formProspectId && data.candidates?.length > 0) {
         setFormProspectId(data.candidates[0].id);
       }
@@ -277,6 +305,29 @@ export default function AdminCalendarPage() {
             <Plus className="h-4 w-4" />
             Schedule Call
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!feedToken || typeof window === 'undefined') return;
+              const syncUrl = `${window.location.origin}/api/admin/calendar/ics?token=${feedToken}`;
+              navigator.clipboard.writeText(syncUrl);
+              setCopiedSync(true);
+              setTimeout(() => setCopiedSync(false), 2500);
+            }}
+            disabled={!feedToken}
+            title="Copy iCal subscription URL to paste in Google Calendar (Other calendars -> From URL) or Apple Calendar"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+          >
+            {copiedSync ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            {copiedSync ? 'Sync URL Copied!' : 'Copy Calendar Sync URL'}
+          </button>
+          <a
+            href={feedToken ? `/api/admin/calendar/ics?token=${feedToken}&download=1` : '/api/admin/calendar/ics?download=1'}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export .ics
+          </a>
           <button
             type="button"
             onClick={loadCalendar}
@@ -652,6 +703,17 @@ export default function AdminCalendarPage() {
                           <MessageCircle className="h-3.5 w-3.5" />
                           WhatsApp
                         </a>
+                        {call.nextFollowUpAt && (
+                          <a
+                            href={formatGoogleCalendarUrl(call)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100"
+                          >
+                            <CalendarDays className="h-3.5 w-3.5" />
+                            Google Calendar
+                          </a>
+                        )}
                         {slug && (
                           <a
                             href={`/preview/${slug}`}

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getAdminSession } from '@/lib/auth/session';
+import { getCalendarFeedToken } from '@/lib/calendar/ics';
 
 export async function GET(request: Request) {
   const admin = await getAdminSession();
@@ -72,6 +73,7 @@ export async function GET(request: Request) {
     monthEnd: monthEnd.toISOString(),
     items: scheduledProspects,
     candidates: allProspects,
+    feedToken: getCalendarFeedToken(),
   });
 }
 

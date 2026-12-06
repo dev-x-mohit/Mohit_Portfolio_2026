@@ -121,6 +121,37 @@ interface AnalyticsResponse {
       loadP75: number | null;
     }[];
   };
+  seo?: {
+    summary: {
+      totalSessions: number;
+      organicSessions: number;
+      organicSharePct: number;
+      engagedOrganic: number;
+      organicEngagementRatePct: number;
+      organicBounceRatePct: number;
+      avgOrganicDurationMs: number;
+      organicLeads: number;
+      organicConversionRatePct: number;
+    };
+    funnel: {
+      stages: {
+        key: string;
+        label: string;
+        count: number;
+        stepConversionPct: number;
+        overallPct: number;
+      }[];
+      biggestDropOff: { from: string; to: string; dropOffPct: number } | null;
+    };
+    engines: { engine: string; sessions: number; engaged: number; leads: number }[];
+    topLandingPages: {
+      path: string;
+      sessions: number;
+      engaged: number;
+      leads: number;
+      engagementPct: number;
+    }[];
+  };
 }
 
 function formatDuration(ms: number): string {
@@ -946,6 +977,148 @@ export default function AdminAnalyticsPage() {
               No route latency data recorded yet.
             </div>
           )}
+        </div>
+      </section>
+
+      {/* SEO Performance & Organic Funnel */}
+      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-mono text-sm uppercase tracking-wider text-emerald-700">
+              SEO Performance & Organic Funnel
+            </h2>
+            <p className="text-sm text-slate-600">
+              Organic search traffic, landing page engagement, and search-to-lead conversion funnel
+            </p>
+          </div>
+          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-xs font-medium text-emerald-700">
+            {data?.seo?.summary.organicSharePct ?? 0}% Organic Share
+          </span>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+            <div className="font-mono text-xs uppercase text-slate-500">Organic Sessions</div>
+            <div className="mt-1 font-mono text-2xl font-bold text-slate-900">
+              {data?.seo?.summary.organicSessions ?? 0}
+            </div>
+            <div className="mt-1 text-xs text-slate-600">
+              of {data?.seo?.summary.totalSessions ?? 0} total sessions
+            </div>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+            <div className="font-mono text-xs uppercase text-slate-500">Organic Engagement</div>
+            <div className="mt-1 font-mono text-2xl font-bold text-emerald-700">
+              {data?.seo?.summary.organicEngagementRatePct ?? 0}%
+            </div>
+            <div className="mt-1 text-xs text-slate-600">
+              {data?.seo?.summary.engagedOrganic ?? 0} engaged · Bounce{' '}
+              {data?.seo?.summary.organicBounceRatePct ?? 0}%
+            </div>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+            <div className="font-mono text-xs uppercase text-slate-500">Avg Organic Time</div>
+            <div className="mt-1 font-mono text-2xl font-bold text-slate-900">
+              {Math.round((data?.seo?.summary.avgOrganicDurationMs ?? 0) / 1000)}s
+            </div>
+            <div className="mt-1 text-xs text-slate-600">Average engaged duration</div>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+            <div className="font-mono text-xs uppercase text-slate-500">Organic Leads</div>
+            <div className="mt-1 font-mono text-2xl font-bold text-sky-700">
+              {data?.seo?.summary.organicLeads ?? 0}
+            </div>
+            <div className="mt-1 text-xs text-slate-600">
+              {data?.seo?.summary.organicConversionRatePct ?? 0}% organic CVR
+            </div>
+          </div>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h3 className="font-mono text-sm uppercase tracking-wider text-emerald-700">
+                Organic SEO Funnel
+              </h3>
+              {data?.seo?.funnel.biggestDropOff && (
+                <span className="font-mono text-xs text-amber-700">
+                  Top drop: {data.seo.funnel.biggestDropOff.dropOffPct}% ({data.seo.funnel.biggestDropOff.from} → {data.seo.funnel.biggestDropOff.to})
+                </span>
+              )}
+            </div>
+            <div className="space-y-2.5">
+              {(data?.seo?.funnel.stages || []).map((st) => (
+                <div key={st.key} className="space-y-1">
+                  <div className="flex items-center justify-between font-mono text-xs text-slate-700">
+                    <span>{st.label}</span>
+                    <span>
+                      {st.count} ({st.overallPct}% overall · {st.stepConversionPct}% step)
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-white">
+                    <div
+                      className="h-full rounded-full bg-emerald-500 transition-all"
+                      style={{ width: `${Math.max(st.overallPct, st.count > 0 ? 4 : 0)}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+              <h3 className="mb-2 font-mono text-sm uppercase tracking-wider text-sky-700">
+                Search Engines
+              </h3>
+              {data?.seo?.engines && data.seo.engines.length > 0 ? (
+                <div className="space-y-1.5">
+                  {data.seo.engines.map((e) => (
+                    <div
+                      key={e.engine}
+                      className="flex items-center justify-between rounded-lg border border-slate-200/60 bg-white px-3 py-1.5 font-mono text-xs"
+                    >
+                      <span className="font-medium text-slate-800">{e.engine}</span>
+                      <span className="text-slate-600">
+                        {e.sessions} sessions · {e.engaged} engaged · {e.leads} leads
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="py-4 text-center font-mono text-xs text-slate-500">
+                  No organic search engine referrals recorded yet.
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+              <h3 className="mb-2 font-mono text-sm uppercase tracking-wider text-violet-700">
+                Top SEO Landing Pages
+              </h3>
+              {data?.seo?.topLandingPages && data.seo.topLandingPages.length > 0 ? (
+                <div className="space-y-1.5">
+                  {data.seo.topLandingPages.map((p) => (
+                    <div
+                      key={p.path}
+                      className="flex items-center justify-between rounded-lg border border-slate-200/60 bg-white px-3 py-1.5 font-mono text-xs"
+                    >
+                      <span className="truncate text-slate-800" title={p.path}>
+                        {p.path}
+                      </span>
+                      <span className="shrink-0 text-slate-600">
+                        {p.sessions} visits · {p.engagementPct}% eng · {p.leads} leads
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="py-4 text-center font-mono text-xs text-slate-500">
+                  No organic landing pages recorded yet.
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </section>
         </>
