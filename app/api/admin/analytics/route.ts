@@ -5,6 +5,7 @@ import {
   getConversionFunnel,
   getPerformanceMetrics,
   getSeoPerformanceMetrics,
+  getVisitorIntelligence,
   resolveDateRange,
   type DateRangePreset,
 } from '@/lib/analytics/aggregate';
@@ -20,11 +21,12 @@ export async function GET(request: Request) {
   const campaign = searchParams.get('campaign');
   const window = resolveDateRange(preset, start, end);
 
-  const [breakdown, funnel, performance, seo] = await Promise.all([
+  const [breakdown, funnel, performance, seo, visitors] = await Promise.all([
     getAnalyticsBreakdown(window, campaign),
     getConversionFunnel(window, campaign),
     getPerformanceMetrics(window),
     getSeoPerformanceMetrics(window, campaign),
+    getVisitorIntelligence(window, campaign),
   ]);
 
   return NextResponse.json({
@@ -37,5 +39,6 @@ export async function GET(request: Request) {
     funnel,
     performance,
     seo,
+    visitors,
   });
 }

@@ -290,6 +290,15 @@ export default function AdminOverviewPage() {
                     </span>
                     <DeltaBadge delta={card.delta} />
                   </div>
+                  {card.label === 'Unique Visitors' && (
+                    <Link
+                      href={`/admin/analytics?range=${range === 'custom' ? 'today' : range}#visitors`}
+                      className="mt-2 inline-flex items-center gap-1 font-mono text-xs text-indigo-600 hover:underline"
+                    >
+                      Who visited?
+                      <ArrowUpRight className="h-3 w-3" />
+                    </Link>
+                  )}
                 </div>
               );
             })}

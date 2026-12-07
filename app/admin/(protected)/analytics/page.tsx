@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, Download, Link2, RefreshCw, TrendingDown } from 'lucide-react';
+import Link from 'next/link';
+import { Check, Copy, Download, Eye, Link2, Mail, MousePointerClick, RefreshCw, TrendingDown, Users } from 'lucide-react';
 import {
   ActivityHeatmap,
   BubbleEfficiencyChart,
@@ -152,6 +153,87 @@ interface AnalyticsResponse {
       engagementPct: number;
     }[];
   };
+  visitors?: {
+    identifiedClicks: {
+      id: string;
+      slug: string;
+      targetPath: string;
+      channel: string;
+      clickCount: number;
+      firstClickedAt: string | null;
+      lastClickedAt: string | null;
+      prospect: {
+        id: string;
+        businessName: string;
+        niche: string;
+        location: string;
+        status: string;
+        recipientEmail: string | null;
+        publicContactRoute: string;
+        leadScore: number;
+      };
+    }[];
+    emailOpens: {
+      id: string;
+      toEmail: string;
+      subject: string;
+      openCount: number;
+      firstOpenedAt: string | null;
+      lastOpenedAt: string | null;
+      sentAt: string | null;
+      prospect: {
+        id: string;
+        businessName: string;
+        niche: string;
+        location: string;
+        status: string;
+      };
+    }[];
+    sessions: {
+      id: string;
+      visitorToken: string;
+      isReturning: boolean;
+      landingPage: string;
+      exitPage: string | null;
+      referrer: string | null;
+      referrerCategory: string;
+      utmSource: string | null;
+      utmMedium: string | null;
+      utmCampaign: string | null;
+      deviceCategory: string;
+      browserFamily: string | null;
+      isBot: boolean;
+      engaged: boolean;
+      engagementDurationMs: number;
+      pageViewCount: number;
+      eventCount: number;
+      startedAt: string;
+      lastActivityAt: string;
+      identifiedProspect: {
+        id: string;
+        businessName: string;
+        niche: string;
+        location: string;
+        status: string;
+        recipientEmail: string | null;
+      } | null;
+      timingMatchProspect: {
+        id: string;
+        businessName: string;
+        slug: string;
+      } | null;
+    }[];
+  };
+}
+
+function formatDateTime(iso: string | null): string {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 function formatDuration(ms: number): string {
@@ -164,7 +246,14 @@ function formatDuration(ms: number): string {
 }
 
 export default function AdminAnalyticsPage() {
-  const [range, setRange] = useState<'today' | '7d' | '30d' | '90d'>('30d');
+  const [range, setRange] = useState<'today' | '7d' | '30d' | '90d'>(() => {
+    if (typeof window !== 'undefined') {
+      const r = new URLSearchParams(window.location.search).get('range');
+      if (r === 'today' || r === '7d' || r === '30d' || r === '90d') return r;
+    }
+    return '30d';
+  });
+  const [visitorTab, setVisitorTab] = useState<'clicks' | 'opens' | 'sessions'>('clicks');
   const [campaign, setCampaign] = useState('');
   const [data, setData] = useState<AnalyticsResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -369,6 +458,243 @@ export default function AdminAnalyticsPage() {
             {b?.summary?.conversionRatePct ?? 0}%
           </p>
           <p className="font-mono text-xs text-slate-500">{b?.summary?.totalLeads ?? 0} leads</p>
+        </div>
+      </section>
+
+      {/* Visitor & Prospect Intelligence */}
+      <section
+        id="visitors"
+        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-wider text-indigo-600">
+              Live Visitor &amp; Outreach Pulse
+            </p>
+            <h2
+              className="text-xl font-bold text-slate-900"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              Who Visited &amp; Opened ({range})
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
+            <button
+              type="button"
+              onClick={() => setVisitorTab('clicks')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
+                visitorTab === 'clicks'
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <MousePointerClick className="h-3.5 w-3.5" />
+              Prospect Clicks ({data?.visitors?.identifiedClicks.length ?? 0})
+            </button>
+            <button
+              type="button"
+              onClick={() => setVisitorTab('opens')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
+                visitorTab === 'opens'
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Mail className="h-3.5 w-3.5" />
+              Email Opens ({data?.visitors?.emailOpens.length ?? 0})
+            </button>
+            <button
+              type="button"
+              onClick={() => setVisitorTab('sessions')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
+                visitorTab === 'sessions'
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Users className="h-3.5 w-3.5" />
+              All Sessions ({data?.visitors?.sessions.length ?? 0})
+            </button>
+          </div>
+        </div>
+
+        <p className="mt-2 font-mono text-xs text-slate-500">
+          Prospects who enter via a tracked <code className="rounded bg-slate-100 px-1 py-0.5 text-slate-700">/go/[slug]</code> or{' '}
+          <code className="rounded bg-slate-100 px-1 py-0.5 text-slate-700">/preview/[slug]</code> link are identified by name. Direct visits are anonymous (<code className="rounded bg-slate-100 px-1 py-0.5 text-slate-700">vis_*</code>), with timing matches noted when correlated.
+        </p>
+
+        <div className="mt-4">
+          {visitorTab === 'clicks' && (
+            data?.visitors?.identifiedClicks && data.visitors.identifiedClicks.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left font-mono text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500">
+                      <th className="py-2 pr-4 font-medium">Prospect</th>
+                      <th className="py-2 pr-4 font-medium">Tracked Link</th>
+                      <th className="py-2 pr-4 font-medium">Status</th>
+                      <th className="py-2 pr-4 font-medium">Clicks</th>
+                      <th className="py-2 font-medium">Last Clicked</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {data.visitors.identifiedClicks.map((c) => (
+                      <tr key={c.id} className="hover:bg-slate-50/70">
+                        <td className="py-2.5 pr-4">
+                          <Link
+                            href={`/admin/prospects?search=${encodeURIComponent(c.prospect.businessName)}`}
+                            className="font-semibold text-indigo-700 hover:underline"
+                          >
+                            {c.prospect.businessName}
+                          </Link>
+                          <div className="text-[11px] text-slate-500">
+                            {c.prospect.recipientEmail || c.prospect.publicContactRoute || c.prospect.niche}
+                          </div>
+                        </td>
+                        <td className="py-2.5 pr-4 text-slate-700">
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5">/go/{c.slug}</span>
+                          <span className="mx-1 text-slate-400">→</span>
+                          <span>{c.targetPath}</span>
+                        </td>
+                        <td className="py-2.5 pr-4">
+                          <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] text-sky-700">
+                            {c.prospect.status}
+                          </span>
+                        </td>
+                        <td className="py-2.5 pr-4 font-semibold text-slate-900">{c.clickCount}</td>
+                        <td className="py-2.5 text-slate-600">{formatDateTime(c.lastClickedAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-slate-200 py-8 text-center font-mono text-xs text-slate-500">
+                No tracked prospect link clicks in this date range.
+              </div>
+            )
+          )}
+
+          {visitorTab === 'opens' && (
+            data?.visitors?.emailOpens && data.visitors.emailOpens.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left font-mono text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500">
+                      <th className="py-2 pr-4 font-medium">Prospect</th>
+                      <th className="py-2 pr-4 font-medium">Email</th>
+                      <th className="py-2 pr-4 font-medium">Subject</th>
+                      <th className="py-2 pr-4 font-medium">Opens</th>
+                      <th className="py-2 font-medium">Last Opened</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {data.visitors.emailOpens.map((e) => (
+                      <tr key={e.id} className="hover:bg-slate-50/70">
+                        <td className="py-2.5 pr-4">
+                          <Link
+                            href={`/admin/prospects?search=${encodeURIComponent(e.prospect.businessName)}`}
+                            className="font-semibold text-indigo-700 hover:underline"
+                          >
+                            {e.prospect.businessName}
+                          </Link>
+                          <div className="text-[11px] text-slate-500">{e.prospect.status}</div>
+                        </td>
+                        <td className="py-2.5 pr-4 text-slate-700">{e.toEmail}</td>
+                        <td className="max-w-xs truncate py-2.5 pr-4 text-slate-600" title={e.subject}>
+                          {e.subject}
+                        </td>
+                        <td className="py-2.5 pr-4 font-semibold text-emerald-700">
+                          <span className="inline-flex items-center gap-1">
+                            <Eye className="h-3 w-3" />
+                            {e.openCount}
+                          </span>
+                        </td>
+                        <td className="py-2.5 text-slate-600">{formatDateTime(e.lastOpenedAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-slate-200 py-8 text-center font-mono text-xs text-slate-500">
+                No outreach email opens recorded in this date range.
+              </div>
+            )
+          )}
+
+          {visitorTab === 'sessions' && (
+            data?.visitors?.sessions && data.visitors.sessions.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left font-mono text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500">
+                      <th className="py-2 pr-4 font-medium">Time</th>
+                      <th className="py-2 pr-4 font-medium">Identity</th>
+                      <th className="py-2 pr-4 font-medium">Pages</th>
+                      <th className="py-2 pr-4 font-medium">Source / Referrer</th>
+                      <th className="py-2 pr-4 font-medium">Device</th>
+                      <th className="py-2 font-medium">Duration</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {data.visitors.sessions.map((s) => (
+                      <tr key={s.id} className="hover:bg-slate-50/70">
+                        <td className="whitespace-nowrap py-2.5 pr-4 text-slate-600">
+                          {formatDateTime(s.startedAt)}
+                        </td>
+                        <td className="py-2.5 pr-4">
+                          {s.identifiedProspect ? (
+                            <Link
+                              href={`/admin/prospects?search=${encodeURIComponent(s.identifiedProspect.businessName)}`}
+                              className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700 hover:underline"
+                            >
+                              {s.identifiedProspect.businessName}
+                            </Link>
+                          ) : s.timingMatchProspect ? (
+                            <span
+                              className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-amber-800"
+                              title="Anonymous browser session started within 2 minutes of this prospect clicking their tracked link"
+                            >
+                              ~Likely {s.timingMatchProspect.businessName}
+                            </span>
+                          ) : (
+                            <span className="text-slate-500">
+                              Anonymous ({s.visitorToken.slice(0, 10)}…)
+                            </span>
+                          )}
+                          {s.isBot && (
+                            <span className="ml-1.5 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-700">
+                              BOT
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-2.5 pr-4 text-slate-800">
+                          {s.landingPage}
+                          {s.exitPage && s.exitPage !== s.landingPage ? ` → ${s.exitPage}` : ''}
+                          <span className="ml-1 text-slate-400">({s.pageViewCount} pv)</span>
+                        </td>
+                        <td className="max-w-[200px] truncate py-2.5 pr-4 text-slate-600" title={s.referrer || s.utmSource || 'direct'}>
+                          {s.utmSource
+                            ? `${s.utmSource}${s.utmCampaign ? ` / ${s.utmCampaign}` : ''}`
+                            : s.referrer || s.referrerCategory}
+                        </td>
+                        <td className="py-2.5 pr-4 text-slate-600">
+                          {s.deviceCategory} / {s.browserFamily || '—'}
+                        </td>
+                        <td className="py-2.5 text-slate-700">{formatDuration(s.engagementDurationMs)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-slate-200 py-8 text-center font-mono text-xs text-slate-500">
+                No sessions recorded in this date range.
+              </div>
+            )
+          )}
         </div>
       </section>
 

@@ -1173,3 +1173,170 @@ export async function getSeoPerformanceMetrics(
     topLandingPages,
   };
 }
+
+export async function getVisitorIntelligence(
+  window: DateRangeWindow,
+  campaign?: string | null
+) {
+  const sessionWhere = {
+    startedAt: { gte: window.start, lte: window.end },
+    isInternal: false,
+    ...(campaign ? { utmCampaign: campaign } : {}),
+  };
+
+  const [sessions, clickedLinks, emailOpens] = await Promise.all([
+    prisma.analyticsSession.findMany({
+      where: sessionWhere,
+      orderBy: { startedAt: 'desc' },
+      take: 60,
+      select: {
+        id: true,
+        visitorToken: true,
+        isReturning: true,
+        landingPage: true,
+        exitPage: true,
+        referrer: true,
+        referrerCategory: true,
+        utmSource: true,
+        utmMedium: true,
+        utmCampaign: true,
+        deviceCategory: true,
+        browserFamily: true,
+        isBot: true,
+        engaged: true,
+        engagementDurationMs: true,
+        pageViewCount: true,
+        eventCount: true,
+        startedAt: true,
+        lastActivityAt: true,
+      },
+    }),
+    prisma.prospectLink.findMany({
+      where: {
+        lastClickedAt: { gte: window.start, lte: window.end },
+      },
+      orderBy: { lastClickedAt: 'desc' },
+      take: 50,
+      include: {
+        prospect: {
+          select: {
+            id: true,
+            businessName: true,
+            niche: true,
+            location: true,
+            status: true,
+            recipientEmail: true,
+            publicContactRoute: true,
+            leadScore: true,
+          },
+        },
+      },
+    }),
+    prisma.prospectEmail.findMany({
+      where: {
+        lastOpenedAt: { gte: window.start, lte: window.end },
+      },
+      orderBy: { lastOpenedAt: 'desc' },
+      take: 50,
+      select: {
+        id: true,
+        toEmail: true,
+        subject: true,
+        openCount: true,
+        firstOpenedAt: true,
+        lastOpenedAt: true,
+        sentAt: true,
+        prospect: {
+          select: {
+            id: true,
+            businessName: true,
+            niche: true,
+            location: true,
+            status: true,
+          },
+        },
+      },
+    }),
+  ]);
+
+  const directProspectIds = Array.from(
+    new Set(
+      sessions
+        .map((s) => (s.visitorToken.startsWith('prospect_') ? s.visitorToken.slice('prospect_'.length) : null))
+        .filter((id): id is string => Boolean(id))
+    )
+  );
+
+  const directProspects =
+    directProspectIds.length > 0
+      ? await prisma.prospect.findMany({
+          where: { id: { in: directProspectIds } },
+          select: {
+            id: true,
+            businessName: true,
+            niche: true,
+            location: true,
+            status: true,
+            recipientEmail: true,
+          },
+        })
+      : [];
+
+  const prospectById = new Map(directProspects.map((p) => [p.id, p]));
+
+  const formattedSessions = sessions.map((s) => {
+    const directId = s.visitorToken.startsWith('prospect_')
+      ? s.visitorToken.slice('prospect_'.length)
+      : null;
+    const identifiedProspect = directId ? prospectById.get(directId) ?? null : null;
+
+    let timingMatchProspect: { id: string; businessName: string; slug: string } | null = null;
+    if (!identifiedProspect && !s.isBot) {
+      const sTime = s.startedAt.getTime();
+      const nearClick = clickedLinks.find((l) => {
+        if (!l.lastClickedAt) return false;
+        const diff = Math.abs(sTime - l.lastClickedAt.getTime());
+        return diff <= 2 * 60 * 1000;
+      });
+      if (nearClick && (s.utmSource === 'outreach' || s.referrer?.includes('mail.google.com'))) {
+        timingMatchProspect = {
+          id: nearClick.prospect.id,
+          businessName: nearClick.prospect.businessName,
+          slug: nearClick.slug,
+        };
+      }
+    }
+
+    return {
+      ...s,
+      startedAt: s.startedAt.toISOString(),
+      lastActivityAt: s.lastActivityAt.toISOString(),
+      identifiedProspect,
+      timingMatchProspect,
+    };
+  });
+
+  return {
+    identifiedClicks: clickedLinks.map((l) => ({
+      id: l.id,
+      slug: l.slug,
+      targetPath: l.targetPath,
+      channel: l.channel,
+      clickCount: l.clickCount,
+      firstClickedAt: l.firstClickedAt ? l.firstClickedAt.toISOString() : null,
+      lastClickedAt: l.lastClickedAt ? l.lastClickedAt.toISOString() : null,
+      prospect: l.prospect,
+    })),
+    emailOpens: emailOpens.map((e) => ({
+      id: e.id,
+      toEmail: e.toEmail,
+      subject: e.subject,
+      openCount: e.openCount,
+      firstOpenedAt: e.firstOpenedAt ? e.firstOpenedAt.toISOString() : null,
+      lastOpenedAt: e.lastOpenedAt ? e.lastOpenedAt.toISOString() : null,
+      sentAt: e.sentAt ? e.sentAt.toISOString() : null,
+      prospect: e.prospect,
+    })),
+    sessions: formattedSessions,
+  };
+}
