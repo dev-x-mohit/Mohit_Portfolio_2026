@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Check, Copy, Download, Eye, Link2, Mail, MousePointerClick, RefreshCw, TrendingDown, Users } from 'lucide-react';
+import { Check, ChevronDown, Copy, Download, Eye, Link2, Mail, MousePointerClick, RefreshCw, TrendingDown, Users } from 'lucide-react';
 import {
   ActivityHeatmap,
   BubbleEfficiencyChart,
@@ -254,6 +254,12 @@ export default function AdminAnalyticsPage() {
     return '30d';
   });
   const [visitorTab, setVisitorTab] = useState<'clicks' | 'opens' | 'sessions'>('clicks');
+  const [visitorsExpanded, setVisitorsExpanded] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return window.location.hash === '#visitors';
+    }
+    return false;
+  });
   const [campaign, setCampaign] = useState('');
   const [data, setData] = useState<AnalyticsResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -467,64 +473,94 @@ export default function AdminAnalyticsPage() {
         className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-indigo-600">
-              Live Visitor &amp; Outreach Pulse
-            </p>
-            <h2
-              className="text-xl font-bold text-slate-900"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              Who Visited &amp; Opened ({range})
-            </h2>
-          </div>
+          <button
+            type="button"
+            onClick={() => setVisitorsExpanded((v) => !v)}
+            aria-expanded={visitorsExpanded}
+            className="flex items-center gap-3 text-left"
+          >
+            <ChevronDown
+              className={`h-5 w-5 shrink-0 text-slate-500 transition-transform ${
+                visitorsExpanded ? 'rotate-180' : ''
+              }`}
+            />
+            <div>
+              <p className="font-mono text-xs uppercase tracking-wider text-indigo-600">
+                Live Visitor &amp; Outreach Pulse
+              </p>
+              <h2
+                className="text-xl font-bold text-slate-900"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                Who Visited &amp; Opened ({range})
+              </h2>
+            </div>
+          </button>
 
-          <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
-            <button
-              type="button"
-              onClick={() => setVisitorTab('clicks')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
-                visitorTab === 'clicks'
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <MousePointerClick className="h-3.5 w-3.5" />
-              Prospect Clicks ({data?.visitors?.identifiedClicks.length ?? 0})
-            </button>
-            <button
-              type="button"
-              onClick={() => setVisitorTab('opens')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
-                visitorTab === 'opens'
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Mail className="h-3.5 w-3.5" />
-              Email Opens ({data?.visitors?.emailOpens.length ?? 0})
-            </button>
-            <button
-              type="button"
-              onClick={() => setVisitorTab('sessions')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
-                visitorTab === 'sessions'
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Users className="h-3.5 w-3.5" />
-              All Sessions ({data?.visitors?.sessions.length ?? 0})
-            </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {!visitorsExpanded ? (
+              <button
+                type="button"
+                onClick={() => setVisitorsExpanded(true)}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
+              >
+                <span>{data?.visitors?.identifiedClicks.length ?? 0} clicks</span>
+                <span className="text-slate-300">·</span>
+                <span>{data?.visitors?.emailOpens.length ?? 0} opens</span>
+                <span className="text-slate-300">·</span>
+                <span>{data?.visitors?.sessions.length ?? 0} sessions</span>
+              </button>
+            ) : (
+              <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
+                <button
+                  type="button"
+                  onClick={() => setVisitorTab('clicks')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
+                    visitorTab === 'clicks'
+                      ? 'bg-indigo-600 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <MousePointerClick className="h-3.5 w-3.5" />
+                  Prospect Clicks ({data?.visitors?.identifiedClicks.length ?? 0})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisitorTab('opens')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
+                    visitorTab === 'opens'
+                      ? 'bg-indigo-600 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  Email Opens ({data?.visitors?.emailOpens.length ?? 0})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisitorTab('sessions')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
+                    visitorTab === 'sessions'
+                      ? 'bg-indigo-600 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Users className="h-3.5 w-3.5" />
+                  All Sessions ({data?.visitors?.sessions.length ?? 0})
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
-        <p className="mt-2 font-mono text-xs text-slate-500">
-          Prospects who enter via a tracked <code className="rounded bg-slate-100 px-1 py-0.5 text-slate-700">/go/[slug]</code> or{' '}
-          <code className="rounded bg-slate-100 px-1 py-0.5 text-slate-700">/preview/[slug]</code> link are identified by name. Direct visits are anonymous (<code className="rounded bg-slate-100 px-1 py-0.5 text-slate-700">vis_*</code>), with timing matches noted when correlated.
-        </p>
+        {visitorsExpanded && (
+          <>
+            <p className="mt-2 font-mono text-xs text-slate-500">
+              Prospects who enter via a tracked <code className="rounded bg-slate-100 px-1 py-0.5 text-slate-700">/go/[slug]</code> or{' '}
+              <code className="rounded bg-slate-100 px-1 py-0.5 text-slate-700">/preview/[slug]</code> link are identified by name. Direct visits are anonymous (<code className="rounded bg-slate-100 px-1 py-0.5 text-slate-700">vis_*</code>), with timing matches noted when correlated.
+            </p>
 
-        <div className="mt-4">
+            <div className="mt-4">
           {visitorTab === 'clicks' && (
             data?.visitors?.identifiedClicks && data.visitors.identifiedClicks.length > 0 ? (
               <div className="overflow-x-auto">
@@ -695,7 +731,9 @@ export default function AdminAnalyticsPage() {
               </div>
             )
           )}
-        </div>
+            </div>
+          </>
+        )}
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
