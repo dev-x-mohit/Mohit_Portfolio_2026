@@ -616,22 +616,22 @@ export default function AdminOverviewPage() {
                 Inspect All Tables <ArrowUpRight className="h-3 w-3" />
               </Link>
             </div>
-            <div className="mb-3 grid grid-cols-3 gap-2 font-mono text-xs">
-              <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+            <div className="mb-3 grid grid-cols-1 gap-2 font-mono text-xs sm:grid-cols-3">
+              <div className="min-w-0 rounded-lg border border-slate-100 bg-slate-50 p-2.5">
                 <span className="text-[11px] text-slate-500">Total Rows</span>
-                <p className="mt-0.5 text-base font-bold text-slate-900">
+                <p className="mt-0.5 truncate text-base font-bold text-slate-900">
                   {(data.dataScale?.totalRows ?? 0).toLocaleString()}
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+              <div className="min-w-0 rounded-lg border border-slate-100 bg-slate-50 p-2.5">
                 <span className="text-[11px] text-slate-500">DB Size</span>
-                <p className="mt-0.5 text-base font-bold text-indigo-700">
+                <p className="mt-0.5 truncate text-base font-bold text-indigo-700">
                   {formatBytes(data.dataScale?.databaseSizeBytes)}
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+              <div className="min-w-0 rounded-lg border border-slate-100 bg-slate-50 p-2.5">
                 <span className="text-[11px] text-slate-500">Window Growth</span>
-                <p className="mt-0.5 text-base font-bold text-emerald-700">
+                <p className="mt-0.5 truncate text-base font-bold text-emerald-700">
                   +{(data.dataScale?.windowRows ?? 0).toLocaleString()}
                 </p>
               </div>

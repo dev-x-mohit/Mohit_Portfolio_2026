@@ -1013,8 +1013,8 @@ export default function AdminProspectsPage() {
       )}
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
-        <div className="relative min-w-[220px] flex-1">
+      <div className="grid grid-cols-1 gap-2.5 rounded-xl border border-slate-200 bg-white p-4 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+        <div className="relative w-full sm:min-w-[220px] sm:flex-1">
           <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
           <input
             type="text"
@@ -1033,7 +1033,7 @@ export default function AdminProspectsPage() {
             setStatusFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 sm:w-auto"
         >
           <option value="ALL">All Statuses</option>
           {PROSPECT_STATUSES.map((s) => (
@@ -1048,7 +1048,7 @@ export default function AdminProspectsPage() {
             setNicheFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 sm:w-auto"
         >
           <option value="ALL">All Niches</option>
           {(demographics?.niches && demographics.niches.length > 0
@@ -1074,7 +1074,7 @@ export default function AdminProspectsPage() {
             setLocationFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 sm:w-auto"
           title="Filter by location"
         >
           <option value="ALL">All Locations</option>
@@ -1086,8 +1086,11 @@ export default function AdminProspectsPage() {
         </select>
         <select
           value={minScore}
-          onChange={(e) => setMinScore(e.target.value)}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+          onChange={(e) => {
+            setMinScore(e.target.value);
+            setPage(1);
+          }}
+          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 sm:w-auto"
         >
           <option value="0">Any Score</option>
           <option value="80">Tier A (80+)</option>
@@ -1096,8 +1099,11 @@ export default function AdminProspectsPage() {
         </select>
         <select
           value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+          onChange={(e) => {
+            setSortBy(e.target.value as typeof sortBy);
+            setPage(1);
+          }}
+          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 sm:w-auto"
           title="Sort leads"
         >
           <option value="newest">Sort: Newest Added</option>
@@ -1108,8 +1114,11 @@ export default function AdminProspectsPage() {
         </select>
         <select
           value={datePreset}
-          onChange={(e) => setDatePreset(e.target.value as typeof datePreset)}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+          onChange={(e) => {
+            setDatePreset(e.target.value as typeof datePreset);
+            setPage(1);
+          }}
+          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 sm:w-auto"
           title="Filter by date added"
         >
           <option value="all">Date: All Time</option>
@@ -1175,7 +1184,7 @@ export default function AdminProspectsPage() {
         <AdminTableSkeleton rows={6} />
       ) : (
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-4 py-3">Score</th>
@@ -1272,7 +1281,7 @@ export default function AdminProspectsPage() {
           </table>
 
           {/* Pagination Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+          <div className="flex flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <span className="font-mono">
                 Showing{' '}

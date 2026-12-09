@@ -569,7 +569,7 @@ export default function AdminAnalyticsPage() {
       {/* Organized Section Tabs */}
       <nav
         aria-label="Analytics sections"
-        className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm"
+        className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm sm:flex-wrap"
       >
         {(
           [
@@ -627,7 +627,7 @@ export default function AdminAnalyticsPage() {
                 setActiveTab(tab.key);
                 if (tab.key === 'visitors') setVisitorsExpanded(true);
               }}
-              className={`relative inline-flex items-center gap-2 rounded-xl px-3.5 py-2 font-mono text-xs font-medium transition-colors sm:text-sm ${
+              className={`relative inline-flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 font-mono text-xs font-medium whitespace-nowrap transition-colors sm:px-3.5 sm:text-sm ${
                 active
                   ? 'text-white'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -1894,8 +1894,8 @@ export default function AdminAnalyticsPage() {
                 </h3>
                 {data?.demographics?.prospects.byLocation &&
                 data.demographics.prospects.byLocation.length > 0 ? (
-                  <div className="max-h-72 overflow-y-auto">
-                    <table className="w-full text-left font-mono text-xs">
+                  <div className="max-h-72 overflow-x-auto overflow-y-auto">
+                    <table className="w-full min-w-[340px] text-left font-mono text-xs">
                       <thead className="sticky top-0 border-b border-slate-200 bg-slate-50 text-slate-500">
                         <tr>
                           <th className="py-2 pr-3 font-medium">Location</th>
@@ -2084,7 +2084,7 @@ export default function AdminAnalyticsPage() {
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-slate-200">
-            <table className="w-full text-left font-mono text-xs">
+            <table className="w-full min-w-[680px] text-left font-mono text-xs">
               <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
                 <tr>
                   <th className="px-4 py-3 font-medium">Table / Entity</th>
