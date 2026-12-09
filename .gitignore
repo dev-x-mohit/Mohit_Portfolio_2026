@@ -42,11 +42,8 @@ prisma/*.db-journal
 .vercel
 .playwright-mcp/
 .next-verify/
+tools/whatsapp-mcp/
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-.vercel
-.playwright-mcp/
-.next-verify/

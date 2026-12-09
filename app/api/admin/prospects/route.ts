@@ -25,12 +25,20 @@ export async function GET(request: Request) {
   const search = searchParams.get('search')?.trim() || '';
   const status = searchParams.get('status')?.trim() || '';
   const niche = searchParams.get('niche')?.trim() || '';
+  const location = searchParams.get('location')?.trim() || '';
   const minScore = Number(searchParams.get('minScore') || 0);
   const followUpsDue = searchParams.get('followUpsDue') === 'true';
+  const openedOnly = searchParams.get('openedOnly') === 'true';
   const sortBy = searchParams.get('sortBy')?.trim() || 'newest';
   const fromDate = searchParams.get('fromDate')?.trim() || '';
   const toDate = searchParams.get('toDate')?.trim() || '';
   const format = searchParams.get('format');
+  const pageParam = Math.max(1, Number(searchParams.get('page') || 1) || 1);
+  const rawPageSize = searchParams.get('pageSize');
+  const pageSize =
+    rawPageSize === 'all'
+      ? 500
+      : Math.min(200, Math.max(10, Number(rawPageSize || 25) || 25));
 
   const createdAtFilter: Prisma.DateTimeFilter = {};
   if (fromDate) {
@@ -56,8 +64,12 @@ export async function GET(request: Request) {
   const where: Prisma.ProspectWhereInput = {
     ...(status && status !== 'ALL' ? { status } : {}),
     ...(niche && niche !== 'ALL' ? { niche } : {}),
+    ...(location && location !== 'ALL'
+      ? { location: { contains: location, mode: 'insensitive' } }
+      : {}),
     ...(minScore > 0 ? { leadScore: { gte: minScore } } : {}),
     ...(Object.keys(createdAtFilter).length > 0 ? { createdAt: createdAtFilter } : {}),
+    ...(openedOnly ? { emails: { some: { openCount: { gt: 0 } } } } : {}),
     ...(followUpsDue
       ? {
           nextFollowUpAt: { lte: new Date() },
@@ -136,10 +148,24 @@ export async function GET(request: Request) {
     });
   }
 
-  const [items, allCounts, followUpsDueCount] = await Promise.all([
+  const [
+    filteredTotal,
+    items,
+    allCounts,
+    followUpsDueCount,
+    nicheGroups,
+    locationGroups,
+    tierACount,
+    tierBCount,
+    tierCCount,
+    tierDCount,
+  ] = await Promise.all([
+    prisma.prospect.count({ where }),
     prisma.prospect.findMany({
       where,
       orderBy,
+      skip: (pageParam - 1) * pageSize,
+      take: pageSize,
       include: {
         emails: {
           select: { openCount: true, lastOpenedAt: true, status: true },
@@ -159,6 +185,21 @@ export async function GET(request: Request) {
         status: { notIn: ['Won', 'Lost', 'Rejected', 'Do Not Contact'] },
       },
     }),
+    prisma.prospect.groupBy({
+      by: ['niche'],
+      _count: { niche: true },
+      orderBy: { _count: { niche: 'desc' } },
+    }),
+    prisma.prospect.groupBy({
+      by: ['location'],
+      _count: { location: true },
+      orderBy: { _count: { location: 'desc' } },
+      take: 25,
+    }),
+    prisma.prospect.count({ where: { leadScore: { gte: 80 } } }),
+    prisma.prospect.count({ where: { leadScore: { gte: 65, lt: 80 } } }),
+    prisma.prospect.count({ where: { leadScore: { gte: 50, lt: 65 } } }),
+    prisma.prospect.count({ where: { leadScore: { lt: 50 } } }),
   ]);
 
   const statusCounts: Record<string, number> = {};
@@ -166,8 +207,16 @@ export async function GET(request: Request) {
     statusCounts[row.status] = row._count.status;
   }
 
+  const totalPages = Math.max(1, Math.ceil(filteredTotal / pageSize));
+
   return NextResponse.json({
     items,
+    pagination: {
+      page: pageParam,
+      pageSize,
+      total: filteredTotal,
+      totalPages,
+    },
     stats: {
       total: Object.values(statusCounts).reduce((a, b) => a + b, 0),
       readyForApproval: statusCounts['Ready for Approval'] || 0,
@@ -176,6 +225,16 @@ export async function GET(request: Request) {
       won: statusCounts['Won'] || 0,
       followUpsDue: followUpsDueCount,
       statusCounts,
+    },
+    demographics: {
+      niches: nicheGroups.map((n) => ({ niche: n.niche, count: n._count.niche })),
+      locations: locationGroups.map((l) => ({ location: l.location, count: l._count.location })),
+      scoreTiers: {
+        tierA: tierACount,
+        tierB: tierBCount,
+        tierC: tierCCount,
+        tierD: tierDCount,
+      },
     },
   });
 }

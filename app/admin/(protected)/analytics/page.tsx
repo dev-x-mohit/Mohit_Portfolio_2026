@@ -2,7 +2,24 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Check, ChevronDown, Copy, Download, Eye, Link2, Mail, MousePointerClick, RefreshCw, TrendingDown, Users } from 'lucide-react';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
+import {
+  BarChart3,
+  Check,
+  ChevronDown,
+  Copy,
+  Database,
+  Download,
+  Eye,
+  Gauge,
+  Globe2,
+  Link2,
+  Mail,
+  MousePointerClick,
+  RefreshCw,
+  TrendingDown,
+  Users,
+} from 'lucide-react';
 import {
   ActivityHeatmap,
   BubbleEfficiencyChart,
@@ -223,7 +240,69 @@ interface AnalyticsResponse {
         slug: string;
       } | null;
     }[];
+    totals?: {
+      sessions: number;
+      clicks: number;
+      emailOpens: number;
+    };
   };
+  demographics?: {
+    prospects: {
+      total: number;
+      active: number;
+      avgScore: number;
+      byLocation: {
+        location: string;
+        count: number;
+        avgScore: number;
+        contacted: number;
+        repliedOrWon: number;
+      }[];
+      byNiche: {
+        niche: string;
+        count: number;
+        avgScore: number;
+        repliedOrWon: number;
+      }[];
+      byScoreTier: { tier: string; count: number }[];
+      byConfidence: { confidence: string; count: number }[];
+      byContactChannel: { channel: string; count: number }[];
+      byVerification: { status: string; count: number }[];
+      byStatus: { status: string; count: number }[];
+    };
+    inboundLeads: {
+      totalInWindow: number;
+      byPriority: { priority: string; count: number }[];
+      byContactMethod: { method: string; count: number }[];
+      byTimeline: { timeline: string; count: number }[];
+      byFirstTouch: { source: string; count: number }[];
+    };
+  };
+  dataScale?: {
+    totalRows: number;
+    windowRows: number;
+    databaseSizeBytes: number | null;
+    retentionDays: number;
+    tables: {
+      table: string;
+      label: string;
+      category: 'Analytics' | 'Outbound Pipeline' | 'Inbound CRM' | 'System';
+      totalRows: number;
+      windowRows: number;
+      sizeBytes: number | null;
+      note?: string;
+    }[];
+  };
+}
+
+function formatBytes(bytes: number | null | undefined): string {
+  if (bytes === null || bytes === undefined || Number.isNaN(bytes)) return '—';
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} KB`;
+  const mb = kb / 1024;
+  if (mb < 1024) return `${mb.toFixed(2)} MB`;
+  return `${(mb / 1024).toFixed(2)} GB`;
 }
 
 function formatDateTime(iso: string | null): string {
@@ -246,6 +325,25 @@ function formatDuration(ms: number): string {
 }
 
 export default function AdminAnalyticsPage() {
+  type AnalyticsTab = 'traffic' | 'demographics' | 'funnels' | 'visitors' | 'performance' | 'scale';
+  const [activeTab, setActiveTab] = useState<AnalyticsTab>(() => {
+    if (typeof window !== 'undefined') {
+      if (window.location.hash === '#visitors') return 'visitors';
+      const t = new URLSearchParams(window.location.search).get('tab');
+      if (
+        t === 'traffic' ||
+        t === 'demographics' ||
+        t === 'funnels' ||
+        t === 'visitors' ||
+        t === 'performance' ||
+        t === 'scale'
+      ) {
+        return t;
+      }
+    }
+    return 'traffic';
+  });
+  const [scaleCategoryFilter, setScaleCategoryFilter] = useState<string>('ALL');
   const [range, setRange] = useState<'today' | '7d' | '30d' | '90d'>(() => {
     if (typeof window !== 'undefined') {
       const r = new URLSearchParams(window.location.search).get('range');
@@ -350,6 +448,7 @@ export default function AdminAnalyticsPage() {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
@@ -467,7 +566,110 @@ export default function AdminAnalyticsPage() {
         </div>
       </section>
 
+      {/* Organized Section Tabs */}
+      <nav
+        aria-label="Analytics sections"
+        className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm"
+      >
+        {(
+          [
+            {
+              key: 'traffic',
+              label: 'Traffic & Engagement',
+              icon: BarChart3,
+              badge: null,
+            },
+            {
+              key: 'demographics',
+              label: 'Demographics & Cohorts',
+              icon: Globe2,
+              badge: data?.demographics?.prospects.total
+                ? `${data.demographics.prospects.total} prospects`
+                : null,
+            },
+            {
+              key: 'funnels',
+              label: 'Funnels & SEO',
+              icon: TrendingDown,
+              badge: null,
+            },
+            {
+              key: 'visitors',
+              label: 'Visitor & Outreach Pulse',
+              icon: Users,
+              badge:
+                (data?.visitors?.identifiedClicks.length ?? 0) +
+                (data?.visitors?.emailOpens.length ?? 0) || null,
+            },
+            {
+              key: 'performance',
+              label: 'Web Vitals',
+              icon: Gauge,
+              badge: perf?.totalSamples ? `${perf.totalSamples}` : null,
+            },
+            {
+              key: 'scale',
+              label: 'Data Scale & Storage',
+              icon: Database,
+              badge: data?.dataScale
+                ? data.dataScale.totalRows.toLocaleString()
+                : null,
+            },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                setActiveTab(tab.key);
+                if (tab.key === 'visitors') setVisitorsExpanded(true);
+              }}
+              className={`relative inline-flex items-center gap-2 rounded-xl px-3.5 py-2 font-mono text-xs font-medium transition-colors sm:text-sm ${
+                active
+                  ? 'text-white'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="analytics-active-tab"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-xl bg-indigo-600 shadow-sm"
+                />
+              )}
+              <Icon className="relative z-10 h-4 w-4 shrink-0" />
+              <span className="relative z-10">{tab.label}</span>
+              {tab.badge !== null && (
+                <span
+                  className={`relative z-10 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    active
+                      ? 'bg-white/20 text-white'
+                      : 'bg-slate-100 text-slate-700'
+                  }`}
+                >
+                  {tab.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="space-y-6"
+        >
+
       {/* Visitor & Prospect Intelligence */}
+      {activeTab === 'visitors' && (
       <section
         id="visitors"
         className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
@@ -731,11 +933,24 @@ export default function AdminAnalyticsPage() {
               </div>
             )
           )}
+          {data?.visitors?.totals && (
+            <p className="mt-3 font-mono text-[11px] text-slate-500">
+              Showing latest {data.visitors.sessions.length} of{' '}
+              {data.visitors.totals.sessions.toLocaleString()} sessions ·{' '}
+              {data.visitors.identifiedClicks.length} of{' '}
+              {data.visitors.totals.clicks.toLocaleString()} clicks ·{' '}
+              {data.visitors.emailOpens.length} of{' '}
+              {data.visitors.totals.emailOpens.toLocaleString()} opens in window.
+            </p>
+          )}
             </div>
           </>
         )}
       </section>
+      )}
 
+      {activeTab === 'traffic' && (
+      <>
       <section className="grid gap-4 lg:grid-cols-2">
         <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <h2
@@ -757,8 +972,11 @@ export default function AdminAnalyticsPage() {
           <StackedEngagementChart data={b?.trafficSeries || []} />
         </div>
       </section>
+      </>
+      )}
 
       {/* Conversion Funnel */}
+      {activeTab === 'funnels' && (
       <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -823,8 +1041,10 @@ export default function AdminAnalyticsPage() {
           </div>
         )}
       </section>
+      )}
 
       {/* Breakdown Grid */}
+      {activeTab === 'traffic' && (
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-sky-700">
@@ -932,8 +1152,10 @@ export default function AdminAnalyticsPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Source Conversion Efficiency & Visitor Cohort Split */}
+      {activeTab === 'funnels' && (
       <section className="grid gap-4 lg:grid-cols-5">
         <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-3">
           <h3 className="mb-1 font-mono text-sm uppercase tracking-wider text-indigo-600">
@@ -988,8 +1210,10 @@ export default function AdminAnalyticsPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Peak Activity Windows */}
+      {activeTab === 'traffic' && (
       <section className="grid gap-4 lg:grid-cols-2">
         <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="mb-1 font-mono text-sm uppercase tracking-wider text-indigo-600">
@@ -1011,8 +1235,10 @@ export default function AdminAnalyticsPage() {
           <HourlyActivityChart data={b?.peakHours || []} />
         </div>
       </section>
+      )}
 
       {/* Lead Pipeline Intelligence */}
+      {activeTab === 'demographics' && (
       <section className="grid gap-4 md:grid-cols-3">
         <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-indigo-600">
@@ -1056,8 +1282,10 @@ export default function AdminAnalyticsPage() {
           />
         </div>
       </section>
+      )}
 
       {/* Journeys & Project Attribution */}
+      {activeTab === 'funnels' && (
       <section className="grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
           <h3 className="mb-4 font-mono text-sm uppercase tracking-wider text-sky-700">
@@ -1088,8 +1316,10 @@ export default function AdminAnalyticsPage() {
           />
         </div>
       </section>
+      )}
 
       {/* Tracked URL Builder & Campaign Attribution */}
+      {activeTab === 'visitors' && (
       <section className="grid gap-4 lg:grid-cols-5">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-3">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -1212,8 +1442,10 @@ export default function AdminAnalyticsPage() {
           />
         </div>
       </section>
+      )}
 
       {/* Website Performance & Core Web Vitals */}
+      {activeTab === 'performance' && (
       <section className="space-y-4 rounded-2xl border border-slate-200 bg-white shadow-sm p-6">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -1343,8 +1575,10 @@ export default function AdminAnalyticsPage() {
           )}
         </div>
       </section>
+      )}
 
       {/* SEO Performance & Organic Funnel */}
+      {activeTab === 'funnels' && (
       <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1485,8 +1719,439 @@ export default function AdminAnalyticsPage() {
           </div>
         </div>
       </section>
+      )}
+
+      {/* Demographics & Cohorts Tab */}
+      {activeTab === 'demographics' && (
+        <div className="space-y-6">
+          {/* 1. Visitor & Audience Demographics */}
+          <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-wider text-indigo-600">
+                Audience Telemetry ({range})
+              </p>
+              <h2
+                className="text-xl font-bold text-slate-900"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                Visitor &amp; Channel Demographics
+              </h2>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                <h3 className="mb-3 font-mono text-xs uppercase tracking-wider text-violet-700">
+                  Device Category
+                </h3>
+                <DonutChart
+                  centerLabel="Devices"
+                  emptyLabel="No device telemetry recorded."
+                  slices={(b?.devices || []).map((d) => ({
+                    label: d.device,
+                    value: d.count,
+                  }))}
+                />
+              </div>
+
+              <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                <h3 className="mb-3 font-mono text-xs uppercase tracking-wider text-sky-700">
+                  Browser Family
+                </h3>
+                <HorizontalBarList
+                  accent="#0284C7"
+                  emptyLabel="No browser telemetry recorded."
+                  items={(b?.browsers || []).map((br) => ({
+                    label: br.browser,
+                    value: br.count,
+                  }))}
+                />
+              </div>
+
+              <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                <h3 className="mb-3 font-mono text-xs uppercase tracking-wider text-indigo-700">
+                  Traffic Channels
+                </h3>
+                <DonutChart
+                  centerLabel="Sources"
+                  emptyLabel="No traffic sources recorded."
+                  slices={(b?.sources || []).map((s) => ({
+                    label: s.source,
+                    value: s.count,
+                  }))}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                <h3 className="mb-3 font-mono text-xs uppercase tracking-wider text-slate-700">
+                  New vs Returning Cohort
+                </h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+                    <p className="font-mono text-xs uppercase text-slate-500">New Visitors</p>
+                    <p className="mt-1 text-2xl font-bold text-slate-900">
+                      {b?.visitorSplit?.newVisitors.sessions ?? 0}
+                    </p>
+                    <p className="mt-0.5 font-mono text-xs text-indigo-700">
+                      {b?.visitorSplit?.newVisitors.leads ?? 0} leads (
+                      {b?.visitorSplit?.newVisitors.conversionPct ?? 0}%)
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+                    <p className="font-mono text-xs uppercase text-slate-500">Returning</p>
+                    <p className="mt-1 text-2xl font-bold text-slate-900">
+                      {b?.visitorSplit?.returningVisitors.sessions ?? 0}
+                    </p>
+                    <p className="mt-0.5 font-mono text-xs text-sky-700">
+                      {b?.visitorSplit?.returningVisitors.leads ?? 0} leads (
+                      {b?.visitorSplit?.returningVisitors.conversionPct ?? 0}%)
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                <h3 className="mb-3 font-mono text-xs uppercase tracking-wider text-orange-600">
+                  Inbound Lead Profile ({data?.demographics?.inboundLeads.totalInWindow ?? 0} in window)
+                </h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <HorizontalBarList
+                    accent="#EA580C"
+                    emptyLabel="No lead priority data."
+                    items={(data?.demographics?.inboundLeads.byPriority || []).map((p) => ({
+                      label: `Priority: ${p.priority}`,
+                      value: p.count,
+                    }))}
+                  />
+                  <HorizontalBarList
+                    accent="#7C3AED"
+                    emptyLabel="No contact preference data."
+                    items={(data?.demographics?.inboundLeads.byContactMethod || []).map((m) => ({
+                      label: m.method,
+                      value: m.count,
+                    }))}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 2. Outbound Prospect Demographics */}
+          <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-wider text-emerald-700">
+                  Outbound Pipeline Demographics
+                </p>
+                <h2
+                  className="text-xl font-bold text-slate-900"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  Prospect Geography, Niches &amp; Reachability
+                </h2>
+              </div>
+              <Link
+                href="/admin/prospects"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs font-medium text-indigo-700 hover:border-indigo-300"
+              >
+                Open Client Pipeline →
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <p className="font-mono text-xs uppercase text-slate-500">Total Prospects</p>
+                <p className="mt-1 text-2xl font-bold text-slate-900">
+                  {data?.demographics?.prospects.total ?? 0}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <p className="font-mono text-xs uppercase text-slate-500">Active Pipeline</p>
+                <p className="mt-1 text-2xl font-bold text-indigo-700">
+                  {data?.demographics?.prospects.active ?? 0}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <p className="font-mono text-xs uppercase text-slate-500">Avg Lead Score</p>
+                <p className="mt-1 text-2xl font-bold text-emerald-700">
+                  {data?.demographics?.prospects.avgScore ?? 0}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <p className="font-mono text-xs uppercase text-slate-500">Unique Locations</p>
+                <p className="mt-1 text-2xl font-bold text-sky-700">
+                  {data?.demographics?.prospects.byLocation.length ?? 0}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-2">
+              {/* Geographic Locations Table */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                <h3 className="mb-3 font-mono text-xs uppercase tracking-wider text-sky-700">
+                  Geographic Distribution (Top Locations)
+                </h3>
+                {data?.demographics?.prospects.byLocation &&
+                data.demographics.prospects.byLocation.length > 0 ? (
+                  <div className="max-h-72 overflow-y-auto">
+                    <table className="w-full text-left font-mono text-xs">
+                      <thead className="sticky top-0 border-b border-slate-200 bg-slate-50 text-slate-500">
+                        <tr>
+                          <th className="py-2 pr-3 font-medium">Location</th>
+                          <th className="py-2 pr-3 text-right font-medium">Count</th>
+                          <th className="py-2 pr-3 text-right font-medium">Avg Score</th>
+                          <th className="py-2 text-right font-medium">Replied/Won</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200/70">
+                        {data.demographics.prospects.byLocation.slice(0, 15).map((loc) => (
+                          <tr key={loc.location} className="hover:bg-white">
+                            <td className="py-2 pr-3 font-medium text-slate-800">
+                              <Link
+                                href={`/admin/prospects?location=${encodeURIComponent(loc.location)}`}
+                                className="hover:text-indigo-600 hover:underline"
+                              >
+                                {loc.location}
+                              </Link>
+                            </td>
+                            <td className="py-2 pr-3 text-right font-semibold text-slate-900">
+                              {loc.count}
+                            </td>
+                            <td className="py-2 pr-3 text-right text-slate-600">{loc.avgScore}</td>
+                            <td className="py-2 text-right text-emerald-700">
+                              {loc.repliedOrWon}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="py-6 text-center font-mono text-xs text-slate-500">
+                    No prospect location data yet.
+                  </p>
+                )}
+              </div>
+
+              {/* Industry / Niche Breakdown */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                <h3 className="mb-3 font-mono text-xs uppercase tracking-wider text-indigo-700">
+                  Industry / Niche Breakdown
+                </h3>
+                <HorizontalBarList
+                  accent="#4F46E5"
+                  emptyLabel="No prospect niches recorded yet."
+                  items={(data?.demographics?.prospects.byNiche || []).map((n) => ({
+                    label: n.niche,
+                    value: n.count,
+                    sub: `avg ${n.avgScore} · ${n.repliedOrWon} won/rep`,
+                  }))}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-3">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                <h3 className="mb-3 font-mono text-xs uppercase tracking-wider text-emerald-700">
+                  Lead Score Tiers
+                </h3>
+                <HorizontalBarList
+                  accent="#059669"
+                  emptyLabel="No score data."
+                  items={(data?.demographics?.prospects.byScoreTier || []).map((t) => ({
+                    label: t.tier,
+                    value: t.count,
+                  }))}
+                />
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                <h3 className="mb-3 font-mono text-xs uppercase tracking-wider text-violet-700">
+                  Contact Channel Availability
+                </h3>
+                <DonutChart
+                  centerLabel="Routes"
+                  emptyLabel="No contact route data."
+                  slices={(data?.demographics?.prospects.byContactChannel || []).map((c) => ({
+                    label: c.channel,
+                    value: c.count,
+                  }))}
+                />
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
+                <h3 className="mb-3 font-mono text-xs uppercase tracking-wider text-orange-600">
+                  Pipeline Status Mix
+                </h3>
+                <HorizontalBarList
+                  accent="#EA580C"
+                  emptyLabel="No status data."
+                  items={(data?.demographics?.prospects.byStatus || []).map((s) => ({
+                    label: s.status,
+                    value: s.count,
+                  }))}
+                />
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* Data Scale & Storage Tab */}
+      {activeTab === 'scale' && (
+        <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-wider text-indigo-600">
+                Database Footprint &amp; Volume Telemetry
+              </p>
+              <h2
+                className="text-xl font-bold text-slate-900"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                Data Scale &amp; Storage Monitor
+              </h2>
+            </div>
+            <Link
+              href="/admin/settings"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs font-medium text-slate-700 hover:border-indigo-300"
+            >
+              Configure Retention ({data?.dataScale?.retentionDays ?? 180}d) →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <p className="font-mono text-xs uppercase text-slate-500">Total Records</p>
+              <p
+                className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                {(data?.dataScale?.totalRows ?? 0).toLocaleString()}
+              </p>
+              <p className="mt-0.5 font-mono text-xs text-slate-500">
+                Across {data?.dataScale?.tables.length ?? 0} tracked tables
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <p className="font-mono text-xs uppercase text-slate-500">Database Size</p>
+              <p
+                className="mt-1 text-2xl font-bold text-indigo-700 sm:text-3xl"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                {formatBytes(data?.dataScale?.databaseSizeBytes)}
+              </p>
+              <p className="mt-0.5 font-mono text-xs text-slate-500">PostgreSQL total</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <p className="font-mono text-xs uppercase text-slate-500">Added in Window</p>
+              <p
+                className="mt-1 text-2xl font-bold text-emerald-700 sm:text-3xl"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                +{(data?.dataScale?.windowRows ?? 0).toLocaleString()}
+              </p>
+              <p className="mt-0.5 font-mono text-xs text-slate-500">Range: {range}</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <p className="font-mono text-xs uppercase text-slate-500">Retention Policy</p>
+              <p
+                className="mt-1 text-2xl font-bold text-sky-700 sm:text-3xl"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                {data?.dataScale?.retentionDays ?? 180}d
+              </p>
+              <p className="mt-0.5 font-mono text-xs text-slate-500">Analytics window</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {['ALL', 'Analytics', 'Outbound Pipeline', 'Inbound CRM', 'System'].map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setScaleCategoryFilter(cat)}
+                className={`rounded-full px-3 py-1 font-mono text-xs font-medium transition-colors ${
+                  scaleCategoryFilter === cat
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="overflow-x-auto rounded-xl border border-slate-200">
+            <table className="w-full text-left font-mono text-xs">
+              <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+                <tr>
+                  <th className="px-4 py-3 font-medium">Table / Entity</th>
+                  <th className="px-4 py-3 font-medium">Category</th>
+                  <th className="px-4 py-3 text-right font-medium">Total Rows</th>
+                  <th className="px-4 py-3 text-right font-medium">In Window</th>
+                  <th className="px-4 py-3 text-right font-medium">Storage</th>
+                  <th className="px-4 py-3 font-medium">Share of Rows</th>
+                  <th className="px-4 py-3 font-medium">Notes</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {(data?.dataScale?.tables || [])
+                  .filter(
+                    (t) =>
+                      scaleCategoryFilter === 'ALL' || t.category === scaleCategoryFilter
+                  )
+                  .map((t) => {
+                    const total = Math.max(1, data?.dataScale?.totalRows ?? 1);
+                    const pct = Math.round((t.totalRows / total) * 1000) / 10;
+                    return (
+                      <tr key={t.table} className="hover:bg-slate-50/70">
+                        <td className="px-4 py-3">
+                          <div className="font-semibold text-slate-900">{t.label}</div>
+                          <div className="text-[11px] text-slate-400">{t.table}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-700">
+                            {t.category}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right font-semibold text-slate-900">
+                          {t.totalRows.toLocaleString()}
+                        </td>
+                        <td className="px-4 py-3 text-right text-emerald-700">
+                          {t.windowRows > 0 ? `+${t.windowRows.toLocaleString()}` : '0'}
+                        </td>
+                        <td className="px-4 py-3 text-right text-slate-700">
+                          {formatBytes(t.sizeBytes)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-2">
+                            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100">
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${Math.min(100, Math.max(2, pct))}%` }}
+                                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                                className="h-full rounded-full bg-indigo-600"
+                              />
+                            </div>
+                            <span className="text-slate-600">{pct}%</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-slate-500">{t.note || '—'}</td>
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+        </motion.div>
+      </AnimatePresence>
         </>
       )}
     </div>
+    </MotionConfig>
   );
 }

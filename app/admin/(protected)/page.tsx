@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { motion, MotionConfig } from 'framer-motion';
 import {
   Activity,
   AlertTriangle,
@@ -62,6 +63,34 @@ interface OverviewPayload {
       configured: boolean;
     };
   };
+  quickDemographics?: {
+    devices: { device: string; count: number }[];
+    sources: { source: string; count: number }[];
+    topLocations: { location: string; count: number; avgScore: number }[];
+    topNiches: { niche: string; count: number; avgScore: number }[];
+    totalProspects: number;
+  };
+  dataScale?: {
+    totalRows: number;
+    windowRows: number;
+    databaseSizeBytes: number | null;
+    retentionDays: number;
+    topTables: {
+      table: string;
+      label: string;
+      totalRows: number;
+      sizeBytes: number | null;
+    }[];
+  };
+}
+
+function formatBytes(bytes: number | null | undefined): string {
+  if (bytes === null || bytes === undefined || Number.isNaN(bytes)) return '—';
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} KB`;
+  const mb = kb / 1024;
+  return `${mb.toFixed(2)} MB`;
 }
 
 const RANGE_OPTIONS = [
@@ -201,6 +230,7 @@ export default function AdminOverviewPage() {
     : [];
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="space-y-6">
       {/* Header & Filters */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -268,11 +298,14 @@ export default function AdminOverviewPage() {
           <AdminCardGridSkeleton count={8} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {kpiCards.map((card) => {
+            {kpiCards.map((card, idx) => {
               const Icon = card.icon;
               return (
-                <div
+                <motion.div
                   key={card.label}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.24, delay: idx * 0.03, ease: [0.22, 1, 0.36, 1] }}
                   className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 backdrop-blur-md transition-colors hover:border-indigo-300"
                 >
                   <div className="flex items-center justify-between">
@@ -299,7 +332,7 @@ export default function AdminOverviewPage() {
                       <ArrowUpRight className="h-3 w-3" />
                     </Link>
                   )}
-                </div>
+                </motion.div>
               );
             })}
           </div>
@@ -496,6 +529,128 @@ export default function AdminOverviewPage() {
         </div>
       </section>
 
+      {/* Demographics & Data Scale Snapshot */}
+      {data && (data.quickDemographics || data.dataScale) && (
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="grid gap-4 lg:grid-cols-2"
+        >
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-wider text-indigo-600">
+                  Audience &amp; Pipeline Mix
+                </p>
+                <h2
+                  className="text-lg font-bold text-slate-900"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  Demographics Snapshot
+                </h2>
+              </div>
+              <Link
+                href="/admin/analytics?tab=demographics"
+                className="inline-flex items-center gap-1 font-mono text-xs text-indigo-600 hover:underline"
+              >
+                Full Demographics <ArrowUpRight className="h-3 w-3" />
+              </Link>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+                <p className="mb-2 font-mono text-[11px] uppercase text-slate-500">
+                  Top Devices &amp; Sources
+                </p>
+                <div className="space-y-1.5 font-mono text-xs">
+                  {(data.quickDemographics?.devices || []).slice(0, 3).map((d) => (
+                    <div key={d.device} className="flex justify-between text-slate-700">
+                      <span className="capitalize">{d.device}</span>
+                      <span className="font-semibold text-slate-900">{d.count}</span>
+                    </div>
+                  ))}
+                  {(data.quickDemographics?.sources || []).slice(0, 3).map((s) => (
+                    <div key={s.source} className="flex justify-between text-slate-600">
+                      <span className="truncate">src: {s.source}</span>
+                      <span className="font-semibold text-sky-700">{s.count}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+                <p className="mb-2 font-mono text-[11px] uppercase text-slate-500">
+                  Prospect Locations ({data.quickDemographics?.totalProspects ?? 0} total)
+                </p>
+                <div className="space-y-1.5 font-mono text-xs">
+                  {(data.quickDemographics?.topLocations || []).slice(0, 4).map((l) => (
+                    <div key={l.location} className="flex justify-between gap-2 text-slate-700">
+                      <span className="truncate">{l.location}</span>
+                      <span className="shrink-0 font-semibold text-indigo-700">{l.count}</span>
+                    </div>
+                  ))}
+                  {(data.quickDemographics?.topLocations || []).length === 0 && (
+                    <p className="text-slate-400">No prospects yet.</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-wider text-emerald-700">
+                  Database Footprint
+                </p>
+                <h2
+                  className="text-lg font-bold text-slate-900"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  Data Scale &amp; Volume
+                </h2>
+              </div>
+              <Link
+                href="/admin/analytics?tab=scale"
+                className="inline-flex items-center gap-1 font-mono text-xs text-emerald-700 hover:underline"
+              >
+                Inspect All Tables <ArrowUpRight className="h-3 w-3" />
+              </Link>
+            </div>
+            <div className="mb-3 grid grid-cols-3 gap-2 font-mono text-xs">
+              <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                <span className="text-[11px] text-slate-500">Total Rows</span>
+                <p className="mt-0.5 text-base font-bold text-slate-900">
+                  {(data.dataScale?.totalRows ?? 0).toLocaleString()}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                <span className="text-[11px] text-slate-500">DB Size</span>
+                <p className="mt-0.5 text-base font-bold text-indigo-700">
+                  {formatBytes(data.dataScale?.databaseSizeBytes)}
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                <span className="text-[11px] text-slate-500">Window Growth</span>
+                <p className="mt-0.5 text-base font-bold text-emerald-700">
+                  +{(data.dataScale?.windowRows ?? 0).toLocaleString()}
+                </p>
+              </div>
+            </div>
+            <div className="space-y-1.5 font-mono text-xs">
+              {(data.dataScale?.topTables || []).slice(0, 4).map((t) => (
+                <div key={t.table} className="flex items-center justify-between text-slate-700">
+                  <span className="truncate">{t.label}</span>
+                  <span className="shrink-0 text-slate-900">
+                    {t.totalRows.toLocaleString()} rows
+                    {t.sizeBytes !== null ? ` · ${formatBytes(t.sizeBytes)}` : ''}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.section>
+      )}
+
       {/* Live Activity Feed */}
       <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -568,5 +723,6 @@ export default function AdminOverviewPage() {
         )}
       </section>
     </div>
+    </MotionConfig>
   );
 }

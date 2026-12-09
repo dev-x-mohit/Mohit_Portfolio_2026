@@ -1184,7 +1184,7 @@ export async function getVisitorIntelligence(
     ...(campaign ? { utmCampaign: campaign } : {}),
   };
 
-  const [sessions, clickedLinks, emailOpens] = await Promise.all([
+  const [sessions, totalSessionsCount, clickedLinks, totalClicksCount, emailOpens, totalOpensCount] = await Promise.all([
     prisma.analyticsSession.findMany({
       where: sessionWhere,
       orderBy: { startedAt: 'desc' },
@@ -1211,6 +1211,7 @@ export async function getVisitorIntelligence(
         lastActivityAt: true,
       },
     }),
+    prisma.analyticsSession.count({ where: sessionWhere }),
     prisma.prospectLink.findMany({
       where: {
         lastClickedAt: { gte: window.start, lte: window.end },
@@ -1230,6 +1231,11 @@ export async function getVisitorIntelligence(
             leadScore: true,
           },
         },
+      },
+    }),
+    prisma.prospectLink.count({
+      where: {
+        lastClickedAt: { gte: window.start, lte: window.end },
       },
     }),
     prisma.prospectEmail.findMany({
@@ -1255,6 +1261,11 @@ export async function getVisitorIntelligence(
             status: true,
           },
         },
+      },
+    }),
+    prisma.prospectEmail.count({
+      where: {
+        lastOpenedAt: { gte: window.start, lte: window.end },
       },
     }),
   ]);
@@ -1338,5 +1349,411 @@ export async function getVisitorIntelligence(
       prospect: e.prospect,
     })),
     sessions: formattedSessions,
+    totals: {
+      sessions: totalSessionsCount,
+      clicks: totalClicksCount,
+      emailOpens: totalOpensCount,
+    },
+  };
+}
+
+function classifyContactChannel(route: string, recipientEmail: string | null): string {
+  const raw = `${route || ''} ${recipientEmail || ''}`.toLowerCase();
+  if (!raw.trim() || route === 'UNKNOWN') {
+    return recipientEmail ? 'Email' : 'Unknown';
+  }
+  const hasPhone = /\+?\d[\d\s()-]{7,}/.test(route);
+  const hasEmail = /@/.test(raw);
+  if (hasPhone && hasEmail) return 'Phone + Email';
+  if (hasPhone || raw.includes('whatsapp') || raw.includes('wa.me')) return 'WhatsApp / Phone';
+  if (hasEmail) return 'Email';
+  if (raw.includes('http') || raw.includes('form') || raw.includes('contact')) return 'Website / Form';
+  return 'Other';
+}
+
+function normalizeLocationLabel(raw: string): string {
+  const cleaned = (raw || '').trim();
+  if (!cleaned || cleaned.toUpperCase() === 'UNKNOWN') return 'Unknown';
+  // Group "Jaipur, Rajasthan" or "C-Scheme, Jaipur" -> keep concise city/region
+  const parts = cleaned.split(',').map((p) => p.trim()).filter(Boolean);
+  if (parts.length >= 2) {
+    const last = parts[parts.length - 1];
+    if (last.length <= 24) return `${parts[0]}, ${last}`;
+  }
+  return cleaned;
+}
+
+export async function getDemographicsBreakdown(window: DateRangeWindow) {
+  const [prospects, leads] = await Promise.all([
+    prisma.prospect.findMany({
+      select: {
+        niche: true,
+        location: true,
+        status: true,
+        leadScore: true,
+        confidence: true,
+        publicContactRoute: true,
+        recipientEmail: true,
+        contactVerificationStatus: true,
+      },
+    }),
+    prisma.lead.findMany({
+      where: {
+        createdAt: { gte: window.start, lte: window.end },
+        archivedAt: null,
+      },
+      select: {
+        priority: true,
+        preferredContactMethod: true,
+        timeline: true,
+        firstTouchSource: true,
+      },
+    }),
+  ]);
+
+  const locationMap = new Map<
+    string,
+    { location: string; count: number; scoreSum: number; contacted: number; repliedOrWon: number }
+  >();
+  const nicheMap = new Map<
+    string,
+    { niche: string; count: number; scoreSum: number; repliedOrWon: number }
+  >();
+  const statusMap = new Map<string, number>();
+  const confidenceMap = new Map<string, number>();
+  const channelMap = new Map<string, number>();
+  const verificationMap = new Map<string, number>();
+
+  let tierA = 0;
+  let tierB = 0;
+  let tierC = 0;
+  let tierD = 0;
+  let scoreSum = 0;
+  let activeCount = 0;
+
+  const inactiveStatuses = new Set(['Won', 'Lost', 'Rejected', 'Do Not Contact', 'Deferred']);
+  const engagedStatuses = new Set(['Replied', 'Meeting', 'Proposal', 'Won']);
+  const contactedStatuses = new Set(['Contacted', 'Replied', 'Meeting', 'Proposal', 'Won']);
+
+  for (const p of prospects) {
+    scoreSum += p.leadScore;
+    if (!inactiveStatuses.has(p.status)) activeCount += 1;
+
+    if (p.leadScore >= 80) tierA += 1;
+    else if (p.leadScore >= 65) tierB += 1;
+    else if (p.leadScore >= 50) tierC += 1;
+    else tierD += 1;
+
+    const locKey = normalizeLocationLabel(p.location);
+    const locEntry = locationMap.get(locKey) ?? {
+      location: locKey,
+      count: 0,
+      scoreSum: 0,
+      contacted: 0,
+      repliedOrWon: 0,
+    };
+    locEntry.count += 1;
+    locEntry.scoreSum += p.leadScore;
+    if (contactedStatuses.has(p.status)) locEntry.contacted += 1;
+    if (engagedStatuses.has(p.status)) locEntry.repliedOrWon += 1;
+    locationMap.set(locKey, locEntry);
+
+    const nicheKey = (p.niche || 'Uncategorized').trim();
+    const nicheEntry = nicheMap.get(nicheKey) ?? {
+      niche: nicheKey,
+      count: 0,
+      scoreSum: 0,
+      repliedOrWon: 0,
+    };
+    nicheEntry.count += 1;
+    nicheEntry.scoreSum += p.leadScore;
+    if (engagedStatuses.has(p.status)) nicheEntry.repliedOrWon += 1;
+    nicheMap.set(nicheKey, nicheEntry);
+
+    statusMap.set(p.status, (statusMap.get(p.status) ?? 0) + 1);
+    const conf = (p.confidence || 'Low').trim();
+    confidenceMap.set(conf, (confidenceMap.get(conf) ?? 0) + 1);
+    const ch = classifyContactChannel(p.publicContactRoute, p.recipientEmail);
+    channelMap.set(ch, (channelMap.get(ch) ?? 0) + 1);
+    const ver = (p.contactVerificationStatus || 'Unverified').trim();
+    verificationMap.set(ver, (verificationMap.get(ver) ?? 0) + 1);
+  }
+
+  const priorityMap = new Map<string, number>();
+  const contactMethodMap = new Map<string, number>();
+  const timelineMap = new Map<string, number>();
+  const firstTouchMap = new Map<string, number>();
+
+  for (const l of leads) {
+    priorityMap.set(l.priority || 'Medium', (priorityMap.get(l.priority || 'Medium') ?? 0) + 1);
+    const cm = l.preferredContactMethod?.trim() || 'Unspecified';
+    contactMethodMap.set(cm, (contactMethodMap.get(cm) ?? 0) + 1);
+    const tl = l.timeline?.trim() || 'Unspecified';
+    timelineMap.set(tl, (timelineMap.get(tl) ?? 0) + 1);
+    const ft = l.firstTouchSource?.trim() || 'direct';
+    firstTouchMap.set(ft, (firstTouchMap.get(ft) ?? 0) + 1);
+  }
+
+  return {
+    prospects: {
+      total: prospects.length,
+      active: activeCount,
+      avgScore: prospects.length > 0 ? Math.round(scoreSum / prospects.length) : 0,
+      byLocation: Array.from(locationMap.values())
+        .map((r) => ({
+          location: r.location,
+          count: r.count,
+          avgScore: Math.round(r.scoreSum / r.count),
+          contacted: r.contacted,
+          repliedOrWon: r.repliedOrWon,
+        }))
+        .sort((a, b) => b.count - a.count),
+      byNiche: Array.from(nicheMap.values())
+        .map((r) => ({
+          niche: r.niche,
+          count: r.count,
+          avgScore: Math.round(r.scoreSum / r.count),
+          repliedOrWon: r.repliedOrWon,
+        }))
+        .sort((a, b) => b.count - a.count),
+      byScoreTier: [
+        { tier: 'Tier A (80-100)', count: tierA },
+        { tier: 'Tier B (65-79)', count: tierB },
+        { tier: 'Tier C (50-64)', count: tierC },
+        { tier: 'Tier D (<50)', count: tierD },
+      ],
+      byConfidence: Array.from(confidenceMap.entries())
+        .map(([confidence, count]) => ({ confidence, count }))
+        .sort((a, b) => b.count - a.count),
+      byContactChannel: Array.from(channelMap.entries())
+        .map(([channel, count]) => ({ channel, count }))
+        .sort((a, b) => b.count - a.count),
+      byVerification: Array.from(verificationMap.entries())
+        .map(([status, count]) => ({ status, count }))
+        .sort((a, b) => b.count - a.count),
+      byStatus: Array.from(statusMap.entries())
+        .map(([status, count]) => ({ status, count }))
+        .sort((a, b) => b.count - a.count),
+    },
+    inboundLeads: {
+      totalInWindow: leads.length,
+      byPriority: Array.from(priorityMap.entries())
+        .map(([priority, count]) => ({ priority, count }))
+        .sort((a, b) => b.count - a.count),
+      byContactMethod: Array.from(contactMethodMap.entries())
+        .map(([method, count]) => ({ method, count }))
+        .sort((a, b) => b.count - a.count),
+      byTimeline: Array.from(timelineMap.entries())
+        .map(([timeline, count]) => ({ timeline, count }))
+        .sort((a, b) => b.count - a.count),
+      byFirstTouch: Array.from(firstTouchMap.entries())
+        .map(([source, count]) => ({ source, count }))
+        .sort((a, b) => b.count - a.count),
+    },
+  };
+}
+
+export async function getDataScaleMetrics(window: DateRangeWindow) {
+  const windowFilter = { createdAt: { gte: window.start, lte: window.end } };
+  const sessionWindowFilter = { startedAt: { gte: window.start, lte: window.end } };
+
+  const [
+    sessionsTotal,
+    sessionsWindow,
+    sessionsBotOrInternal,
+    eventsTotal,
+    eventsWindow,
+    prospectsTotal,
+    prospectsWindow,
+    prospectEmailsTotal,
+    prospectEmailsWindow,
+    prospectLinksTotal,
+    prospectLinksWindow,
+    prospectActivitiesTotal,
+    prospectActivitiesWindow,
+    leadsTotal,
+    leadsWindow,
+    leadNotesTotal,
+    leadActivitiesTotal,
+    emailDeliveriesTotal,
+    emailDeliveriesWindow,
+    outboxTotal,
+    outboxPending,
+    auditLogsTotal,
+    auditLogsWindow,
+    settings,
+    dbSizeResult,
+    tableSizesResult,
+  ] = await Promise.all([
+    prisma.analyticsSession.count(),
+    prisma.analyticsSession.count({ where: sessionWindowFilter }),
+    prisma.analyticsSession.count({ where: { OR: [{ isBot: true }, { isInternal: true }] } }),
+    prisma.analyticsEvent.count(),
+    prisma.analyticsEvent.count({ where: windowFilter }),
+    prisma.prospect.count(),
+    prisma.prospect.count({ where: windowFilter }),
+    prisma.prospectEmail.count(),
+    prisma.prospectEmail.count({ where: windowFilter }),
+    prisma.prospectLink.count(),
+    prisma.prospectLink.count({ where: windowFilter }),
+    prisma.prospectActivity.count(),
+    prisma.prospectActivity.count({ where: windowFilter }),
+    prisma.lead.count(),
+    prisma.lead.count({ where: windowFilter }),
+    prisma.leadNote.count(),
+    prisma.leadActivity.count(),
+    prisma.emailDelivery.count(),
+    prisma.emailDelivery.count({ where: windowFilter }),
+    prisma.outboxTask.count(),
+    prisma.outboxTask.count({ where: { status: { in: ['pending', 'failed'] } } }),
+    prisma.adminAuditLog.count(),
+    prisma.adminAuditLog.count({ where: windowFilter }),
+    prisma.siteSettings.findUnique({ where: { id: 'default' }, select: { analyticsRetentionDays: true } }),
+    prisma.$queryRaw<{ bytes: bigint }[]>`SELECT pg_database_size(current_database()) AS bytes`.catch(() => []),
+    prisma.$queryRaw<{ relname: string; bytes: bigint }[]>`
+      SELECT relname, pg_total_relation_size(relid) AS bytes
+      FROM pg_catalog.pg_statio_user_tables
+    `.catch(() => []),
+  ]);
+
+  const sizeMap = new Map<string, number>();
+  for (const row of tableSizesResult) {
+    sizeMap.set(row.relname.toLowerCase(), Number(row.bytes));
+  }
+
+  const tables = [
+    {
+      table: 'AnalyticsSession',
+      label: 'Analytics Sessions',
+      category: 'Analytics' as const,
+      totalRows: sessionsTotal,
+      windowRows: sessionsWindow,
+      sizeBytes: sizeMap.get('analyticssession') ?? null,
+      note: `${sessionsBotOrInternal.toLocaleString()} bot/internal filtered`,
+    },
+    {
+      table: 'AnalyticsEvent',
+      label: 'Analytics Events',
+      category: 'Analytics' as const,
+      totalRows: eventsTotal,
+      windowRows: eventsWindow,
+      sizeBytes: sizeMap.get('analyticsevent') ?? null,
+      note: 'Page views, clicks, web vitals',
+    },
+    {
+      table: 'Prospect',
+      label: 'Outbound Prospects',
+      category: 'Outbound Pipeline' as const,
+      totalRows: prospectsTotal,
+      windowRows: prospectsWindow,
+      sizeBytes: sizeMap.get('prospect') ?? null,
+      note: 'Client acquisition targets',
+    },
+    {
+      table: 'ProspectEmail',
+      label: 'Prospect Emails',
+      category: 'Outbound Pipeline' as const,
+      totalRows: prospectEmailsTotal,
+      windowRows: prospectEmailsWindow,
+      sizeBytes: sizeMap.get('prospectemail') ?? null,
+      note: 'Sent & scheduled outreach',
+    },
+    {
+      table: 'ProspectLink',
+      label: 'Tracked Links',
+      category: 'Outbound Pipeline' as const,
+      totalRows: prospectLinksTotal,
+      windowRows: prospectLinksWindow,
+      sizeBytes: sizeMap.get('prospectlink') ?? null,
+      note: '/go/[slug] & /preview/[slug]',
+    },
+    {
+      table: 'ProspectActivity',
+      label: 'Prospect Activities',
+      category: 'Outbound Pipeline' as const,
+      totalRows: prospectActivitiesTotal,
+      windowRows: prospectActivitiesWindow,
+      sizeBytes: sizeMap.get('prospectactivity') ?? null,
+      note: 'Outreach timeline logs',
+    },
+    {
+      table: 'Lead',
+      label: 'Inbound Leads',
+      category: 'Inbound CRM' as const,
+      totalRows: leadsTotal,
+      windowRows: leadsWindow,
+      sizeBytes: sizeMap.get('lead') ?? null,
+      note: 'Contact form submissions',
+    },
+    {
+      table: 'LeadNote',
+      label: 'Lead Notes',
+      category: 'Inbound CRM' as const,
+      totalRows: leadNotesTotal,
+      windowRows: 0,
+      sizeBytes: sizeMap.get('leadnote') ?? null,
+      note: 'Internal CRM notes',
+    },
+    {
+      table: 'LeadActivity',
+      label: 'Lead Activities',
+      category: 'Inbound CRM' as const,
+      totalRows: leadActivitiesTotal,
+      windowRows: 0,
+      sizeBytes: sizeMap.get('leadactivity') ?? null,
+      note: 'CRM state transitions',
+    },
+    {
+      table: 'EmailDelivery',
+      label: 'Email Deliveries',
+      category: 'System' as const,
+      totalRows: emailDeliveriesTotal,
+      windowRows: emailDeliveriesWindow,
+      sizeBytes: sizeMap.get('emaildelivery') ?? null,
+      note: 'Transactional mail log',
+    },
+    {
+      table: 'OutboxTask',
+      label: 'Outbox Queue',
+      category: 'System' as const,
+      totalRows: outboxTotal,
+      windowRows: outboxPending,
+      sizeBytes: sizeMap.get('outboxtask') ?? null,
+      note: `${outboxPending} pending/failed`,
+    },
+    {
+      table: 'AdminAuditLog',
+      label: 'Admin Audit Logs',
+      category: 'System' as const,
+      totalRows: auditLogsTotal,
+      windowRows: auditLogsWindow,
+      sizeBytes: sizeMap.get('adminauditlog') ?? null,
+      note: 'Security & export trail',
+    },
+  ];
+
+  const totalRows = tables.reduce((sum, t) => sum + t.totalRows, 0);
+  const windowRows =
+    sessionsWindow +
+    eventsWindow +
+    prospectsWindow +
+    prospectEmailsWindow +
+    prospectLinksWindow +
+    prospectActivitiesWindow +
+    leadsWindow +
+    emailDeliveriesWindow +
+    auditLogsWindow;
+
+  const databaseSizeBytes =
+    dbSizeResult.length > 0 && dbSizeResult[0]?.bytes != null
+      ? Number(dbSizeResult[0].bytes)
+      : null;
+
+  return {
+    totalRows,
+    windowRows,
+    databaseSizeBytes,
+    retentionDays: settings?.analyticsRetentionDays ?? 180,
+    tables: tables.sort((a, b) => b.totalRows - a.totalRows),
   };
 }

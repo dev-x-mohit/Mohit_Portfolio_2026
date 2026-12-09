@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { requireAdminApi } from '@/lib/auth/csrf';
 import {
+  getAnalyticsBreakdown,
+  getDataScaleMetrics,
+  getDemographicsBreakdown,
   getLiveActivityFeed,
   getOverviewMetrics,
   resolveDateRange,
@@ -19,10 +22,13 @@ export async function GET(request: Request) {
   const end = searchParams.get('end');
   const window = resolveDateRange(preset, start, end);
 
-  const [metrics, activity, dbCheck] = await Promise.all([
+  const [metrics, activity, dbCheck, breakdown, demographics, dataScale] = await Promise.all([
     getOverviewMetrics(window),
     getLiveActivityFeed(20),
     prisma.$queryRaw`SELECT 1 as ok`.then(() => true).catch(() => false),
+    getAnalyticsBreakdown(window),
+    getDemographicsBreakdown(window),
+    getDataScaleMetrics(window),
   ]);
 
   return NextResponse.json({
@@ -36,6 +42,20 @@ export async function GET(request: Request) {
     health: {
       database: dbCheck ? 'connected' : 'error',
       email: getEmailProviderStatus(),
+    },
+    quickDemographics: {
+      devices: breakdown.devices,
+      sources: breakdown.sources.slice(0, 5),
+      topLocations: demographics.prospects.byLocation.slice(0, 6),
+      topNiches: demographics.prospects.byNiche.slice(0, 6),
+      totalProspects: demographics.prospects.total,
+    },
+    dataScale: {
+      totalRows: dataScale.totalRows,
+      windowRows: dataScale.windowRows,
+      databaseSizeBytes: dataScale.databaseSizeBytes,
+      retentionDays: dataScale.retentionDays,
+      topTables: dataScale.tables.slice(0, 5),
     },
   });
 }

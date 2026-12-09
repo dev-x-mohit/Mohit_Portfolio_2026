@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import {
   Bell,
   BookOpen,
@@ -131,6 +132,12 @@ interface PipelineStats {
   followUpsDue: number;
 }
 
+interface ProspectDemographics {
+  niches: { niche: string; count: number }[];
+  locations: { location: string; count: number }[];
+  scoreTiers: { tierA: number; tierB: number; tierC: number; tierD: number };
+}
+
 const STATUS_BADGE: Record<string, string> = {
   'Ready for Approval': 'bg-amber-50 text-amber-700 border-amber-200',
   Qualified: 'bg-indigo-50 text-indigo-700 border-indigo-200',
@@ -172,6 +179,12 @@ export default function AdminProspectsPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [nicheFilter, setNicheFilter] = useState('ALL');
+  const [locationFilter, setLocationFilter] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('location') || 'ALL';
+    }
+    return 'ALL';
+  });
   const [minScore, setMinScore] = useState('0');
   const [sortBy, setSortBy] = useState<'newest' | 'updated' | 'score' | 'followup' | 'oldest'>('newest');
   const [datePreset, setDatePreset] = useState<'all' | 'today' | 'yesterday' | '7d' | '30d' | 'custom'>('all');
@@ -179,6 +192,12 @@ export default function AdminProspectsPage() {
   const [toDate, setToDate] = useState('');
   const [followUpsDueOnly, setFollowUpsDueOnly] = useState(false);
   const [openedOnly, setOpenedOnly] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [totalFiltered, setTotalFiltered] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [demographics, setDemographics] = useState<ProspectDemographics | null>(null);
+  const [showDemographics, setShowDemographics] = useState(true);
   const [showProposal, setShowProposal] = useState(false);
 
   const [activeTab, setActiveTab] = useState<'pipeline' | 'reminders' | 'guide'>('pipeline');
@@ -260,9 +279,13 @@ export default function AdminProspectsPage() {
     const params = new URLSearchParams({
       status: statusFilter,
       niche: nicheFilter,
+      location: locationFilter,
       minScore,
       sortBy,
       followUpsDue: String(followUpsDueOnly),
+      openedOnly: String(openedOnly),
+      page: String(page),
+      pageSize: String(pageSize),
     });
     if (from) params.set('fromDate', from);
     if (to) params.set('toDate', to);
@@ -274,11 +297,18 @@ export default function AdminProspectsPage() {
         const data = await res.json();
         setItems(data.items || []);
         if (data.stats) setStats(data.stats);
+        if (data.pagination) {
+          setTotalFiltered(data.pagination.total ?? 0);
+          setTotalPages(data.pagination.totalPages ?? 1);
+        }
+        if (data.demographics) {
+          setDemographics(data.demographics);
+        }
       }
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, nicheFilter, minScore, sortBy, datePreset, fromDate, toDate, followUpsDueOnly, search]);
+  }, [statusFilter, nicheFilter, locationFilter, minScore, sortBy, datePreset, fromDate, toDate, followUpsDueOnly, openedOnly, page, pageSize, search]);
 
   const loadReminders = useCallback(async () => {
     const res = await fetch('/api/admin/prospects/reminders');
@@ -553,6 +583,7 @@ export default function AdminProspectsPage() {
   })();
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -578,6 +609,7 @@ export default function AdminProspectsPage() {
           </button>
           <a
             href="/api/admin/prospects?format=csv"
+            download="prospects.csv"
             className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             <Download className="h-4 w-4" />
@@ -862,7 +894,8 @@ export default function AdminProspectsPage() {
           ))}
         </div>
         <div className="text-xs text-slate-600">
-          Active Pipeline Value:{' '}
+          Showing <strong className="font-mono text-slate-900">{totalFiltered}</strong> matching ·{' '}
+          Page Pipeline Value:{' '}
           <strong className="font-mono text-slate-900">
             INR{' '}
             {items
@@ -873,6 +906,112 @@ export default function AdminProspectsPage() {
         </div>
       </div>
 
+      {/* Pipeline Demographics & Scale Bar */}
+      {demographics && (
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setShowDemographics((v) => !v)}
+              className="text-left text-xs font-semibold uppercase tracking-wider text-slate-600 hover:text-indigo-700"
+            >
+              {showDemographics ? '▾' : '▸'} Pipeline Demographics &amp; Volume ({stats.total.toLocaleString()} total prospects)
+            </button>
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+              <button
+                type="button"
+                onClick={() => {
+                  setMinScore('80');
+                  setPage(1);
+                }}
+                className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100"
+              >
+                Tier A (80+): {demographics.scoreTiers.tierA}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMinScore('65');
+                  setPage(1);
+                }}
+                className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-100"
+              >
+                Tier B (65+): {demographics.scoreTiers.tierB}
+              </button>
+              <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-amber-700 ring-1 ring-amber-200">
+                Tier C: {demographics.scoreTiers.tierC}
+              </span>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600">
+                Tier D: {demographics.scoreTiers.tierD}
+              </span>
+            </div>
+          </div>
+
+          <AnimatePresence initial={false}>
+          {showDemographics && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+            <div className="mt-3 grid gap-3 border-t border-slate-100 pt-3 md:grid-cols-2">
+              <div>
+                <p className="mb-1.5 font-mono text-[11px] uppercase text-slate-500">
+                  Top Locations (click to filter)
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {demographics.locations.slice(0, 8).map((loc) => (
+                    <button
+                      key={loc.location}
+                      type="button"
+                      onClick={() => {
+                        setLocationFilter(locationFilter === loc.location ? 'ALL' : loc.location);
+                        setPage(1);
+                      }}
+                      className={`rounded-lg px-2.5 py-1 font-mono text-xs transition-colors ${
+                        locationFilter === loc.location
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-50 text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {loc.location} <span className="opacity-70">({loc.count})</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="mb-1.5 font-mono text-[11px] uppercase text-slate-500">
+                  Top Niches (click to filter)
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {demographics.niches.slice(0, 8).map((n) => (
+                    <button
+                      key={n.niche}
+                      type="button"
+                      onClick={() => {
+                        setNicheFilter(nicheFilter === n.niche ? 'ALL' : n.niche);
+                        setPage(1);
+                      }}
+                      className={`rounded-lg px-2.5 py-1 font-mono text-xs transition-colors ${
+                        nicheFilter === n.niche
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-50 text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {n.niche} <span className="opacity-70">({n.count})</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            </motion.div>
+          )}
+          </AnimatePresence>
+        </div>
+      )}
+
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
         <div className="relative min-w-[220px] flex-1">
@@ -880,14 +1019,20 @@ export default function AdminProspectsPage() {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search business, domain, problem, decision-maker..."
             className="w-full rounded-lg border border-slate-200 py-2 pr-3 pl-9 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
           />
         </div>
         <select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
           className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
         >
           <option value="ALL">All Statuses</option>
@@ -899,17 +1044,45 @@ export default function AdminProspectsPage() {
         </select>
         <select
           value={nicheFilter}
-          onChange={(e) => setNicheFilter(e.target.value)}
+          onChange={(e) => {
+            setNicheFilter(e.target.value);
+            setPage(1);
+          }}
           className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
         >
           <option value="ALL">All Niches</option>
-          <option value="Hospitality">Hospitality</option>
-          <option value="Coaching">Coaching</option>
-          <option value="Handicraft/Jewellery">Handicraft / Jewellery</option>
-          <option value="Clinic">Clinic</option>
-          <option value="Architecture/Interior">Architecture / Interior</option>
-          <option value="Auto Garage">Auto Garage</option>
-          <option value="Cafe">Cafe</option>
+          {(demographics?.niches && demographics.niches.length > 0
+            ? demographics.niches.map((n) => n.niche)
+            : [
+                'Hospitality',
+                'Coaching',
+                'Handicraft/Jewellery',
+                'Clinic',
+                'Architecture/Interior',
+                'Auto Garage',
+                'Cafe',
+              ]
+          ).map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+        <select
+          value={locationFilter}
+          onChange={(e) => {
+            setLocationFilter(e.target.value);
+            setPage(1);
+          }}
+          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+          title="Filter by location"
+        >
+          <option value="ALL">All Locations</option>
+          {(demographics?.locations || []).map((l) => (
+            <option key={l.location} value={l.location}>
+              {l.location} ({l.count})
+            </option>
+          ))}
         </select>
         <select
           value={minScore}
@@ -974,19 +1147,21 @@ export default function AdminProspectsPage() {
           />
           Follow-ups due
         </label>
-        {(search || statusFilter !== 'ALL' || nicheFilter !== 'ALL' || minScore !== '0' || datePreset !== 'all' || followUpsDueOnly || openedOnly) && (
+        {(search || statusFilter !== 'ALL' || nicheFilter !== 'ALL' || locationFilter !== 'ALL' || minScore !== '0' || datePreset !== 'all' || followUpsDueOnly || openedOnly) && (
           <button
             type="button"
             onClick={() => {
               setSearch('');
               setStatusFilter('ALL');
               setNicheFilter('ALL');
+              setLocationFilter('ALL');
               setMinScore('0');
               setDatePreset('all');
               setFromDate('');
               setToDate('');
               setFollowUpsDueOnly(false);
               setOpenedOnly(false);
+              setPage(1);
             }}
             className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
           >
@@ -1012,16 +1187,14 @@ export default function AdminProspectsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {items.filter((i) => !openedOnly || (i.emails || []).some((e) => e.openCount > 0)).length === 0 ? (
+              {items.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-slate-500">
                     No prospects match the current filters.
                   </td>
                 </tr>
               ) : (
-                items
-                  .filter((i) => !openedOnly || (i.emails || []).some((e) => e.openCount > 0))
-                  .map((item) => (
+                items.map((item) => (
                   <tr
                     key={item.id}
                     onClick={() => void openDetail(item.id)}
@@ -1097,6 +1270,55 @@ export default function AdminProspectsPage() {
               )}
             </tbody>
           </table>
+
+          {/* Pagination Footer */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+            <div className="flex items-center gap-3">
+              <span className="font-mono">
+                Showing{' '}
+                <strong className="text-slate-900">
+                  {totalFiltered === 0 ? 0 : (page - 1) * pageSize + 1}–
+                  {Math.min(page * pageSize, totalFiltered)}
+                </strong>{' '}
+                of <strong className="text-slate-900">{totalFiltered.toLocaleString()}</strong>
+              </span>
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setPage(1);
+                }}
+                aria-label="Rows per page"
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1 font-mono text-xs text-slate-700"
+              >
+                <option value={25}>25 / page</option>
+                <option value={50}>50 / page</option>
+                <option value={100}>100 / page</option>
+                <option value={200}>200 / page</option>
+              </select>
+            </div>
+            <div className="flex items-center gap-2 font-mono">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span className="text-slate-600">
+                Page {page} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
         </div>
       )}
         </>
@@ -1872,5 +2094,6 @@ export default function AdminProspectsPage() {
         </div>
       )}
     </div>
+    </MotionConfig>
   );
 }

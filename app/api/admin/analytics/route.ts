@@ -3,6 +3,8 @@ import { requireAdminApi } from '@/lib/auth/csrf';
 import {
   getAnalyticsBreakdown,
   getConversionFunnel,
+  getDataScaleMetrics,
+  getDemographicsBreakdown,
   getPerformanceMetrics,
   getSeoPerformanceMetrics,
   getVisitorIntelligence,
@@ -21,12 +23,14 @@ export async function GET(request: Request) {
   const campaign = searchParams.get('campaign');
   const window = resolveDateRange(preset, start, end);
 
-  const [breakdown, funnel, performance, seo, visitors] = await Promise.all([
+  const [breakdown, funnel, performance, seo, visitors, demographics, dataScale] = await Promise.all([
     getAnalyticsBreakdown(window, campaign),
     getConversionFunnel(window, campaign),
     getPerformanceMetrics(window),
     getSeoPerformanceMetrics(window, campaign),
     getVisitorIntelligence(window, campaign),
+    getDemographicsBreakdown(window),
+    getDataScaleMetrics(window),
   ]);
 
   return NextResponse.json({
@@ -40,5 +44,7 @@ export async function GET(request: Request) {
     performance,
     seo,
     visitors,
+    demographics,
+    dataScale,
   });
 }
