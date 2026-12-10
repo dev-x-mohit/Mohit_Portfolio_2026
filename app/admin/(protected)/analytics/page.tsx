@@ -35,6 +35,7 @@ import {
   AdminCardGridSkeleton,
   AdminChartSkeleton,
 } from '@/components/admin/AdminSkeletons';
+import AcquisitionFunnelPanel from '@/components/admin/AcquisitionFunnelPanel';
 
 interface VitalSummary {
   metric: 'LCP' | 'FCP' | 'TTFB' | 'INP' | 'CLS' | 'LOAD';
@@ -511,6 +512,8 @@ export default function AdminAnalyticsPage() {
       </div>
 
       {/* Traffic Over Time */}
+      <AcquisitionFunnelPanel />
+
       {loading && !data ? (
         <>
           <AdminChartSkeleton heightClass="h-64" />

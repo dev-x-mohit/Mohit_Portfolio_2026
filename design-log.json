@@ -88,5 +88,32 @@
     "layout": "horizontal-journey",
     "signature": "horizontal snap-scroll kitchen journey from guac to tacos",
     "mood": "sunlit agave and hibiscus magenta"
+  },
+  {
+    "slug": "vaastavrealestate",
+    "date": "2026-12-10",
+    "palette": ["#F7F9FB", "#FFFFFF", "#0F2942", "#D4652F", "#0D9488"],
+    "fonts": ["Space Grotesk", "Source Sans 3"],
+    "layout": "map-first",
+    "signature": "Mansarovar/Ajmer Rd corridor filter + plot sq.yd. WhatsApp visit scheduler",
+    "mood": "blueprint navy and terracotta brick"
+  },
+  {
+    "slug": "jaipurinteriors",
+    "date": "2026-12-10",
+    "palette": ["#1C1917", "#292524", "#FAF5EF", "#C2884E", "#5B8A72"],
+    "fonts": ["Bodoni Moda", "Plus Jakarta Sans"],
+    "layout": "sticky-story",
+    "signature": "interactive Before/After modular transformation slider + scope builder",
+    "mood": "warm walnut charcoal and brushed brass"
+  },
+  {
+    "slug": "schbang",
+    "date": "2026-12-10",
+    "palette": ["#09090B", "#18181B", "#FAFAFA", "#FF5E3A", "#38BDF8"],
+    "fonts": ["Bebas Neue", "IBM Plex Sans"],
+    "layout": "bento-mosaic",
+    "signature": "white-label Next.js sprint scope selector with turnaround breakdown",
+    "mood": "obsidian studio with vermilion & cyan"
   }
 ]

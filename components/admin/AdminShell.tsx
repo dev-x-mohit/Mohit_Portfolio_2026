@@ -95,19 +95,19 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
             className={`flex items-center ${isDesktopCompact ? 'justify-center' : 'gap-3 min-w-0'}`}
             title="OPS Console"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-600">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#FFAA91]/30 bg-gradient-to-br from-[#FFAA91]/20 to-emerald-500/20 text-[#FFAA91]">
               <Activity className="h-5 w-5" />
             </div>
             {!isDesktopCompact && (
               <div className="min-w-0">
                 <p
-                  className="truncate text-base font-bold tracking-tight text-slate-900"
+                  className="truncate text-base font-bold tracking-tight text-slate-100"
                   style={{ fontFamily: 'var(--font-display)' }}
                 >
-                  OPS CONSOLE
+                  OPS STUDIO
                 </p>
-                <p className="truncate font-mono text-xs uppercase tracking-widest text-slate-500">
-                  Portfolio Intel
+                <p className="truncate font-mono text-[11px] uppercase tracking-widest text-emerald-400">
+                  ● Acquisition &amp; Intel
                 </p>
               </div>
             )}
@@ -232,11 +232,11 @@ export default function AdminShell({ admin, children }: AdminShellProps) {
   );
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-slate-50 text-base text-slate-900">
-      {/* Subtle Light Ambient Backdrop */}
+    <div className="admin-obsidian min-h-screen overflow-x-clip bg-[#060913] text-base text-slate-100">
+      {/* Obsidian Studio Ambient Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_75%_50%_at_20%_0%,rgba(79,70,229,0.06),transparent_65%),radial-gradient(ellipse_60%_50%_at_90%_90%,rgba(14,165,233,0.05),transparent_65%)]"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_75%_50%_at_15%_0%,rgba(16,185,129,0.08),transparent_60%),radial-gradient(ellipse_60%_50%_at_90%_90%,rgba(255,170,145,0.06),transparent_60%)]"
       />
 
       {/* Mobile Header */}

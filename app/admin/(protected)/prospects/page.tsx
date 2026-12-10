@@ -28,6 +28,7 @@ import {
 } from '@/lib/prospects/helpers';
 import { AdminTableSkeleton } from '@/components/admin/AdminSkeletons';
 import ProspectPlaybookGuide from '@/components/admin/ProspectPlaybookGuide';
+import ProspectQualificationPanel from '@/components/admin/ProspectQualificationPanel';
 
 interface ProspectActivity {
   id: string;
@@ -1389,6 +1390,18 @@ export default function AdminProspectsPage() {
 
             {/* Scrollable Drawer Body */}
             <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+              <ProspectQualificationPanel
+                prospect={selected}
+                onUpdated={async () => {
+                  await loadProspects();
+                  const res = await fetch(`/api/admin/prospects/${selected.id}`);
+                  if (res.ok) {
+                    const data = (await res.json()) as { prospect: ProspectItem };
+                    setSelected(data.prospect);
+                  }
+                }}
+              />
+
               {/* Evidence & Offer */}
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
                 <p className="font-semibold text-slate-900">

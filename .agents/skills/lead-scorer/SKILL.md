@@ -42,6 +42,10 @@ Use this skill when the user asks to score prospects, rank leads, or get today's
 2. Score each prospect using the 100-point rubric and record a JSON breakdown (`scoreBreakdownJson` in `Prospect` or score in `crm/pipeline.db`).
 3. Sort descending by score; break ties by review count, then WhatsApp availability.
 4. Select the **Top 10** and recommend the next step for each (`preview-generator` if no preview exists, or `outreach-drafter` if ready).
+5. **Mandatory Acquisition Guardrails (`lib/acquisition/`)**:
+   - Validate phone numbers via `validateAndNormalizePhone` (reject landlines `011...`/`0141...` and concatenated numbers).
+   - Classify leads via `qualifyLead` (filter out `DGD`, `SPUHC`, free clinics, government/non-commercial entities).
+   - Keep **Research Confidence** (`confidenceScore`) strictly separate from **Commercial Potential** (`leadScore` via `scoreQualifiedLead`), and never penalize missing data as a negative business signal.
 
 ## Output Format
 ```markdown

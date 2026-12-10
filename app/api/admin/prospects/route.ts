@@ -73,7 +73,7 @@ export async function GET(request: Request) {
     ...(followUpsDue
       ? {
           nextFollowUpAt: { lte: new Date() },
-          status: { notIn: ['Won', 'Lost', 'Rejected', 'Do Not Contact'] },
+          status: { notIn: ['Won', 'Lost', 'Rejected', 'Do Not Contact', 'Do not contact'] },
         }
       : {}),
     ...(search
@@ -182,7 +182,7 @@ export async function GET(request: Request) {
     prisma.prospect.count({
       where: {
         nextFollowUpAt: { lte: new Date() },
-        status: { notIn: ['Won', 'Lost', 'Rejected', 'Do Not Contact'] },
+        status: { notIn: ['Won', 'Lost', 'Rejected', 'Do Not Contact', 'Do not contact'] },
       },
     }),
     prisma.prospect.groupBy({
@@ -288,11 +288,23 @@ export async function POST(request: Request) {
       contactVerificationStatus: data.contactVerificationStatus,
       serviceOffer: data.serviceOffer,
       leadScore: data.leadScore,
+      confidenceScore: data.confidenceScore,
       scoreBreakdownJson: JSON.stringify(data.scoreBreakdown ?? {}),
+      websiteCategory: data.websiteCategory,
+      researchStatus: data.researchStatus,
       estimatedBudget: data.estimatedBudget,
+      estimatedDealValueInr: data.estimatedDealValueInr,
       confidence: data.confidence,
       estimatedHours: data.estimatedHours,
       status: data.status,
+      communicationPermission: data.communicationPermission,
+      draftReviewStatus: data.draftReviewStatus,
+      proposalStatus: data.proposalStatus,
+      lostReason: data.lostReason,
+      acquisitionChannel: data.acquisitionChannel,
+      leadSource: data.leadSource,
+      outreachShortDraft: data.outreachShortDraft ?? null,
+      outreachObjectionReplyDraft: data.outreachObjectionReplyDraft ?? null,
       outreachEmailDraft:
         data.outreachEmailDraft?.trim() ||
         generateDefaultColdEmail({

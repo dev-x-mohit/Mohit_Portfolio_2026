@@ -4,6 +4,7 @@ import { requireAdminApi } from '@/lib/auth/csrf';
 import { recordAdminAuditLog } from '@/lib/auth/audit';
 import { prisma } from '@/lib/db';
 import { updateProspectSchema } from '@/lib/prospects/schema';
+import { canContactProspect } from '@/lib/acquisition/nextAction';
 
 const bounceSchema = z.object({
   emailId: z.string().min(1),
@@ -68,6 +69,21 @@ export async function PATCH(
   }
 
   const data = parsed.data;
+
+  // Enforce opt-out and channel permission before logging outbound contact
+  if (data.logContact?.markContacted) {
+    const permCheck = canContactProspect(
+      data.communicationPermission ?? existing.communicationPermission,
+      data.status ?? existing.status
+    );
+    if (!permCheck.allowed) {
+      return NextResponse.json(
+        { error: permCheck.reason || 'Outreach blocked by communication permission or Do not contact status.' },
+        { status: 403 }
+      );
+    }
+  }
+
   const activities: { type: string; summary: string; channel?: string }[] = [];
 
   if (data.status && data.status !== existing.status) {
@@ -96,7 +112,8 @@ export async function PATCH(
 
   const nextStatus =
     data.status ??
-    (data.logContact?.markContacted && ['Discovered', 'Researching', 'Qualified', 'Ready for Approval'].includes(existing.status)
+    (data.logContact?.markContacted &&
+    ['New', 'Discovered', 'Researching', 'Qualified', 'Ready for Approval', 'Contact planned'].includes(existing.status)
       ? 'Contacted'
       : undefined);
 
@@ -112,17 +129,35 @@ export async function PATCH(
     where: { id },
     data: {
       ...(nextStatus ? { status: nextStatus } : {}),
+      ...(data.communicationPermission !== undefined ? { communicationPermission: data.communicationPermission } : {}),
+      ...(data.draftReviewStatus !== undefined ? { draftReviewStatus: data.draftReviewStatus } : {}),
+      ...(data.websiteCategory !== undefined ? { websiteCategory: data.websiteCategory } : {}),
+      ...(data.researchStatus !== undefined ? { researchStatus: data.researchStatus } : {}),
+      ...(data.verifiedProblem !== undefined ? { verifiedProblem: data.verifiedProblem } : {}),
+      ...(data.evidenceDate !== undefined ? { evidenceDate: data.evidenceDate } : {}),
+      ...(data.sourceUrl !== undefined ? { sourceUrl: data.sourceUrl } : {}),
       ...(data.decisionMaker !== undefined ? { decisionMaker: data.decisionMaker } : {}),
       ...(data.publicContactRoute !== undefined ? { publicContactRoute: data.publicContactRoute } : {}),
       ...(data.contactVerificationStatus !== undefined
         ? { contactVerificationStatus: data.contactVerificationStatus }
         : {}),
       ...(data.serviceOffer !== undefined ? { serviceOffer: data.serviceOffer } : {}),
+      ...(data.leadScore !== undefined ? { leadScore: data.leadScore } : {}),
+      ...(data.confidenceScore !== undefined ? { confidenceScore: data.confidenceScore } : {}),
       ...(data.estimatedBudget !== undefined ? { estimatedBudget: data.estimatedBudget } : {}),
+      ...(data.estimatedDealValueInr !== undefined ? { estimatedDealValueInr: data.estimatedDealValueInr } : {}),
       ...(data.confidence !== undefined ? { confidence: data.confidence } : {}),
       ...(data.estimatedHours !== undefined ? { estimatedHours: data.estimatedHours } : {}),
+      ...(data.proposalStatus !== undefined ? { proposalStatus: data.proposalStatus } : {}),
+      ...(data.lostReason !== undefined ? { lostReason: data.lostReason } : {}),
+      ...(data.lastReplyIsHuman !== undefined ? { lastReplyIsHuman: data.lastReplyIsHuman } : {}),
+      ...(data.timeSpentMinutes !== undefined ? { timeSpentMinutes: data.timeSpentMinutes } : {}),
       ...(data.outreachEmailDraft !== undefined ? { outreachEmailDraft: data.outreachEmailDraft } : {}),
       ...(data.outreachDmDraft !== undefined ? { outreachDmDraft: data.outreachDmDraft } : {}),
+      ...(data.outreachShortDraft !== undefined ? { outreachShortDraft: data.outreachShortDraft } : {}),
+      ...(data.outreachObjectionReplyDraft !== undefined
+        ? { outreachObjectionReplyDraft: data.outreachObjectionReplyDraft }
+        : {}),
       ...(data.outreachFollowUpDraft !== undefined ? { outreachFollowUpDraft: data.outreachFollowUpDraft } : {}),
       ...(data.lastContactedAt !== undefined
         ? { lastContactedAt: data.lastContactedAt ? new Date(data.lastContactedAt) : null }
@@ -160,7 +195,19 @@ export async function PATCH(
 
   if (
     nextStatus &&
-    ['Replied', 'Meeting', 'Proposal', 'Won', 'Lost', 'Rejected', 'Do Not Contact'].includes(nextStatus)
+    [
+      'Replied',
+      'Discovery conversation',
+      'Proposal sent',
+      'Negotiation',
+      'Meeting',
+      'Proposal',
+      'Won',
+      'Lost',
+      'Rejected',
+      'Do Not Contact',
+      'Do not contact',
+    ].includes(nextStatus)
   ) {
     await prisma.prospectEmail.updateMany({
       where: { prospectId: id, status: 'scheduled' },

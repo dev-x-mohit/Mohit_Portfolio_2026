@@ -338,15 +338,32 @@ model Prospect {
   contactVerificationStatus  String             @default("Unverified")
   serviceOffer               String             @default("")
   leadScore                  Int                @default(0)
+  confidenceScore            Int                @default(0)
   scoreBreakdownJson         String             @default("{}")
+  websiteCategory            String             @default("insufficient_evidence")
+  researchStatus             String             @default("unresearched")
   estimatedBudget            String             @default("UNKNOWN")
+  estimatedDealValueInr      Int                @default(0)
   confidence                 String             @default("Low")
   estimatedHours             String             @default("UNKNOWN")
-  status                     String             @default("Discovered")
+  status                     String             @default("New")
+  communicationPermission    String             @default("unknown")
+  draftReviewStatus          String             @default("none")
   outreachEmailDraft         String?
   outreachDmDraft            String?
+  outreachShortDraft         String?
+  outreachObjectionReplyDraft String?
   outreachFollowUpDraft      String?
   recipientEmail             String?
+  proposalStatus             String             @default("none")
+  lostReason                 String             @default("")
+  acquisitionChannel         String             @default("whatsapp")
+  leadSource                 String             @default("google_maps")
+  lastReplyIsHuman           Boolean            @default(false)
+  lastDeliveryError          String?
+  deliveryRetryCount         Int                @default(0)
+  lastDeliveryAttemptAt      DateTime?
+  timeSpentMinutes           Int                @default(0)
   lastContactedAt            DateTime?
   nextFollowUpAt             DateTime?
   lastResponse               String?

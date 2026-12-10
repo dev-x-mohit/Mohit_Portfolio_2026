@@ -38,8 +38,9 @@ Use this skill when the user asks to draft outreach messages for a specific busi
    - **LinkedIn Note**: ultra-short connection note or DM fitting LinkedIn's character limit.
 3. **Humanize & word-count check**: run every draft through the `humanizer` rules (no AI buzzwords, no em-dash spam) and verify `< 80` words before presenting.
 4. **Human Approval Gate**:
-   - Present the drafts to Mohit for explicit approval.
-   - Only after approval, save to `Prospect` (`outreachEmailDraft`, `outreachDmDraft`) or queue for sending.
+   - Present the drafts to Mohit for explicit approval (`draftReviewStatus = 'pending_review'`).
+   - Only after approval, save to `Prospect` (`outreachEmailDraft`, `outreachDmDraft`, `outreachShortDraft`, `outreachObjectionReplyDraft`) or queue for sending.
+   - **Never** send messages automatically, **never** claim a business has no website or poor mobile UX without verified evidence, **never** promise guaranteed revenue/rankings, and **never** draft/send to `opted_out`, `channel_restricted`, or `Do not contact` prospects. Use `lib/acquisition/outreach.ts`.
 
 ## Output Format
 ```markdown

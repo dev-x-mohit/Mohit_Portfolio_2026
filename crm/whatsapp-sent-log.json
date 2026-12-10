@@ -1,0 +1,211 @@
+{
+  "sent": {
+    "12135077530": {
+      "businessName": "COHC Central Occupational Health Center",
+      "batch": "Batch 1",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:38:41.949Z"
+    },
+    "919826070979": {
+      "businessName": "Olympia Gym",
+      "batch": "Chrome-Batch",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:06:00.000Z"
+    },
+    "919314644392": {
+      "businessName": "Shri Shyam Baba Jewellers",
+      "batch": "Chrome-Batch",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:06:00.000Z"
+    },
+    "917827111317": {
+      "businessName": "Perfect 5 Clinic",
+      "batch": "Chrome-Batch",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:06:00.000Z"
+    },
+    "918696777333": {
+      "businessName": "North West Corner",
+      "batch": "Chrome-Batch",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:06:00.000Z"
+    },
+    "919799628666": {
+      "businessName": "Poppin Organic Café",
+      "batch": "Chrome-Batch",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:06:00.000Z"
+    },
+    "919810358668": {
+      "businessName": "Khanna clinic",
+      "batch": "Chrome-Batch",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:06:00.000Z"
+    },
+    "918368276099": {
+      "businessName": "Good Dental Clinic",
+      "batch": "Chrome-Batch",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:06:00.000Z"
+    },
+    "917976720232": {
+      "businessName": "Daemon Strength Gym",
+      "batch": "Chrome-Batch",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:06:00.000Z"
+    },
+    "919352406922": {
+      "businessName": "Vinayak Art Jewellery",
+      "batch": "Chrome-Batch",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:06:00.000Z"
+    },
+    "919818041313": {
+      "businessName": "Family Dental Clinic",
+      "batch": "Chrome-Batch",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:06:00.000Z"
+    },
+    "919025155906": {
+      "businessName": "Charis cafe",
+      "batch": "Chrome-Batch",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:06:00.000Z"
+    },
+    "919929157001": {
+      "businessName": "Dp3 Fast Food And Bhojnalaya",
+      "batch": "Chrome-Batch",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:06:00.000Z"
+    },
+    "919560197617": {
+      "businessName": "Ahmad Health Centre",
+      "batch": "Chrome-Batch",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:06:00.000Z"
+    },
+    "919810170144": {
+      "businessName": "Sure Dental",
+      "batch": "Chrome-Batch",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:06:00.000Z"
+    },
+    "919829011642": {
+      "businessName": "Mittal Jewellery Store",
+      "batch": "Batch 2",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:49:56.222Z"
+    },
+    "919828065533": {
+      "businessName": "The Tattoo Cafe",
+      "batch": "Batch 2",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:51:22.934Z"
+    },
+    "919891485910": {
+      "businessName": "JSMK Clinic",
+      "batch": "Batch 2",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:52:37.323Z"
+    },
+    "919717087617": {
+      "businessName": "Sharon Ladies Beauty Parlour",
+      "batch": "Batch 2",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:54:50.443Z"
+    },
+    "919810040549": {
+      "businessName": "Dr. Anil Handa",
+      "batch": "Batch 3",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:56:06.812Z"
+    },
+    "919354763129": {
+      "businessName": "Daisy's",
+      "batch": "Batch 3",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:57:40.834Z"
+    },
+    "918824896715": {
+      "businessName": "Elvina's Cuisine Hub",
+      "batch": "Batch 3",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:58:31.834Z"
+    },
+    "919311752701": {
+      "businessName": "Pooja Beauty Parlour",
+      "batch": "Batch 3",
+      "date": "2026-12-09",
+      "sentAt": "2026-12-09T10:59:20.683Z"
+    },
+    "919610500606": {
+      "businessName": "Vaastav Real Estate",
+      "batch": "2026-12-10-Qualified",
+      "date": "2026-12-10",
+      "sentAt": "2026-12-10T03:24:38.591Z"
+    },
+    "919001361199": {
+      "businessName": "Jaipur Interiors",
+      "batch": "2026-12-10-Qualified",
+      "date": "2026-12-10",
+      "sentAt": "2026-12-10T03:25:22.922Z"
+    },
+    "919828546930": {
+      "businessName": "Cafe LazyMojo",
+      "batch": "Jaipur-Redesigns-2026-12-10",
+      "date": "2026-12-10",
+      "sentAt": "2026-12-10T05:45:53.405Z"
+    },
+    "919351057718": {
+      "businessName": "The Messy Door Cafe",
+      "batch": "Jaipur-Redesigns-2026-12-10",
+      "date": "2026-12-10",
+      "sentAt": "2026-12-10T05:47:34.999Z"
+    },
+    "916378835242": {
+      "businessName": "Gran Sabor Bistro",
+      "batch": "Jaipur-Redesigns-2026-12-10",
+      "date": "2026-12-10",
+      "sentAt": "2026-12-10T05:47:58.366Z"
+    },
+    "919828475999": {
+      "businessName": "The Magnolia (Coffee & InBetween)",
+      "batch": "Jaipur-Redesigns-2026-12-10",
+      "date": "2026-12-10",
+      "sentAt": "2026-12-10T05:48:47.807Z"
+    },
+    "919828011184": {
+      "businessName": "Aunties Cafe",
+      "batch": "Jaipur-Redesigns-2026-12-10",
+      "date": "2026-12-10",
+      "sentAt": "2026-12-10T05:49:53.561Z"
+    }
+  },
+  "invalid": {
+    "917023555666": {
+      "businessName": "Buskers Dance Institute",
+      "reason": "Error sending message: recipient is not on WhatsApp: no LID found for 917023555666@s.whatsapp.net from server",
+      "checkedAt": "2026-12-10T03:23:22.922Z"
+    },
+    "919950846686": {
+      "businessName": "SHIVRAMA Institute of Learning & Studies",
+      "reason": "Error sending message: recipient is not on WhatsApp: no LID found for 919950846686@s.whatsapp.net from server",
+      "checkedAt": "2026-12-10T03:23:39.319Z"
+    },
+    "917035857777": {
+      "businessName": "Seven Core Fitness",
+      "reason": "Error sending message: recipient is not on WhatsApp: no LID found for 917035857777@s.whatsapp.net from server",
+      "checkedAt": "2026-12-10T03:23:57.901Z"
+    },
+    "919314504047": {
+      "businessName": "Jaipur Skin & Cosmetic Centre",
+      "reason": "Error sending message: recipient is not on WhatsApp: no LID found for 919314504047@s.whatsapp.net from server",
+      "checkedAt": "2026-12-10T03:24:14.323Z"
+    },
+    "918645322997": {
+      "businessName": "Innovana Fitness Labs",
+      "reason": "Error sending message: recipient is not on WhatsApp: no LID found for 918645322997@s.whatsapp.net from server",
+      "checkedAt": "2026-12-10T03:24:58.937Z"
+    }
+  }
+}

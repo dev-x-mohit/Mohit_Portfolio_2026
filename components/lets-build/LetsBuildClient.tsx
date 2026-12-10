@@ -592,6 +592,14 @@ export default function LetsBuild() {
             ·
           </span>
 
+          <a href="/services" className="lb__link">
+            Services &amp; Scope ↗
+          </a>
+
+          <span className="lb__link-dot" aria-hidden="true">
+            ·
+          </span>
+
           <a
             href={LETS_BUILD_DATA.links.resumeUrl}
             download={LETS_BUILD_DATA.links.resumeFilename}

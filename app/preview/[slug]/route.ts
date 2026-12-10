@@ -18,6 +18,7 @@ export async function GET(
   }
 
   let externalUrl: string | null = null;
+  let internalDemoPath: string | null = null;
   let found = false;
 
   try {
@@ -36,6 +37,8 @@ export async function GET(
       found = true;
       if (link.targetPath.startsWith('https://') || link.targetPath.startsWith('http://')) {
         externalUrl = link.targetPath;
+      } else if (link.targetPath.startsWith('/demos/')) {
+        internalDemoPath = link.targetPath;
       }
 
       const admin = await getAdminSession();
@@ -107,5 +110,9 @@ export async function GET(
     return NextResponse.redirect(new URL(externalUrl), 307);
   }
 
-  return NextResponse.redirect(new URL(`/preview-card/${cleanSlug}`, request.url), 307);
+  if (internalDemoPath) {
+    return NextResponse.redirect(new URL(internalDemoPath, request.url), 307);
+  }
+
+  return NextResponse.redirect(new URL('/services', request.url), 307);
 }

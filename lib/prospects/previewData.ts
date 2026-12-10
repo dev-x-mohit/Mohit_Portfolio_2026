@@ -17,12 +17,15 @@ export interface NichePreviewConfig {
   highlights: { title: string; desc: string }[];
   formTitle: string;
   formFields: { label: string; placeholder: string; key: string }[];
+  fontFamily?: 'serif_editorial' | 'modern_grotesk' | 'warm_humanist' | 'bold_studio';
+  quickSlots?: string[];
+  faqs?: { q: string; a: string }[];
 }
 
 export function getNichePreviewConfig(niche: string): NichePreviewConfig {
   const n = niche.toLowerCase();
 
-  if (n.includes('clinic') || n.includes('hospital')) {
+  if (n.includes('clinic') || n.includes('hospital') || n.includes('dental') || n.includes('health') || n.includes('doctor') || n.includes('physio')) {
     return {
       badge: 'Healthcare & Patient Care',
       accentBg: 'bg-teal-50',
@@ -67,7 +70,7 @@ export function getNichePreviewConfig(niche: string): NichePreviewConfig {
     };
   }
 
-  if (n.includes('cafe')) {
+  if (n.includes('cafe') || n.includes('coffee') || n.includes('restaurant') || n.includes('bistro') || n.includes('bakery') || n.includes('kitchen') || n.includes('food')) {
     return {
       badge: 'Cafe & Bistro Experience',
       accentBg: 'bg-amber-50',
@@ -243,90 +246,222 @@ export function getNichePreviewConfig(niche: string): NichePreviewConfig {
     };
   }
 
-  if (n.includes('handicraft') || n.includes('jewellery')) {
+  if (n.includes('salon') || n.includes('parlour') || n.includes('parlor') || n.includes('beauty') || n.includes('spa')) {
     return {
-      badge: 'Artisan Export & Wholesale',
+      badge: 'Beauty Salon & Bridal Studio',
+      accentBg: 'bg-fuchsia-50',
+      accentText: 'text-fuchsia-900',
+      accentBorder: 'border-fuchsia-200',
+      buttonBg: 'bg-fuchsia-800',
+      buttonHover: 'hover:bg-fuchsia-900',
+      heroBg: 'from-fuchsia-950 via-stone-900 to-rose-950',
+      heroTitle: (name) => `Signature Hair, Skin & Bridal Care at ${name}`,
+      heroSubtitle: (loc) =>
+        `Clear service menu, bridal trial slots, and 1-tap WhatsApp appointment booking for clients in ${loc}.`,
+      primaryCta: 'Book Appointment on WhatsApp',
+      secondaryCta: 'View Service Menu',
+      categories: [
+        {
+          name: 'Hair & Skin Services',
+          items: [
+            { title: 'Haircut, Styling & Color', detail: 'Consultative cuts, keratin, balayage, and scalp care.', tag: 'Popular' },
+            { title: 'Facials & Skin Rituals', detail: 'Targeted glow facials, cleanups, and pre-event skin prep.', tag: 'By Appointment' },
+          ],
+        },
+        {
+          name: 'Bridal & Occasion',
+          items: [
+            { title: 'Bridal & Party Makeup', detail: 'HD & airbrush packages with trial consultation and draping.', tag: 'Bridal Desk' },
+            { title: 'Nails & Grooming Packages', detail: 'Manicure, pedicure, and seasonal self-care combos.', tag: 'Combo Offer' },
+          ],
+        },
+      ],
+      highlights: [
+        { title: 'Mobile Service Menu', desc: 'Clients browse treatments and starting ranges without calling to ask.' },
+        { title: '1-Tap Slot Request', desc: 'Weekend and bridal enquiries go straight to your WhatsApp desk.' },
+        { title: 'Location & Timings', desc: 'Clear salon hours and Google Maps directions for walk-ins.' },
+      ],
+      formTitle: 'Request a Salon Appointment',
+      formFields: [
+        { label: 'Client Name', placeholder: 'Enter your name', key: 'name' },
+        { label: 'Phone / WhatsApp', placeholder: '+91 98XXX XXXXX', key: 'phone' },
+        { label: 'Service & Preferred Date', placeholder: 'e.g., Hair Spa & Cleanup — Saturday 4 PM', key: 'detail' },
+      ],
+    };
+  }
+
+  if (n.includes('tattoo') || n.includes('pierc') || n.includes('ink')) {
+    return {
+      badge: 'Custom Tattoo & Piercing Studio',
+      accentBg: 'bg-zinc-100',
+      accentText: 'text-zinc-900',
+      accentBorder: 'border-zinc-300',
+      buttonBg: 'bg-zinc-900',
+      buttonHover: 'hover:bg-zinc-800',
+      heroBg: 'from-zinc-950 via-neutral-900 to-stone-950',
+      heroTitle: (name) => `Custom Art & Hygiene-First Studio — ${name}`,
+      heroSubtitle: (loc) =>
+        `Showcase healed work, studio hygiene standards, and direct custom-concept WhatsApp bookings in ${loc}.`,
+      primaryCta: 'Discuss Your Tattoo Idea',
+      secondaryCta: 'Explore Styles',
+      categories: [
+        {
+          name: 'Tattoo Styles',
+          items: [
+            { title: 'Minimal & Fine-Line', detail: 'Clean lettering, micro-symbols, and delicate linework.', tag: 'Custom Design' },
+            { title: 'Realism, Mandala & Sleeves', detail: 'Multi-session custom artwork designed around placement.', tag: 'Consultation' },
+          ],
+        },
+        {
+          name: 'Studio Standards',
+          items: [
+            { title: 'Single-Use Sterile Setup', detail: 'Sealed needles, medical-grade prep, and clear aftercare guide.', tag: 'Hygiene First' },
+            { title: 'Cover-Ups & Piercing', detail: 'Thoughtful cover-up planning and sterile studio piercing.', tag: 'Studio Desk' },
+          ],
+        },
+      ],
+      highlights: [
+        { title: 'Reference Upload via WhatsApp', desc: 'Clients send placement, size, and reference images in one tap.' },
+        { title: 'Portfolio-Grade Layout', desc: 'Dark-friendly visual hierarchy that makes artwork stand out.' },
+        { title: 'Aftercare & FAQ Ready', desc: 'Answers pricing, healing, and hygiene questions before they message.' },
+      ],
+      formTitle: 'Book a Tattoo Consultation',
+      formFields: [
+        { label: 'Your Name', placeholder: 'Enter your name', key: 'name' },
+        { label: 'Phone / WhatsApp', placeholder: '+91 98XXX XXXXX', key: 'phone' },
+        { label: 'Idea, Placement & Approx Size', placeholder: 'e.g., Forearm minimal script, ~4 inches', key: 'detail' },
+      ],
+    };
+  }
+
+  if (n.includes('jewel') || n.includes('gem') || n.includes('retail') || n.includes('handicraft')) {
+    return {
+      badge: 'Fine Jewellery & Retail Showroom',
       accentBg: 'bg-rose-50',
       accentText: 'text-rose-900',
       accentBorder: 'border-rose-200',
       buttonBg: 'bg-rose-800',
       buttonHover: 'hover:bg-rose-900',
       heroBg: 'from-rose-950 via-stone-900 to-amber-950',
-      heroTitle: (name) => `Jaipur Craftsmanship & Wholesale — ${name}`,
+      heroTitle: (name) => `Timeless Craftsmanship & Collections — ${name}`,
       heroSubtitle: (loc) =>
-        `Mobile-ready wholesale catalogue, sample requests, and direct WhatsApp RFQ for domestic & global buyers from ${loc}.`,
-      primaryCta: 'Request Wholesale Catalogue',
+        `Mobile-ready jewellery showcase, hallmark assurance, and private showroom / WhatsApp enquiry for shoppers in ${loc}.`,
+      primaryCta: 'Enquire on WhatsApp',
       secondaryCta: 'Browse Collections',
       categories: [
         {
-          name: 'Wholesale Collections',
+          name: 'Signature Collections',
           items: [
-            { title: 'Signature Artisan Line', detail: 'Curated seasonal designs crafted in Jaipur with export-grade finishing.', tag: 'Low MOQ' },
-            { title: 'Custom & Private Label', detail: 'Custom colorways, sizing, and packaging for boutique & B2B buyers.', tag: 'OEM / Export' },
+            { title: 'Bridal & Festive Sets', detail: 'Polki, kundan, gold, and statement pieces crafted for occasions.', tag: 'Showroom Highlight' },
+            { title: 'Everyday & Lightweight Wear', detail: 'Modern rings, pendants, bracelets, and gifting collections.', tag: 'Daily Wear' },
           ],
         },
         {
-          name: 'Buyer Desk',
+          name: 'Buyer Assurance',
           items: [
-            { title: 'Sample Order & Lookbook', detail: 'Quick sample dispatch and digital lookbook sharing on WhatsApp.', tag: 'Fast Dispatch' },
-            { title: 'Worldwide Shipping', detail: 'Reliable domestic and international export logistics support.', tag: 'Global B2B' },
+            { title: 'Custom Orders & Sizing', detail: 'Request design variations, stone options, or ring sizing via WhatsApp.', tag: 'Bespoke' },
+            { title: 'Private Showroom Visit', detail: 'Book a dedicated viewing slot with transparent hallmark details.', tag: 'Verified Craft' },
           ],
         },
       ],
       highlights: [
-        { title: 'Responsive Buyer Catalogue', desc: 'Scales cleanly on every phone and tablet for trade-show & B2B buyers.' },
-        { title: '1-Tap WhatsApp RFQ', desc: 'Buyers request price lists and MOQ details directly.' },
-        { title: 'Fast Image Delivery', desc: 'Optimized product galleries without broken links or slow scripts.' },
+        { title: 'Clean Mobile Catalogue', desc: 'Shoppers browse collections smoothly on mobile before visiting.' },
+        { title: '1-Tap WhatsApp Enquiry', desc: 'Customers ask about availability, weight, or custom orders directly.' },
+        { title: 'Trust & Showroom Details', desc: 'Clear timings, landmark directions, and hallmark assurance.' },
       ],
-      formTitle: 'Request Wholesale Price List / Samples',
+      formTitle: 'Request Collection Details / Showroom Visit',
       formFields: [
-        { label: 'Buyer / Company Name', placeholder: 'Enter your name or brand', key: 'name' },
-        { label: 'Email or WhatsApp', placeholder: 'Email or +91 / Intl phone', key: 'phone' },
-        { label: 'Products & Est. Quantity', placeholder: 'e.g., Sample pack + wholesale catalogue', key: 'detail' },
+        { label: 'Your Name', placeholder: 'Enter your name', key: 'name' },
+        { label: 'Phone / WhatsApp', placeholder: '+91 98XXX XXXXX', key: 'phone' },
+        { label: 'Collection or Occasion', placeholder: 'e.g., Bridal necklace viewing this weekend', key: 'detail' },
       ],
     };
   }
 
-  // Default: Hospitality (Boutique Hotels, Homestays, Resorts)
+  if (n.includes('hotel') || n.includes('homestay') || n.includes('resort') || n.includes('stay') || n.includes('hospitality')) {
+    return {
+      badge: 'Boutique Hospitality & Direct Stays',
+      accentBg: 'bg-amber-50',
+      accentText: 'text-amber-900',
+      accentBorder: 'border-amber-200',
+      buttonBg: 'bg-amber-700',
+      buttonHover: 'hover:bg-amber-800',
+      heroBg: 'from-stone-950 via-amber-950 to-stone-900',
+      heroTitle: (name) => `Warm Rajasthani Hospitality at ${name}`,
+      heroSubtitle: (loc) =>
+        `A fast, mobile-first direct booking experience in ${loc} designed to convert guests before they bounce to OTAs.`,
+      primaryCta: 'Check Availability on WhatsApp',
+      secondaryCta: 'Explore Rooms & Stays',
+      categories: [
+        {
+          name: 'Rooms & Suites',
+          items: [
+            { title: 'Heritage Deluxe Room', detail: 'Quiet courtyard-facing comfort with Wi-Fi, AC, and breakfast.', tag: 'Best Direct Rate' },
+            { title: 'Signature Boutique Suite', detail: 'Spacious family & couple stay with traditional Jaipur accents.', tag: 'Direct Perk' },
+          ],
+        },
+        {
+          name: 'Guest Experience',
+          items: [
+            { title: 'Rooftop & Dining', detail: 'Fresh local cuisine, morning tea, and evening ambiance.', tag: 'On-Site' },
+            { title: 'Airport Pickup & City Tours', detail: 'Curated Jaipur sightseeing and hassle-free transfers.', tag: 'Concierge' },
+          ],
+        },
+      ],
+      highlights: [
+        { title: 'Save 15-25% OTA Fees', desc: 'Direct WhatsApp & form enquiries turn visitors into commission-free bookings.' },
+        { title: 'Sub-2s Mobile Load', desc: 'Travellers browsing on mobile data see your rooms immediately.' },
+        { title: 'Zero Broken Photos', desc: 'Crisp, fast-loading gallery showcasing your property at its best.' },
+      ],
+      formTitle: 'Check Direct Room Availability',
+      formFields: [
+        { label: 'Guest Name', placeholder: 'Enter your name', key: 'name' },
+        { label: 'Phone / WhatsApp', placeholder: '+91 98XXX XXXXX', key: 'phone' },
+        { label: 'Check-in / Check-out & Guests', placeholder: 'e.g., 12-14 Dec · 2 Adults', key: 'detail' },
+      ],
+    };
+  }
+
+  // Default: Local Service Businesses
   return {
-    badge: 'Boutique Hospitality & Direct Stays',
-    accentBg: 'bg-amber-50',
-    accentText: 'text-amber-900',
-    accentBorder: 'border-amber-200',
-    buttonBg: 'bg-amber-700',
-    buttonHover: 'hover:bg-amber-800',
-    heroBg: 'from-stone-950 via-amber-950 to-stone-900',
-    heroTitle: (name) => `Warm Rajasthani Hospitality at ${name}`,
+    badge: 'Local Service Business',
+    accentBg: 'bg-emerald-50',
+    accentText: 'text-emerald-900',
+    accentBorder: 'border-emerald-200',
+    buttonBg: 'bg-emerald-700',
+    buttonHover: 'hover:bg-emerald-800',
+    heroBg: 'from-slate-950 via-emerald-950 to-slate-900',
+    heroTitle: (name) => `Reliable Local Service by ${name}`,
     heroSubtitle: (loc) =>
-      `A fast, mobile-first direct booking experience in ${loc} designed to convert guests before they bounce to OTAs.`,
-    primaryCta: 'Check Availability on WhatsApp',
-    secondaryCta: 'Explore Rooms & Stays',
+      `Clear service list, transparent enquiry flow, and fast WhatsApp scheduling for customers in ${loc}.`,
+    primaryCta: 'Request Quote on WhatsApp',
+    secondaryCta: 'View Services',
     categories: [
       {
-        name: 'Rooms & Suites',
+        name: 'Core Services',
         items: [
-          { title: 'Heritage Deluxe Room', detail: 'Quiet courtyard-facing comfort with Wi-Fi, AC, and breakfast.', tag: 'Best Direct Rate' },
-          { title: 'Signature Boutique Suite', detail: 'Spacious family & couple stay with traditional Jaipur accents.', tag: 'Direct Perk' },
+          { title: 'Standard Consultation & Visit', detail: 'Quick assessment, clear scope explanation, and upfront estimate.', tag: 'Fast Response' },
+          { title: 'Scheduled Maintenance & Support', detail: 'Dependable on-time service with direct local follow-up.', tag: 'Local Support' },
         ],
       },
       {
-        name: 'Guest Experience',
+        name: 'Customer Desk',
         items: [
-          { title: 'Rooftop & Dining', detail: 'Fresh local cuisine, morning tea, and evening ambiance.', tag: 'On-Site' },
-          { title: 'Airport Pickup & City Tours', detail: 'Curated Jaipur sightseeing and hassle-free transfers.', tag: 'Concierge' },
+          { title: 'Instant WhatsApp Quote', detail: 'Customers share their requirement and area in under 30 seconds.', tag: '1-Tap Enquiry' },
+          { title: 'Service Area & Timings', detail: 'Clear coverage areas, working hours, and direct phone contact.', tag: 'Verified Info' },
         ],
       },
     ],
     highlights: [
-      { title: 'Save 15-25% OTA Fees', desc: 'Direct WhatsApp & form enquiries turn visitors into commission-free bookings.' },
-      { title: 'Sub-2s Mobile Load', desc: 'Travellers browsing on mobile data see your rooms immediately.' },
-      { title: 'Zero Broken Photos', desc: 'Crisp, fast-loading gallery showcasing your property at its best.' },
+      { title: 'Built for Mobile Visitors', desc: 'Loads fast on 4G and puts your primary contact button front and center.' },
+      { title: 'Clear Service Discovery', desc: 'Visitors immediately see what you offer and how to book.' },
+      { title: 'Direct Enquiries', desc: 'Routes leads straight to your WhatsApp or phone without middlemen.' },
     ],
-    formTitle: 'Check Direct Room Availability',
+    formTitle: 'Request a Service Quote',
     formFields: [
-      { label: 'Guest Name', placeholder: 'Enter your name', key: 'name' },
+      { label: 'Your Name', placeholder: 'Enter your name', key: 'name' },
       { label: 'Phone / WhatsApp', placeholder: '+91 98XXX XXXXX', key: 'phone' },
-      { label: 'Check-in / Check-out & Guests', placeholder: 'e.g., 12-14 Dec · 2 Adults', key: 'detail' },
+      { label: 'Service Needed & Area', placeholder: 'e.g., Home visit / quote in Malviya Nagar', key: 'detail' },
     ],
   };
 }
