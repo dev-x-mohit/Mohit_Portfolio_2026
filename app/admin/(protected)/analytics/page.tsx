@@ -572,7 +572,7 @@ export default function AdminAnalyticsPage() {
       {/* Organized Section Tabs */}
       <nav
         aria-label="Analytics sections"
-        className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-slate-800/80 bg-[#0a0f1d] p-1.5 shadow-sm xl:grid xl:grid-cols-6"
+        className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm xl:grid xl:grid-cols-6"
       >
         {(
           [
@@ -632,25 +632,25 @@ export default function AdminAnalyticsPage() {
               }}
               className={`relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 font-mono text-xs font-medium whitespace-nowrap transition-colors ${
                 active
-                  ? 'text-emerald-300'
-                  : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-100'
+                  ? 'text-white'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
               {active && (
                 <motion.span
                   layoutId="analytics-active-tab"
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  className="absolute inset-0 rounded-xl border border-emerald-500/35 bg-[#131d33] shadow-[0_0_20px_-8px_rgba(16,185,129,0.6)]"
+                  className="absolute inset-0 rounded-xl bg-slate-900 shadow-sm"
                 />
               )}
-              <Icon className={`relative z-10 h-4 w-4 shrink-0 ${active ? 'text-emerald-400' : 'text-slate-400'}`} />
+              <Icon className={`relative z-10 h-4 w-4 shrink-0 ${active ? 'text-emerald-400' : 'text-slate-500'}`} />
               <span className="relative z-10 truncate">{tab.label}</span>
               {tab.badge !== null && (
                 <span
                   className={`relative z-10 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                     active
-                      ? 'bg-emerald-500/15 text-emerald-300'
-                      : 'bg-slate-800/80 text-slate-400'
+                      ? 'bg-white/15 text-white'
+                      : 'bg-slate-100 text-slate-700'
                   }`}
                 >
                   {tab.badge}

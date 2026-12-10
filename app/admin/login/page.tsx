@@ -68,10 +68,10 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <main className="admin-obsidian relative flex min-h-screen items-center justify-center bg-[#060913] px-4 py-12 text-base text-slate-100">
+    <main className="admin-light relative flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 text-base text-slate-900">
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(16,185,129,0.12),transparent_65%),radial-gradient(ellipse_50%_40%_at_80%_90%,rgba(255,170,145,0.08),transparent_65%)]"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(15,23,42,0.05),transparent_65%),radial-gradient(ellipse_50%_40%_at_80%_90%,rgba(16,185,129,0.06),transparent_65%)]"
       />
 
       <div className="relative z-10 w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl">

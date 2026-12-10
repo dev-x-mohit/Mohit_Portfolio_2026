@@ -14,15 +14,15 @@ export function AdminCardGridSkeleton({
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
-          className={`${heightClass} animate-pulse rounded-2xl border border-slate-800/80 bg-[#0d1322] p-5 shadow-sm`}
+          className={`${heightClass} animate-pulse rounded-2xl border border-slate-200 bg-white p-5 shadow-sm`}
         >
           <div className="flex items-center justify-between">
-            <div className="h-3.5 w-24 rounded bg-slate-800" />
-            <div className="h-4 w-4 rounded bg-slate-800" />
+            <div className="h-3.5 w-24 rounded bg-slate-200" />
+            <div className="h-4 w-4 rounded bg-slate-200" />
           </div>
           <div className="mt-5 flex items-baseline justify-between">
-            <div className="h-8 w-20 rounded bg-slate-800" />
-            <div className="h-5 w-14 rounded-full bg-slate-800/70" />
+            <div className="h-8 w-20 rounded bg-slate-200" />
+            <div className="h-5 w-14 rounded-full bg-slate-100" />
           </div>
         </div>
       ))}
@@ -33,12 +33,12 @@ export function AdminCardGridSkeleton({
 export function AdminChartSkeleton({ heightClass = 'h-64' }: { heightClass?: string }) {
   return (
     <div
-      className="animate-pulse rounded-2xl border border-slate-800/80 bg-[#0d1322] p-6 shadow-sm"
+      className="animate-pulse rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
       aria-busy="true"
       aria-label="Loading chart"
     >
-      <div className="mb-4 h-5 w-52 rounded bg-slate-800" />
-      <div className={`${heightClass} w-full rounded-xl bg-slate-800/50`} />
+      <div className="mb-4 h-5 w-52 rounded bg-slate-200" />
+      <div className={`${heightClass} w-full rounded-xl bg-slate-100`} />
     </div>
   );
 }
